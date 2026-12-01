@@ -296,7 +296,7 @@ export default function BagPage() {
               {isLive && (
                 <div className="flex justify-between text-cocoa font-medium">
                   <span>
-                    24-Hour Edit (25% Off Pairs){isPreview ? ' · Preview' : ''}
+                    Black Friday Edit (25% Off Pairs){isPreview ? ' · Preview' : ''}
                   </span>
                   <span className="tabular-nums">-₦{discountAmount.toLocaleString()}</span>
                 </div>

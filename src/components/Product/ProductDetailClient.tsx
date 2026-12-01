@@ -399,7 +399,7 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
                 )}
                 {isLive ? (
                   <span className="px-2.5 py-0.5 rounded-full bg-bone border border-cocoa/18 text-[11px] text-espresso font-medium">
-                    24-Hour Edit · 25% off{isPreview ? ' (Preview)' : ''}
+                    Black Friday · 25% off until 8 PM{isPreview ? ' (Preview)' : ''}
                   </span>
                 ) : (
                   <span className="text-xs uppercase tracking-wider text-muted-taupe">
@@ -410,7 +410,7 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
 
               {isLive && (
                 <p className="text-[11px] text-muted-taupe">
-                  Applies automatically at checkout · Standard courier delivery rates apply.
+                  Closes strictly at 8:00 PM WAT today · Automatic at checkout · Standard delivery rates apply.
                 </p>
               )}
             </div>

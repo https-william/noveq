@@ -209,7 +209,7 @@ export default async function OrderConfirmationPage({ params }: Props) {
 
           {order.discountAmount && order.discountAmount > 0 ? (
             <div className="flex justify-between text-cocoa font-medium">
-              <span>{order.discountLabel ?? '24-Hour Edit (25% Off Pairs)'}</span>
+              <span>{order.discountLabel ?? 'Black Friday Edit (25% Off Pairs)'}</span>
               <span>-₦{order.discountAmount.toLocaleString()}</span>
             </div>
           ) : null}

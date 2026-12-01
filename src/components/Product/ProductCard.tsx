@@ -93,7 +93,7 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
         )}
         {!isRestocking && isLive && (
           <span className="absolute top-3.5 right-3.5 px-2.5 py-1 bg-warm-white/95 border border-cocoa/20 rounded-full text-[10px] text-espresso font-medium">
-            24-Hour Edit · 25% off{isPreview ? ' (Preview)' : ''}
+            Black Friday · 25% off until 8 PM{isPreview ? ' (Preview)' : ''}
           </span>
         )}
       </Link>

@@ -1,10 +1,9 @@
 'use client';
 
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import {
   ShoppingBag,
-  Clock,
   ExternalLink,
   RefreshCw,
   LogOut,
@@ -16,12 +15,17 @@ import {
   Layers,
   FileSpreadsheet,
   Bot,
+  Cloud,
+  CheckCircle2,
+  AlertTriangle,
+  X,
 } from 'lucide-react';
 import { Order, Product } from '@/types/commerce';
 import { Subscriber } from '@/lib/subscribers';
 import { supabase } from '@/lib/supabase';
 import { resizeImageToWebP } from '@/lib/imageResize';
 import { GOOGLE_SHEETS_CONFIG } from '@/config/siteSettings';
+import type { StudioSyncReport } from '@/app/api/admin/sync/route';
 import {
   AdminTab,
   SheetsSubTab,
@@ -29,11 +33,13 @@ import {
   OfflineOrderForm,
   INITIAL_OFFLINE_FORM,
   CustomerSummary,
+  StudioToast,
   isNov27Subscriber,
   isRestockSubscriber,
+  formatRelativeSyncTime,
 } from '@/components/Admin/adminUtils';
-import { useBlackFriday } from '@/hooks/useBlackFriday';
 import { AdminAuthGate } from '@/components/Admin/AdminAuthGate';
+import { AdminSyncHealthPanel } from '@/components/Admin/AdminSyncHealthPanel';
 import { AdminOrdersTab } from '@/components/Admin/AdminOrdersTab';
 import { AdminProductsTab } from '@/components/Admin/AdminProductsTab';
 import { AdminMetricsTab } from '@/components/Admin/AdminMetricsTab';
@@ -55,11 +61,23 @@ export default function AdminDashboardPage() {
   const [passwordInput, setPasswordInput] = useState<string>('');
   const [authError, setAuthError] = useState<string | null>(null);
   const [isAuthChecking, setIsAuthChecking] = useState<boolean>(true);
+  const [isLoggingIn, setIsLoggingIn] = useState<boolean>(false);
 
   // Navigation Tabs & Filter Segments
   const [activeTab, setActiveTab] = useState<AdminTab>('orders');
   const [subscriberSegment, setSubscriberSegment] =
     useState<SubscriberSegment>('all');
+
+  // Sculpted Toasts (replaces browser alert())
+  const [toasts, setToasts] = useState<StudioToast[]>([]);
+
+  // Live Sync Health State
+  const [syncReport, setSyncReport] = useState<StudioSyncReport | null>(null);
+  const [isSyncPanelOpen, setIsSyncPanelOpen] = useState<boolean>(false);
+  const [isReconciling, setIsReconciling] = useState<boolean>(false);
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const lastFetchTimestampRef = useRef<number>(0);
 
   // Google Sheets Hub State
   const [sheetsSubTab, setSheetsSubTab] = useState<SheetsSubTab>('orders');
@@ -78,7 +96,6 @@ export default function AdminDashboardPage() {
     Record<string, { success: boolean; message: string }>
   >({});
   const [iframeKey, setIframeKey] = useState<number>(1);
-  const customWebhookUrl = GOOGLE_SHEETS_CONFIG.defaultWebhookUrl;
 
   // Orders State
   const [orders, setOrders] = useState<Order[]>([]);
@@ -98,7 +115,7 @@ export default function AdminDashboardPage() {
   );
   const [savingStatusId, setSavingStatusId] = useState<string | null>(null);
   const [statusSaveFeedback, setStatusSaveFeedback] = useState<
-    Record<string, string>
+    Record<string, { ok: boolean; text: string }>
   >({});
 
   // Products State
@@ -132,6 +149,21 @@ export default function AdminDashboardPage() {
   const [productToDelete, setProductToDelete] = useState<Product | null>(null);
   const [isDeleting, setIsDeleting] = useState<boolean>(false);
 
+  const pushToast = useCallback(
+    (tone: StudioToast['tone'], title: string, detail?: string) => {
+      const id = `toast_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      setToasts((prev) => [...prev.slice(-2), { id, tone, title, detail }]);
+      setTimeout(() => {
+        setToasts((prev) => prev.filter((t) => t.id !== id));
+      }, 4500);
+    },
+    []
+  );
+
+  const dismissToast = useCallback((id: string) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
+
   // Check persistent session
   useEffect(() => {
     const sessionAuth = sessionStorage.getItem('noveq_admin_auth');
@@ -142,20 +174,38 @@ export default function AdminDashboardPage() {
     setIsAuthChecking(false);
   }, []);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     const clean = passwordInput.trim();
-    if (
-      clean === 'noveqthebrand!' ||
-      clean === 'noveqthebrand' ||
-      clean === 'oskpolor'
-    ) {
-      sessionStorage.setItem('noveq_admin_auth', 'true');
-      localStorage.setItem('noveq_admin_auth', 'true');
-      setIsAuthenticated(true);
-      setAuthError(null);
-    } else {
-      setAuthError('Incorrect password. Please try again.');
+    if (!clean) {
+      setAuthError('Enter your studio password to continue.');
+      return;
+    }
+
+    setIsLoggingIn(true);
+    setAuthError(null);
+    try {
+      const res = await fetch('/api/admin/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        cache: 'no-store',
+        body: JSON.stringify({ password: clean }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        sessionStorage.setItem('noveq_admin_auth', 'true');
+        localStorage.setItem('noveq_admin_auth', 'true');
+        setIsAuthenticated(true);
+        setAuthError(null);
+      } else {
+        setAuthError(
+          data.error || 'That password did not match. Check for typos and try again.'
+        );
+      }
+    } catch {
+      setAuthError('Could not reach the studio server. Check your connection and try again.');
+    } finally {
+      setIsLoggingIn(false);
     }
   };
 
@@ -166,65 +216,162 @@ export default function AdminDashboardPage() {
     setPasswordInput('');
   };
 
-  const fetchAdminData = useCallback(async () => {
-    setLoading(true);
+  const fetchSyncDiagnostics = useCallback(async () => {
     try {
-      const [ordersRes, subsRes, prodsRes] = await Promise.all([
-        fetch('/api/admin/orders'),
-        fetch('/api/newsletter'),
-        fetch('/api/admin/products'),
-      ]);
-
-      const ordersData = await ordersRes.json();
-      if (ordersData.success) {
-        setOrders(ordersData.orders || []);
-        setMetrics(
-          ordersData.metrics || {
-            totalRevenue: 0,
-            totalOrdersCount: 0,
-            pendingFulfillmentsCount: 0,
-            currency: 'NGN',
-          }
-        );
+      const res = await fetch('/api/admin/sync', { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data.success && data.report) {
+        setSyncReport(data.report);
       }
-
-      const subsData = await subsRes.json();
-      if (subsData.subscribers) {
-        setSubscribers(subsData.subscribers);
-      }
-
-      const prodsData = await prodsRes.json();
-      if (prodsData.success && prodsData.products) {
-        setProducts(prodsData.products);
-      }
-    } catch (err) {
-      // eslint-disable-next-line no-console
-      console.error('Failed to load admin data:', err);
-    } finally {
-      setLoading(false);
+    } catch {
+      // Non-fatal diagnostic failure
     }
   }, []);
+
+  const fetchAdminData = useCallback(
+    async (options?: { silent?: boolean }) => {
+      if (!options?.silent) {
+        setLoading(true);
+      }
+      const errors: string[] = [];
+      try {
+        const [ordersRes, subsRes, prodsRes] = await Promise.all([
+          fetch('/api/admin/orders', { cache: 'no-store' }),
+          fetch('/api/newsletter', { cache: 'no-store' }),
+          fetch('/api/admin/products', { cache: 'no-store' }),
+        ]);
+
+        if (ordersRes.ok) {
+          const ordersData = await ordersRes.json();
+          if (ordersData.success) {
+            setOrders(ordersData.orders || []);
+            setMetrics(
+              ordersData.metrics || {
+                totalRevenue: 0,
+                totalOrdersCount: 0,
+                pendingFulfillmentsCount: 0,
+                currency: 'NGN',
+              }
+            );
+          } else {
+            errors.push(ordersData.error || 'Orders failed to load');
+          }
+        } else {
+          errors.push(`Orders returned HTTP ${ordersRes.status}`);
+        }
+
+        if (subsRes.ok) {
+          const subsData = await subsRes.json();
+          if (Array.isArray(subsData.subscribers)) {
+            setSubscribers(subsData.subscribers);
+          }
+        } else {
+          errors.push(`Waitlists returned HTTP ${subsRes.status}`);
+        }
+
+        if (prodsRes.ok) {
+          const prodsData = await prodsRes.json();
+          if (prodsData.success && Array.isArray(prodsData.products)) {
+            setProducts(prodsData.products);
+          } else {
+            errors.push(prodsData.error || 'Catalog failed to load');
+          }
+        } else {
+          errors.push(`Catalog returned HTTP ${prodsRes.status}`);
+        }
+
+        lastFetchTimestampRef.current = Date.now();
+        if (errors.length === 0) {
+          setLoadError(null);
+          setLastSyncedAt(new Date().toISOString());
+        } else {
+          setLoadError(errors.join(' · '));
+        }
+      } catch (err) {
+        const message =
+          err instanceof Error
+            ? err.message
+            : 'Network interruption while syncing studio records.';
+        setLoadError(message);
+      } finally {
+        if (!options?.silent) {
+          setLoading(false);
+        }
+      }
+    },
+    []
+  );
 
   const fetchProducts = useCallback(async () => {
     setProductsLoading(true);
     try {
-      const res = await fetch('/api/admin/products');
+      const res = await fetch('/api/admin/products', { cache: 'no-store' });
       const data = await res.json();
-      if (data.success && data.products) {
+      if (res.ok && data.success && data.products) {
         setProducts(data.products);
       }
-    } catch (err) {
-      // eslint-disable-next-line no-console
-      console.error('Failed to load products:', err);
+    } catch {
+      pushToast('error', 'Could not refresh catalog', 'Check your connection and retry.');
     } finally {
       setProductsLoading(false);
     }
-  }, []);
+  }, [pushToast]);
 
+  const handleReconcileSync = async () => {
+    setIsReconciling(true);
+    try {
+      const res = await fetch('/api/admin/sync', {
+        method: 'POST',
+        cache: 'no-store',
+      });
+      const data = await res.json();
+      if (res.ok && data.success && data.report) {
+        setSyncReport(data.report);
+        await fetchAdminData({ silent: true });
+        setLastSyncedAt(new Date().toISOString());
+        pushToast(
+          data.report.overall === 'healthy' ? 'success' : 'info',
+          data.report.overall === 'healthy'
+            ? 'Cloud & storefront synced'
+            : 'Sync completed with notes',
+          data.report.summary
+        );
+      } else {
+        pushToast(
+          'error',
+          'Reconciliation did not complete',
+          data.error || 'Retry in a few seconds.'
+        );
+      }
+    } catch {
+      pushToast('error', 'Network error during sync', 'Check your connection and try again.');
+    } finally {
+      setIsReconciling(false);
+    }
+  };
+
+  // Initial load + Realtime + Visibility auto-sync + 60s background refresh
   useEffect(() => {
     if (!isAuthenticated) return;
     fetchAdminData();
+    fetchSyncDiagnostics();
 
+    const handleVisibilityResume = () => {
+      if (document.visibilityState !== 'visible') return;
+      if (Date.now() - lastFetchTimestampRef.current > 20_000) {
+        fetchAdminData({ silent: true });
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityResume);
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        fetchAdminData({ silent: true });
+      }
+    }, 60_000);
+
+    let cleanupRealtime: (() => void) | undefined;
     if (
       process.env.NEXT_PUBLIC_SUPABASE_URL &&
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
@@ -234,26 +381,35 @@ export default function AdminDashboardPage() {
         .on(
           'postgres_changes',
           { event: '*', schema: 'public', table: 'orders' },
-          () => fetchAdminData()
+          () => fetchAdminData({ silent: true })
         )
         .on(
           'postgres_changes',
           { event: '*', schema: 'public', table: 'subscribers' },
-          () => fetchAdminData()
+          () => fetchAdminData({ silent: true })
         )
         .subscribe();
 
-      return () => {
+      cleanupRealtime = () => {
         supabase.removeChannel(channel);
       };
     }
-  }, [isAuthenticated, fetchAdminData]);
 
-  // Order Status Update (Optimistic)
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityResume);
+      window.clearInterval(intervalId);
+      cleanupRealtime?.();
+    };
+  }, [isAuthenticated, fetchAdminData, fetchSyncDiagnostics]);
+
+  // Order Status Update (Optimistic with Rollback)
   const handleInstantStatusChange = async (
     orderId: string,
     newStatus: Order['status']
   ) => {
+    const previousOrder = orders.find((o) => o.id === orderId);
+    if (!previousOrder) return;
+
     setOrders((prev) =>
       prev.map((o) => (o.id === orderId ? { ...o, status: newStatus } : o))
     );
@@ -264,20 +420,45 @@ export default function AdminDashboardPage() {
     }
 
     setSavingStatusId(orderId);
-    setStatusSaveFeedback((prev) => ({ ...prev, [orderId]: 'Saved' }));
 
     try {
       const res = await fetch('/api/admin/orders', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
+        cache: 'no-store',
         body: JSON.stringify({ orderId, status: newStatus }),
       });
       const data = await res.json();
-      if (!data.success) throw new Error(data.error || 'Server error');
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Server could not save status.');
+      }
+
+      const syncedLabel = data.sync?.sheetsSynced
+        ? 'Cloud + Sheet saved'
+        : data.sync?.cloudSynced
+        ? 'Saved to cloud'
+        : 'Saved locally';
+
+      setStatusSaveFeedback((prev) => ({
+        ...prev,
+        [orderId]: { ok: true, text: syncedLabel },
+      }));
+      setLastSyncedAt(new Date().toISOString());
     } catch (err) {
-      // eslint-disable-next-line no-console
-      console.error('Instant status save error:', err);
-      setStatusSaveFeedback((prev) => ({ ...prev, [orderId]: 'Save failed' }));
+      // Roll back optimistic state
+      setOrders((prev) =>
+        prev.map((o) => (o.id === orderId ? previousOrder : o))
+      );
+      if (selectedOrderModal?.id === orderId) {
+        setSelectedOrderModal(previousOrder);
+      }
+      const message =
+        err instanceof Error ? err.message : 'Status update failed.';
+      setStatusSaveFeedback((prev) => ({
+        ...prev,
+        [orderId]: { ok: false, text: 'Could not save' },
+      }));
+      pushToast('error', `Could not update ${orderId}`, message);
     } finally {
       setSavingStatusId(null);
       setTimeout(() => {
@@ -286,7 +467,7 @@ export default function AdminDashboardPage() {
           delete next[orderId];
           return next;
         });
-      }, 2500);
+      }, 3000);
     }
   };
 
@@ -297,31 +478,40 @@ export default function AdminDashboardPage() {
     try {
       const res = await fetch(
         `/api/admin/orders?orderId=${encodeURIComponent(orderToDelete.id)}`,
-        { method: 'DELETE' }
+        { method: 'DELETE', cache: 'no-store' }
       );
       const data = await res.json();
-      if (data.success) {
-        setOrders((prev) => prev.filter((o) => o.id !== orderToDelete.id));
+      if (res.ok && data.success) {
+        const deletedId = orderToDelete.id;
+        setOrders((prev) => prev.filter((o) => o.id !== deletedId));
         setMetrics((prev) => ({
           ...prev,
           totalOrdersCount: Math.max(0, prev.totalOrdersCount - 1),
           totalRevenue: Math.max(
             0,
             prev.totalRevenue -
-              (orderToDelete.payment.status === 'success'
-                ? orderToDelete.total
-                : 0)
+              (orderToDelete.status !== 'cancelled' ? orderToDelete.total : 0)
           ),
         }));
-        if (selectedOrderModal?.id === orderToDelete.id) {
+        if (selectedOrderModal?.id === deletedId) {
           setSelectedOrderModal(null);
         }
         setOrderToDelete(null);
+        setLastSyncedAt(new Date().toISOString());
+        pushToast(
+          'success',
+          `Removed order ${deletedId}`,
+          data.cloudSynced ? 'Updated in Supabase Cloud.' : 'Removed locally.'
+        );
       } else {
-        alert(data.error || 'Could not remove order.');
+        pushToast(
+          'error',
+          'Could not remove order',
+          data.error || 'Order may already have been deleted.'
+        );
       }
     } catch {
-      alert('Network issue while removing order.');
+      pushToast('error', 'Network error', 'Could not reach server to remove order.');
     } finally {
       setIsDeleting(false);
     }
@@ -333,22 +523,24 @@ export default function AdminDashboardPage() {
     try {
       const res = await fetch(
         `/api/newsletter?email=${encodeURIComponent(subscriberToDelete.email)}`,
-        { method: 'DELETE' }
+        { method: 'DELETE', cache: 'no-store' }
       );
       const data = await res.json();
-      if (data.success) {
+      if (res.ok && data.success) {
+        const removedEmail = subscriberToDelete.email;
         setSubscribers((prev) =>
           prev.filter(
-            (s) =>
-              s.email.toLowerCase() !== subscriberToDelete.email.toLowerCase()
+            (s) => s.email.toLowerCase() !== removedEmail.toLowerCase()
           )
         );
         setSubscriberToDelete(null);
+        setLastSyncedAt(new Date().toISOString());
+        pushToast('success', 'Contact removed', `${removedEmail} deleted from waitlists.`);
       } else {
-        alert(data.error || 'Could not remove contact.');
+        pushToast('error', 'Could not remove contact', data.error || 'Please retry.');
       }
     } catch {
-      alert('Network issue while removing contact.');
+      pushToast('error', 'Network error', 'Could not reach server to remove contact.');
     } finally {
       setIsDeleting(false);
     }
@@ -360,29 +552,37 @@ export default function AdminDashboardPage() {
     try {
       const res = await fetch(
         `/api/admin/products?slug=${encodeURIComponent(productToDelete.slug)}`,
-        { method: 'DELETE' }
+        { method: 'DELETE', cache: 'no-store' }
       );
       const data = await res.json();
-      if (data.success) {
+      if (res.ok && data.success) {
+        const removedName = productToDelete.name;
         setProducts((prev) =>
           prev.filter((p) => p.slug !== productToDelete.slug)
         );
         setProductToDelete(null);
+        setLastSyncedAt(new Date().toISOString());
+        pushToast(
+          'success',
+          `Removed ${removedName}`,
+          data.cloudSynced ? 'Synced to cloud and storefront.' : 'Removed locally.'
+        );
       } else {
-        alert(data.error || 'Could not remove style.');
+        pushToast('error', 'Could not remove style', data.error || 'Please retry.');
       }
     } catch {
-      alert('Network issue while removing style.');
+      pushToast('error', 'Network error', 'Could not reach server to remove style.');
     } finally {
       setIsDeleting(false);
     }
   };
 
-  // Product Toggles & Mutations
+  // Product Toggles & Mutations (Optimistic with Rollback)
   const handleToggleProductVisibility = async (
     slug: string,
     currentHidden?: boolean
   ) => {
+    const previousProducts = products;
     const nextHidden = !currentHidden;
     setProducts((prev) =>
       prev.map((p) =>
@@ -397,17 +597,35 @@ export default function AdminDashboardPage() {
     );
 
     try {
-      await fetch('/api/admin/products', {
+      const res = await fetch('/api/admin/products', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
+        cache: 'no-store',
         body: JSON.stringify({
           slug,
           action: 'toggle-visibility',
           hidden: nextHidden,
         }),
       });
-    } catch {
-      fetchProducts();
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Visibility update failed.');
+      }
+      setLastSyncedAt(new Date().toISOString());
+      pushToast(
+        'success',
+        nextHidden ? 'Style hidden from storefront' : 'Style visible on storefront',
+        data.cloudSynced
+          ? 'Synced live to Supabase Storage.'
+          : data.syncError || 'Saved locally.'
+      );
+    } catch (err) {
+      setProducts(previousProducts);
+      pushToast(
+        'error',
+        'Could not update visibility',
+        err instanceof Error ? err.message : 'Restored previous state.'
+      );
     }
   };
 
@@ -415,6 +633,7 @@ export default function AdminDashboardPage() {
     slug: string,
     currentRestocking?: boolean
   ) => {
+    const previousProducts = products;
     const nextRestocking = !currentRestocking;
     setProducts((prev) =>
       prev.map((p) =>
@@ -423,17 +642,35 @@ export default function AdminDashboardPage() {
     );
 
     try {
-      await fetch('/api/admin/products', {
+      const res = await fetch('/api/admin/products', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
+        cache: 'no-store',
         body: JSON.stringify({
           slug,
           action: 'toggle-restocking',
           restocking: nextRestocking,
         }),
       });
-    } catch {
-      fetchProducts();
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Availability update failed.');
+      }
+      setLastSyncedAt(new Date().toISOString());
+      pushToast(
+        'success',
+        nextRestocking ? 'Marked Restocking Soon' : 'Marked Open for Orders',
+        data.cloudSynced
+          ? 'Storefront updated immediately.'
+          : data.syncError || 'Saved locally.'
+      );
+    } catch (err) {
+      setProducts(previousProducts);
+      pushToast(
+        'error',
+        'Could not update restocking status',
+        err instanceof Error ? err.message : 'Restored previous state.'
+      );
     }
   };
 
@@ -480,7 +717,7 @@ export default function AdminDashboardPage() {
       const data = await res.json();
       if (data.success && data.url) {
         onSuccess(data.url);
-        setUploadFeedback('Photo saved.');
+        setUploadFeedback('Photo saved to cloud.');
         setTimeout(() => setUploadFeedback(null), 3500);
       } else {
         throw new Error(data.error || 'Server could not save photo.');
@@ -505,7 +742,11 @@ export default function AdminDashboardPage() {
           // ignore
         }
       }
-      alert(`Could not upload image: ${msg}. You can also paste an image link directly.`);
+      pushToast(
+        'error',
+        'Image upload failed',
+        `${msg}. You can also paste an image link directly.`
+      );
     } finally {
       setIsUploadingImage(false);
     }
@@ -520,6 +761,7 @@ export default function AdminDashboardPage() {
       const res = await fetch('/api/admin/products', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
+        cache: 'no-store',
         body: JSON.stringify({
           slug: quickStockProduct.slug,
           action: 'update-price-stock',
@@ -529,17 +771,28 @@ export default function AdminDashboardPage() {
         }),
       });
       const data = await res.json();
-      if (data.success && data.product) {
+      if (res.ok && data.success && data.product) {
         setProducts((prev) =>
           prev.map((p) => (p.slug === quickStockProduct.slug ? data.product : p))
         );
         setQuickStockProduct(null);
+        setLastSyncedAt(new Date().toISOString());
+        pushToast(
+          'success',
+          `Updated ${data.product.name}`,
+          data.cloudSynced
+            ? `₦${data.product.price.toLocaleString()} · ${data.product.stock} pairs synced to storefront.`
+            : 'Saved locally.'
+        );
       } else {
-        alert(data.error || 'Could not update stock.');
+        pushToast(
+          'error',
+          'Could not update stock',
+          data.error || 'Please try again.'
+        );
       }
-    } catch (err) {
-      // eslint-disable-next-line no-console
-      console.error('Stock update error:', err);
+    } catch {
+      pushToast('error', 'Network error', 'Could not reach server to update stock.');
     } finally {
       setIsSavingProduct(false);
     }
@@ -554,12 +807,13 @@ export default function AdminDashboardPage() {
       const res = await fetch('/api/admin/products', {
         method: isNew ? 'POST' : 'PATCH',
         headers: { 'Content-Type': 'application/json' },
+        cache: 'no-store',
         body: JSON.stringify(
           isNew ? productData : { slug: productData.slug, updates: productData }
         ),
       });
       const data = await res.json();
-      if (data.success && data.product) {
+      if (res.ok && data.success && data.product) {
         if (isNew) {
           setProducts((prev) => [data.product, ...prev]);
           setIsAddProductOpen(false);
@@ -569,12 +823,23 @@ export default function AdminDashboardPage() {
           );
           setEditingProduct(null);
         }
+        setLastSyncedAt(new Date().toISOString());
+        pushToast(
+          'success',
+          isNew ? `Added ${data.product.name}` : `Saved ${data.product.name}`,
+          data.cloudSynced
+            ? 'Synced to Supabase Storage and storefront.'
+            : 'Saved locally.'
+        );
       } else {
-        alert(data.error || 'Could not save style.');
+        pushToast(
+          'error',
+          'Could not save style',
+          data.error || 'Check required fields and try again.'
+        );
       }
-    } catch (err) {
-      // eslint-disable-next-line no-console
-      console.error('Product save error:', err);
+    } catch {
+      pushToast('error', 'Network error', 'Could not reach server to save style.');
     } finally {
       setIsSavingProduct(false);
     }
@@ -608,10 +873,11 @@ export default function AdminDashboardPage() {
       const res = await fetch('/api/admin/orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        cache: 'no-store',
         body: JSON.stringify(offlineForm),
       });
       const data = await res.json();
-      if (data.success && data.order) {
+      if (res.ok && data.success && data.order) {
         setOrders((prev) => [data.order, ...prev]);
         setMetrics((prev) => ({
           ...prev,
@@ -621,11 +887,33 @@ export default function AdminDashboardPage() {
         }));
         setIsOfflineModalOpen(false);
         setOfflineConfirmStep(false);
+        setLastSyncedAt(new Date().toISOString());
+
+        const channels: string[] = [];
+        if (data.sync?.cloudSynced) channels.push('Cloud');
+        if (data.sync?.sheetsSynced) channels.push('Google Sheets');
+        if (data.sync?.telegramSent) channels.push('Telegram');
+
+        pushToast(
+          'success',
+          `Logged ${data.order.id}`,
+          channels.length > 0
+            ? `Synced to ${channels.join(', ')}.`
+            : 'Saved locally. Run Sync Now to verify cloud channels.'
+        );
       } else {
-        alert(data.error || 'Could not save offline order.');
+        pushToast(
+          'error',
+          'Could not save offline order',
+          data.error || 'Verify buyer details and try again.'
+        );
       }
     } catch {
-      alert('Network interruption while saving order.');
+      pushToast(
+        'error',
+        'Network interruption',
+        'Could not reach server while saving offline order.'
+      );
     } finally {
       setIsSubmittingOffline(false);
     }
@@ -642,6 +930,7 @@ export default function AdminDashboardPage() {
     const emails = list.map((s) => s.email).join(', ');
     navigator.clipboard.writeText(emails);
     setCopiedAllEmails(true);
+    pushToast('success', `Copied ${list.length} email addresses`);
     setTimeout(() => setCopiedAllEmails(false), 2500);
   };
 
@@ -669,22 +958,22 @@ export default function AdminDashboardPage() {
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
+    pushToast('success', 'CSV exported', `${list.length} contacts downloaded.`);
   };
 
-  // Google Sheets Sync Handlers
+  // Google Sheets Sync Handlers (uses server GOOGLE_SHEETS_WEBHOOK_URL without hardcoded client override)
   const testWebhook = async () => {
     setWebhookStatus('testing');
-    setWebhookMessage('Checking Google Sheet webhook connection...');
+    setWebhookMessage('Checking Google Sheets webhook connection...');
     try {
-      const res = await fetch(
-        `/api/admin/sheets?webhookUrl=${encodeURIComponent(customWebhookUrl)}`
-      );
+      const res = await fetch('/api/admin/sheets', { cache: 'no-store' });
       const data = await res.json();
-      if (data.success) {
+      if (res.ok && data.success) {
         setWebhookStatus('healthy');
         setWebhookMessage(
           data.message || 'Webhook is live and responding cleanly.'
         );
+        fetchSyncDiagnostics();
       } else {
         setWebhookStatus('error');
         setWebhookMessage(
@@ -704,20 +993,26 @@ export default function AdminDashboardPage() {
       const res = await fetch('/api/admin/sheets', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        cache: 'no-store',
         body: JSON.stringify({
           action: 'sync_order',
           orderId,
-          webhookUrl: customWebhookUrl,
         }),
       });
       const data = await res.json();
       setOrderSyncFeedback((prev) => ({
         ...prev,
         [orderId]: {
-          success: data.success,
+          success: Boolean(data.success),
           message: data.message || (data.success ? 'Synced' : 'Failed'),
         },
       }));
+      if (data.success) {
+        pushToast('success', `Synced ${orderId} to Google Sheets`);
+        fetchSyncDiagnostics();
+      } else {
+        pushToast('error', `Sync failed for ${orderId}`, data.message);
+      }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Sync failed';
       setOrderSyncFeedback((prev) => ({
@@ -736,10 +1031,8 @@ export default function AdminDashboardPage() {
       const res = await fetch('/api/admin/sheets', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'sync_all',
-          webhookUrl: customWebhookUrl,
-        }),
+        cache: 'no-store',
+        body: JSON.stringify({ action: 'sync_all' }),
       });
       const data = await res.json();
       if (data.results) {
@@ -758,10 +1051,17 @@ export default function AdminDashboardPage() {
           succeeded: data.succeeded,
           failed: data.failed,
         });
+        fetchSyncDiagnostics();
+        pushToast(
+          data.failed === 0 ? 'success' : 'info',
+          `Sheets sync finished`,
+          `${data.succeeded} of ${data.total} orders synced.`
+        );
       }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Sync all failed';
       setWebhookMessage(msg);
+      pushToast('error', 'Sheets bulk sync failed', msg);
     } finally {
       setIsSyncingAll(false);
     }
@@ -847,13 +1147,21 @@ export default function AdminDashboardPage() {
       orders
         .filter((o) => o.status !== 'cancelled')
         .reduce(
-          (sum, o) => sum + o.items.reduce((iSum, item) => iSum + item.quantity, 0),
+          (sum, o) =>
+            sum + o.items.reduce((iSum, item) => iSum + item.quantity, 0),
           0
         ),
     [orders]
   );
 
-  const { phase, isLive, mounted, countdown } = useBlackFriday();
+  const activeInProgress =
+    statusCounts.paid + statusCounts.sourcing + statusCounts.outForDelivery;
+
+  const avgOrderValue = useMemo(() => {
+    const active = orders.filter((o) => o.status !== 'cancelled');
+    if (active.length === 0) return 0;
+    return Math.round(metrics.totalRevenue / active.length);
+  }, [orders, metrics.totalRevenue]);
 
   const nov27Count = useMemo(
     () => subscribers.filter(isNov27Subscriber).length,
@@ -877,8 +1185,8 @@ export default function AdminDashboardPage() {
 
   if (isAuthChecking) {
     return (
-      <div className="min-h-screen bg-bone flex items-center justify-center">
-        <RefreshCw className="w-5 h-5 text-espresso animate-spin" />
+      <div className="min-h-screen bg-[var(--surface-canvas)] flex items-center justify-center">
+        <RefreshCw className="w-5 h-5 text-[var(--ink-secondary)] animate-spin" />
       </div>
     );
   }
@@ -888,34 +1196,124 @@ export default function AdminDashboardPage() {
       <AdminAuthGate
         passwordInput={passwordInput}
         authError={authError}
+        isSubmitting={isLoggingIn}
         onPasswordChange={setPasswordInput}
         onSubmit={handleLogin}
       />
     );
   }
 
+  const syncOverall = syncReport?.overall ?? (loadError ? 'degraded' : 'healthy');
+
   return (
-    <div className="min-h-screen bg-bone text-ink-black">
-      {/* Studio Top Rail */}
-      <header className="sticky top-0 z-30 backdrop-blur-md bg-bone/85 border-b border-cocoa/12">
+    <div className="min-h-screen bg-[var(--surface-canvas)] text-[var(--ink-primary)]">
+      {/* Sculpted Toast Stack */}
+      {toasts.length > 0 && (
+        <div
+          aria-live="polite"
+          className="fixed top-20 right-4 sm:right-6 z-[var(--z-toast)] flex flex-col gap-2 w-[calc(100vw-2rem)] max-w-sm pointer-events-none"
+        >
+          {toasts.map((toast) => (
+            <div
+              key={toast.id}
+              role="status"
+              className={`pointer-events-auto p-3.5 rounded-2xl border shadow-[0_14px_36px_-14px_rgba(42,27,21,0.18)] flex items-start justify-between gap-3 text-xs backdrop-blur-md ${
+                toast.tone === 'success'
+                  ? 'bg-emerald-50/95 border-emerald-200/90 text-emerald-950'
+                  : toast.tone === 'error'
+                  ? 'bg-red-50/95 border-red-200/90 text-red-950'
+                  : 'bg-[var(--surface-elevated)]/95 border-[var(--hairline-strong)] text-[var(--ink-primary)]'
+              }`}
+            >
+              <div className="flex items-start gap-2.5 min-w-0">
+                {toast.tone === 'success' ? (
+                  <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
+                ) : toast.tone === 'error' ? (
+                  <AlertTriangle className="w-4 h-4 text-red-700 shrink-0 mt-0.5" />
+                ) : (
+                  <Cloud className="w-4 h-4 text-[var(--ink-muted)] shrink-0 mt-0.5" />
+                )}
+                <div className="min-w-0 space-y-0.5">
+                  <div className="font-medium leading-snug">{toast.title}</div>
+                  {toast.detail && (
+                    <div className="text-[11px] opacity-85 leading-snug">
+                      {toast.detail}
+                    </div>
+                  )}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => dismissToast(toast.id)}
+                aria-label="Dismiss notification"
+                className="p-1 rounded-full hover:bg-black/5 shrink-0 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Frosted Studio Top Rail */}
+      <header className="sticky top-0 z-[var(--z-nav)] backdrop-blur-md bg-[var(--surface-glass)] border-b border-[var(--hairline)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <span className="font-editorial text-xl tracking-tight text-ink-black">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="font-editorial text-xl tracking-tight text-[var(--ink-primary)]">
               NOVEQ
             </span>
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium text-cocoa bg-warm-white border border-cocoa/15">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium text-[var(--ink-secondary)] bg-[var(--surface-elevated)] border border-[var(--hairline)]">
               Studio
             </span>
-            <span className="hidden md:inline text-xs text-muted-taupe truncate">
-              Lagos Operations
-            </span>
+
+            {/* Live Sync Health Pill (Static semantic indicator) */}
+            <button
+              type="button"
+              onClick={() => {
+                setIsSyncPanelOpen((prev) => !prev);
+                if (!syncReport) fetchSyncDiagnostics();
+              }}
+              className={`press-tactile hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border cursor-pointer transition-[background-color,border-color,transform] duration-[150ms] ${
+                syncOverall === 'healthy'
+                  ? 'bg-emerald-50/90 text-emerald-900 border-emerald-200/90 hover:bg-emerald-100/70'
+                  : syncOverall === 'degraded'
+                  ? 'bg-amber-50/90 text-amber-950 border-amber-200/90 hover:bg-amber-100/70'
+                  : 'bg-red-50/90 text-red-900 border-red-200/90 hover:bg-red-100/70'
+              }`}
+              title="Inspect cloud and Google Sheets sync status"
+            >
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${
+                  syncOverall === 'healthy'
+                    ? 'bg-emerald-700'
+                    : syncOverall === 'degraded'
+                    ? 'bg-amber-600'
+                    : 'bg-red-700'
+                }`}
+                aria-hidden="true"
+              />
+              <span>
+                {isReconciling
+                  ? 'Syncing...'
+                  : syncOverall === 'healthy'
+                  ? 'Cloud Synced'
+                  : syncOverall === 'degraded'
+                  ? 'Sync Needs Check'
+                  : 'Sync Offline'}
+              </span>
+              {lastSyncedAt && (
+                <span className="font-mono text-[10px] opacity-75 tabular-nums hidden lg:inline">
+                  · {formatRelativeSyncTime(lastSyncedAt)}
+                </span>
+              )}
+            </button>
           </div>
 
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={openOfflineModal}
-              className="press-tactile inline-flex items-center gap-1.5 px-3.5 py-2 bg-ink-black hover:bg-espresso text-warm-white text-xs font-medium rounded-full transition-[background-color,transform] duration-[180ms] ease-[cubic-bezier(0.23,1,0.32,1)] min-h-[38px] cursor-pointer"
+              className="studio-btn studio-btn--primary"
             >
               <PlusCircle className="w-3.5 h-3.5" />
               <span>Log Sale</span>
@@ -923,177 +1321,246 @@ export default function AdminDashboardPage() {
 
             <button
               type="button"
-              onClick={fetchAdminData}
-              title="Refresh studio data"
-              className="press-tactile inline-flex items-center gap-1.5 px-3 py-2 bg-warm-white border border-cocoa/15 text-ink-black text-xs font-medium rounded-full hover:border-cocoa/30 transition-[border-color,background-color,transform] duration-[180ms] ease-[cubic-bezier(0.23,1,0.32,1)] min-h-[38px] cursor-pointer"
+              onClick={handleReconcileSync}
+              disabled={loading || isReconciling}
+              title="Sync cloud orders, catalog, waitlists, and storefront"
+              className="studio-btn studio-btn--action"
             >
               <RefreshCw
-                className={`w-3.5 h-3.5 text-cocoa ${loading ? 'animate-spin' : ''}`}
+                className={`w-3.5 h-3.5 text-[var(--ink-muted)] ${
+                  loading || isReconciling ? 'animate-spin' : ''
+                }`}
               />
-              <span className="hidden sm:inline">Refresh</span>
+              <span className="hidden sm:inline">
+                {isReconciling ? 'Syncing...' : 'Sync Now'}
+              </span>
             </button>
 
             <a
               href={GOOGLE_SHEET_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="press-tactile hidden sm:inline-flex items-center gap-1.5 px-3 py-2 bg-warm-white border border-cocoa/15 text-ink-black text-xs font-medium rounded-full hover:border-cocoa/30 transition-[border-color,background-color,transform] duration-[180ms] ease-[cubic-bezier(0.23,1,0.32,1)] min-h-[38px]"
+              className="studio-btn studio-btn--action hidden md:inline-flex"
             >
               <span>Sheet</span>
-              <ExternalLink className="w-3 h-3 text-cocoa" />
+              <ExternalLink className="w-3 h-3 text-[var(--ink-muted)]" />
             </a>
 
             <Link
               href="/shop"
               target="_blank"
-              className="press-tactile hidden sm:inline-flex items-center gap-1.5 px-3 py-2 bg-warm-white border border-cocoa/15 text-ink-black text-xs font-medium rounded-full hover:border-cocoa/30 transition-[border-color,background-color,transform] duration-[180ms] ease-[cubic-bezier(0.23,1,0.32,1)] min-h-[38px]"
+              className="studio-btn studio-btn--action hidden md:inline-flex"
             >
               <span>Storefront</span>
-              <ExternalLink className="w-3 h-3 text-cocoa" />
+              <ExternalLink className="w-3 h-3 text-[var(--ink-muted)]" />
             </Link>
 
             <button
               type="button"
               onClick={handleLogout}
               title="Lock studio"
-              className="press-tactile inline-flex items-center gap-1.5 px-3 py-2 bg-warm-white border border-cocoa/15 hover:border-oxblood/30 text-oxblood text-xs font-medium rounded-full hover:bg-oxblood/5 transition-[border-color,background-color,transform] duration-[180ms] ease-[cubic-bezier(0.23,1,0.32,1)] min-h-[38px] cursor-pointer"
+              className="studio-btn studio-btn--danger"
             >
               <LogOut className="w-3.5 h-3.5" />
-              <span className="hidden md:inline">Lock</span>
+              <span className="hidden lg:inline">Lock</span>
             </button>
           </div>
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-9 space-y-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-9 space-y-6">
         {/* Studio Page Title */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
-            <h1 className="font-editorial text-3xl sm:text-4xl font-normal tracking-tight text-ink-black">
+            <h1 className="font-editorial text-3xl sm:text-4xl font-normal tracking-tight text-[var(--ink-primary)] text-balance">
               Store &amp; Order Command
             </h1>
-            <p className="text-xs text-muted-taupe mt-1">
-              Manage orders, EU 34–44 stock, waitlists, accounting sheets, and your Telegram studio bot.
+            <p className="text-xs text-[var(--ink-muted)] mt-1 text-pretty">
+              Authoritative cloud operations for Drop 001 orders, EU 34 to 44 inventory, waitlists, Google Sheets, and Telegram.
             </p>
           </div>
-          <div className="text-[11px] font-mono text-muted-taupe tabular-nums">
+          <div className="text-[11px] font-mono text-[var(--ink-muted)] tabular-nums">
             {orders.length} orders · {products.length} styles · {subscribers.length} contacts
           </div>
         </div>
 
-        {/* Unified 4-Tile Bento Metric Strip */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-          <div className="p-5 bg-warm-white border border-cocoa/12 rounded-2xl space-y-1.5">
-            <div className="flex items-center justify-between text-xs text-muted-taupe font-medium">
-              <span>Gross Sales</span>
-              <TrendingUp className="w-3.5 h-3.5 text-emerald-700" />
-            </div>
-            <div className="text-2xl font-medium font-mono tracking-tight tabular-nums text-ink-black">
-              ₦{metrics.totalRevenue.toLocaleString()}
-            </div>
-            <p className="text-[11px] text-muted-taupe tabular-nums">
-              {totalPairsSold} pairs sold · Paystack &amp; offline
-            </p>
-          </div>
-
-          <div className="p-5 bg-warm-white border border-cocoa/12 rounded-2xl space-y-1.5">
-            <div className="flex items-center justify-between text-xs text-muted-taupe font-medium">
-              <span>Orders</span>
-              <ShoppingBag className="w-3.5 h-3.5 text-espresso" />
-            </div>
-            <div className="text-2xl font-medium font-mono tracking-tight tabular-nums text-ink-black">
-              {orders.length}
-            </div>
-            <p className="text-[11px] text-muted-taupe tabular-nums">
-              {statusCounts.paid + statusCounts.sourcing + statusCounts.outForDelivery} active in progress
-            </p>
-          </div>
-
-          <div className="p-5 bg-warm-white border border-cocoa/12 rounded-2xl space-y-1.5">
-            <div className="flex items-center justify-between text-xs text-muted-taupe font-medium">
-              <span>Catalog Availability</span>
-              <Package className="w-3.5 h-3.5 text-cocoa" />
-            </div>
-            <div className="text-2xl font-medium font-mono tracking-tight tabular-nums text-ink-black">
-              {openStylesCount}{' '}
-              <span className="text-sm font-normal text-muted-taupe">
-                / {products.length} open
-              </span>
-            </div>
-            <div className="flex items-center justify-between text-[11px] text-muted-taupe">
-              <span>{restockingStylesCount} restocking</span>
-              <button
-                type="button"
-                onClick={() => setActiveTab('products')}
-                className="text-espresso hover:text-ink-black font-medium underline underline-offset-2 cursor-pointer"
-              >
-                Manage stock
-              </button>
-            </div>
-          </div>
-
-          {/* Unified 4th Bento Tile: Nov 27 & Waitlist Shortcuts */}
-          <div className="p-5 bg-warm-white border border-cocoa/12 rounded-2xl flex flex-col justify-between space-y-2.5">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-muted-taupe">
-                Nov 27 Edit · 25% Off
-              </span>
-              <span className="px-2 py-0.5 rounded-full bg-bone border border-cocoa/15 text-[10px] font-mono text-espresso">
-                {phase === 'live' ? 'Live' : phase === 'ended' ? 'Ended' : 'Scheduled'}
-              </span>
-            </div>
-
-            <div className="flex items-baseline justify-between gap-2">
-              <div className="font-mono text-lg font-medium tabular-nums text-ink-black">
-                {mounted && phase !== 'ended'
-                  ? `${countdown.days}d ${countdown.hours}h ${countdown.minutes}m`
-                  : '24-Hour Edit'}
+        {/* Calm Blame-Free Error Recovery Banner */}
+        {loadError && (
+          <div
+            role="alert"
+            className="p-4 rounded-2xl bg-amber-50/90 border border-amber-200/90 text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+          >
+            <div className="flex items-start gap-2.5">
+              <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+              <div className="space-y-0.5">
+                <p className="font-medium">Some studio feeds did not refresh cleanly</p>
+                <p className="text-[11px] text-amber-900/90">{loadError}</p>
               </div>
-              <Link
-                href="/#the-24hr-edit"
-                target="_blank"
-                className="inline-flex items-center gap-1 text-[11px] text-cocoa hover:text-ink-black transition-colors"
-              >
-                <span>Preview</span>
-                <ExternalLink className="w-3 h-3" />
-              </Link>
             </div>
+            <button
+              type="button"
+              onClick={() => fetchAdminData()}
+              className="studio-btn studio-btn--action shrink-0"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              <span>Retry Sync</span>
+            </button>
+          </div>
+        )}
 
-            <div className="flex items-center gap-2 pt-0.5">
-              <button
-                type="button"
-                onClick={() => {
-                  setSubscriberSegment('nov27');
-                  setActiveTab('subscribers');
-                }}
-                className="press-tactile flex-1 px-2.5 py-1.5 rounded-lg bg-bone/60 hover:bg-bone border border-cocoa/12 text-[11px] text-ink-black text-left transition-colors cursor-pointer tabular-nums"
-              >
-                <span className="font-mono font-semibold text-espresso">
-                  {nov27Count}
-                </span>{' '}
-                Reminders
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setSubscriberSegment('restock');
-                  setActiveTab('subscribers');
-                }}
-                className="press-tactile flex-1 px-2.5 py-1.5 rounded-lg bg-bone/60 hover:bg-bone border border-cocoa/12 text-[11px] text-ink-black text-left transition-colors cursor-pointer tabular-nums"
-              >
-                <span className="font-mono font-semibold text-espresso">
-                  {restockCount}
-                </span>{' '}
-                Restock
-              </button>
+        {/* Expandable Live Sync Diagnostics Panel */}
+        {isSyncPanelOpen && (
+          <AdminSyncHealthPanel
+            report={syncReport}
+            isReconciling={isReconciling}
+            onReconcileNow={handleReconcileSync}
+            onClose={() => setIsSyncPanelOpen(false)}
+          />
+        )}
+
+        {/* Unified 4-Tile Interpreted KPI Bento (Double-Bezel Framing) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          {/* Tile 1: Gross Sales */}
+          <div className="p-1 rounded-[22px] bg-[var(--surface-sunken)] border border-[var(--hairline)]">
+            <div className="h-full p-4.5 bg-[var(--surface-elevated)] border border-[var(--hairline)] rounded-[18px] space-y-1.5">
+              <div className="flex items-center justify-between text-xs text-[var(--ink-muted)] font-medium">
+                <span>Gross Sales</span>
+                <TrendingUp className="w-3.5 h-3.5 text-emerald-700" />
+              </div>
+              <div className="text-2xl font-medium font-mono tracking-tight tabular-nums text-[var(--ink-primary)]">
+                ₦{metrics.totalRevenue.toLocaleString()}
+              </div>
+              <p className="text-[11px] text-[var(--ink-muted)] tabular-nums">
+                {totalPairsSold} pairs sold · Avg ₦{avgOrderValue.toLocaleString()}
+              </p>
+            </div>
+          </div>
+
+          {/* Tile 2: Orders & Fulfillment */}
+          <div className="p-1 rounded-[22px] bg-[var(--surface-sunken)] border border-[var(--hairline)]">
+            <div className="h-full p-4.5 bg-[var(--surface-elevated)] border border-[var(--hairline)] rounded-[18px] space-y-1.5">
+              <div className="flex items-center justify-between text-xs text-[var(--ink-muted)] font-medium">
+                <span>Fulfillment Queue</span>
+                <ShoppingBag className="w-3.5 h-3.5 text-[var(--ink-secondary)]" />
+              </div>
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-2xl font-medium font-mono tracking-tight tabular-nums text-[var(--ink-primary)]">
+                  {orders.length}
+                </span>
+                <span
+                  className={`text-[11px] font-medium ${
+                    activeInProgress === 0
+                      ? 'text-[var(--severity-low)]'
+                      : 'text-[var(--severity-medium)]'
+                  }`}
+                >
+                  {activeInProgress === 0
+                    ? 'All clear'
+                    : `${activeInProgress} active`}
+                </span>
+              </div>
+              <p className="text-[11px] text-[var(--ink-muted)] tabular-nums">
+                {statusCounts.delivered} delivered · {statusCounts.paid} awaiting studio
+              </p>
+            </div>
+          </div>
+
+          {/* Tile 3: Catalog Availability */}
+          <div className="p-1 rounded-[22px] bg-[var(--surface-sunken)] border border-[var(--hairline)]">
+            <div className="h-full p-4.5 bg-[var(--surface-elevated)] border border-[var(--hairline)] rounded-[18px] space-y-1.5">
+              <div className="flex items-center justify-between text-xs text-[var(--ink-muted)] font-medium">
+                <span>Catalog Availability</span>
+                <Package className="w-3.5 h-3.5 text-[var(--ink-muted)]" />
+              </div>
+              <div className="text-2xl font-medium font-mono tracking-tight tabular-nums text-[var(--ink-primary)]">
+                {openStylesCount}{' '}
+                <span className="text-sm font-normal text-[var(--ink-muted)]">
+                  / {products.length} open
+                </span>
+              </div>
+              <div className="flex items-center justify-between text-[11px] text-[var(--ink-muted)]">
+                <span className="tabular-nums">
+                  {restockingStylesCount} restocking
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('products')}
+                  className="text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] font-medium underline underline-offset-2 cursor-pointer"
+                >
+                  Manage stock
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Tile 4: Studio Sync & Waitlist Health (Signature Live Tile) */}
+          <div className="p-1 rounded-[22px] bg-[var(--surface-sunken)] border border-[var(--hairline)]">
+            <div className="h-full p-4.5 bg-[var(--surface-elevated)] border border-[var(--hairline)] rounded-[18px] flex flex-col justify-between space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-[var(--ink-muted)]">
+                  Cloud Sync &amp; Audience
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsSyncPanelOpen((prev) => !prev);
+                    if (!syncReport) fetchSyncDiagnostics();
+                  }}
+                  className={`text-[11px] font-medium underline underline-offset-2 cursor-pointer ${
+                    syncOverall === 'healthy'
+                      ? 'text-[var(--severity-low)]'
+                      : 'text-[var(--severity-medium)]'
+                  }`}
+                >
+                  {syncOverall === 'healthy' ? 'Synced' : 'Inspect'}
+                </button>
+              </div>
+
+              <div className="flex items-baseline justify-between gap-2">
+                <div className="font-mono text-2xl font-medium tabular-nums text-[var(--ink-primary)]">
+                  {subscribers.length}
+                </div>
+                <span className="text-[11px] font-mono text-[var(--ink-faint)] tabular-nums">
+                  {formatRelativeSyncTime(lastSyncedAt)}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2 pt-0.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSubscriberSegment('restock');
+                    setActiveTab('subscribers');
+                  }}
+                  className="press-tactile flex-1 px-2.5 py-1.5 rounded-lg bg-[var(--surface-sunken)] hover:bg-[var(--surface-hover)] border border-[var(--hairline)] text-[11px] text-[var(--ink-primary)] text-left transition-colors cursor-pointer tabular-nums"
+                >
+                  <span className="font-mono font-medium text-[var(--ink-secondary)]">
+                    {restockCount}
+                  </span>{' '}
+                  Restock
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSubscriberSegment('nov27');
+                    setActiveTab('subscribers');
+                  }}
+                  className="press-tactile flex-1 px-2.5 py-1.5 rounded-lg bg-[var(--surface-sunken)] hover:bg-[var(--surface-hover)] border border-[var(--hairline)] text-[11px] text-[var(--ink-primary)] text-left transition-colors cursor-pointer tabular-nums"
+                >
+                  <span className="font-mono font-medium text-[var(--ink-secondary)]">
+                    {nov27Count}
+                  </span>{' '}
+                  Campaign
+                </button>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Segmented Tab Dock */}
+        {/* Segmented Tab Dock (Alpha-Layered Sunken Track + Scroll-Aware Edge Fade) */}
         <nav
           aria-label="Studio sections"
-          className="flex items-center gap-1 p-1.5 bg-warm-white border border-cocoa/12 rounded-2xl overflow-x-auto"
+          className="flex items-center gap-1 p-1.5 bg-[var(--surface-sunken)] border border-[var(--hairline)] rounded-2xl scroll-fade-x"
         >
           {[
             {
@@ -1139,228 +1606,233 @@ export default function AdminDashboardPage() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`press-tactile inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-xl transition-[background-color,color,transform] duration-[180ms] ease-[cubic-bezier(0.23,1,0.32,1)] whitespace-nowrap min-h-[38px] cursor-pointer ${
+                className={`press-tactile inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-xl transition-[background-color,color,transform] duration-[140ms] ease-[cubic-bezier(0.23,1,0.32,1)] whitespace-nowrap min-h-[38px] cursor-pointer ${
                   isActive
-                    ? 'bg-[#111111] text-[#f4f3ef]'
-                    : 'text-muted-taupe hover:text-ink-black hover:bg-bone/60'
+                    ? 'bg-[var(--ink-primary)] text-[var(--surface-elevated)]'
+                    : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-raised)]'
                 }`}
               >
-                <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-[#b89b72]' : ''}`} />
+                <Icon className="w-3.5 h-3.5" />
                 <span>{tab.label}</span>
               </button>
             );
           })}
         </nav>
 
-      {/* Active Tab Views */}
-      {activeTab === 'orders' && (
-        <AdminOrdersTab
-          orders={orders}
-          filteredOrders={filteredOrders}
-          statusCounts={statusCounts}
-          loading={loading}
-          filterStatus={filterStatus}
-          searchQuery={searchQuery}
-          expandedOrderId={expandedOrderId}
-          savingStatusId={savingStatusId}
-          statusSaveFeedback={statusSaveFeedback}
-          copiedId={copiedId}
-          onFilterStatusChange={setFilterStatus}
-          onSearchQueryChange={setSearchQuery}
-          onToggleExpandOrder={setExpandedOrderId}
-          onInstantStatusChange={handleInstantStatusChange}
-          onCopy={copyToClipboard}
-          onOpenOrderModal={setSelectedOrderModal}
-          onRequestDeleteOrder={setOrderToDelete}
-        />
-      )}
+        {/* Active Tab Views */}
+        {activeTab === 'orders' && (
+          <AdminOrdersTab
+            orders={orders}
+            filteredOrders={filteredOrders}
+            statusCounts={statusCounts}
+            loading={loading}
+            filterStatus={filterStatus}
+            searchQuery={searchQuery}
+            expandedOrderId={expandedOrderId}
+            savingStatusId={savingStatusId}
+            statusSaveFeedback={statusSaveFeedback}
+            copiedId={copiedId}
+            onFilterStatusChange={setFilterStatus}
+            onSearchQueryChange={setSearchQuery}
+            onToggleExpandOrder={setExpandedOrderId}
+            onInstantStatusChange={handleInstantStatusChange}
+            onCopy={copyToClipboard}
+            onOpenOrderModal={setSelectedOrderModal}
+            onRequestDeleteOrder={setOrderToDelete}
+          />
+        )}
 
-      {activeTab === 'products' && (
-        <AdminProductsTab
-          products={products}
-          productsLoading={productsLoading}
-          onOpenAddModal={() => setIsAddProductOpen(true)}
-          onToggleVisibility={handleToggleProductVisibility}
-          onToggleRestocking={handleToggleProductRestocking}
-          onOpenQuickStock={setQuickStockProduct}
-          onOpenEditModal={setEditingProduct}
-          onRequestDeleteProduct={setProductToDelete}
-        />
-      )}
+        {activeTab === 'products' && (
+          <AdminProductsTab
+            products={products}
+            productsLoading={productsLoading}
+            onOpenAddModal={() => setIsAddProductOpen(true)}
+            onToggleVisibility={handleToggleProductVisibility}
+            onToggleRestocking={handleToggleProductRestocking}
+            onOpenQuickStock={setQuickStockProduct}
+            onOpenEditModal={setEditingProduct}
+            onRequestDeleteProduct={setProductToDelete}
+          />
+        )}
 
-      {activeTab === 'dashboard' && (
-        <AdminMetricsTab
-          orders={orders}
-          products={products}
-          statusCounts={statusCounts}
-          onJumpToFilteredOrders={(status) => {
-            setFilterStatus(status);
-            setActiveTab('orders');
-          }}
-          onSwitchTab={setActiveTab}
-        />
-      )}
+        {activeTab === 'dashboard' && (
+          <AdminMetricsTab
+            orders={orders}
+            products={products}
+            statusCounts={statusCounts}
+            onJumpToFilteredOrders={(status) => {
+              setFilterStatus(status);
+              setActiveTab('orders');
+            }}
+            onSwitchTab={setActiveTab}
+          />
+        )}
 
-      {activeTab === 'subscribers' && (
-        <AdminSubscribersTab
-          subscribers={subscribers}
-          searchQuery={subscribersSearch}
-          segment={subscriberSegment}
-          copiedId={copiedId}
-          copiedAllEmails={copiedAllEmails}
-          onSearchChange={setSubscribersSearch}
-          onSegmentChange={setSubscriberSegment}
-          onCopyEmail={copyToClipboard}
-          onCopyFilteredEmails={copyFilteredEmails}
-          onExportFilteredCSV={exportFilteredCSV}
-          onRequestDeleteSubscriber={setSubscriberToDelete}
-        />
-      )}
+        {activeTab === 'subscribers' && (
+          <AdminSubscribersTab
+            subscribers={subscribers}
+            searchQuery={subscribersSearch}
+            segment={subscriberSegment}
+            copiedId={copiedId}
+            copiedAllEmails={copiedAllEmails}
+            onSearchChange={setSubscribersSearch}
+            onSegmentChange={setSubscriberSegment}
+            onCopyEmail={copyToClipboard}
+            onCopyFilteredEmails={copyFilteredEmails}
+            onExportFilteredCSV={exportFilteredCSV}
+            onRequestDeleteSubscriber={setSubscriberToDelete}
+          />
+        )}
 
-      {activeTab === 'customers' && (
-        <AdminClientsTab customers={uniqueCustomers} />
-      )}
+        {activeTab === 'customers' && (
+          <AdminClientsTab customers={uniqueCustomers} />
+        )}
 
-      {activeTab === 'sheets' && (
-        <AdminSheetsTab
-          orders={orders}
-          sheetsSubTab={sheetsSubTab}
-          webhookStatus={webhookStatus}
-          webhookMessage={webhookMessage}
-          isSyncingAll={isSyncingAll}
-          syncSummary={syncSummary}
-          syncingOrderId={syncingOrderId}
-          orderSyncFeedback={orderSyncFeedback}
-          iframeKey={iframeKey}
-          onSubTabChange={setSheetsSubTab}
-          onTestWebhook={testWebhook}
-          onSyncAllOrders={handleSyncAllOrders}
-          onSyncSingleOrder={handleSyncOrder}
-          onReloadIframe={() => setIframeKey((p) => p + 1)}
-          onDismissWebhook={() => setWebhookStatus('idle')}
-          onDismissSyncSummary={() => setSyncSummary(null)}
-        />
-      )}
+        {activeTab === 'sheets' && (
+          <AdminSheetsTab
+            orders={orders}
+            sheetsSubTab={sheetsSubTab}
+            webhookStatus={webhookStatus}
+            webhookMessage={webhookMessage}
+            sheetOrderIds={syncReport?.sheets.sheetOrderIds}
+            supportsUpsert={Boolean(syncReport?.sheets.supportsUpsert)}
+            isSyncingAll={isSyncingAll}
+            syncSummary={syncSummary}
+            syncingOrderId={syncingOrderId}
+            orderSyncFeedback={orderSyncFeedback}
+            iframeKey={iframeKey}
+            onSubTabChange={setSheetsSubTab}
+            onTestWebhook={testWebhook}
+            onSyncAllOrders={handleSyncAllOrders}
+            onSyncSingleOrder={handleSyncOrder}
+            onReloadIframe={() => setIframeKey((p) => p + 1)}
+            onDismissWebhook={() => setWebhookStatus('idle')}
+            onDismissSyncSummary={() => setSyncSummary(null)}
+          />
+        )}
 
-      {activeTab === 'bot' && (
-        <AdminBotStudioTab
-          subscribers={subscribers}
-          products={products}
-          onRefreshStoreData={fetchAdminData}
-        />
-      )}
+        {activeTab === 'bot' && (
+          <AdminBotStudioTab
+            subscribers={subscribers}
+            products={products}
+            onRefreshStoreData={() => {
+              fetchAdminData({ silent: true });
+              fetchProducts();
+            }}
+          />
+        )}
 
-      {/* Modals */}
-      {quickStockProduct && (
-        <AdminQuickStockModal
-          product={quickStockProduct}
-          isSaving={isSavingProduct}
-          onChangeProduct={setQuickStockProduct}
-          onClose={() => setQuickStockProduct(null)}
-          onSave={handleSaveQuickStock}
-        />
-      )}
+        {/* Modals */}
+        {quickStockProduct && (
+          <AdminQuickStockModal
+            product={quickStockProduct}
+            isSaving={isSavingProduct}
+            onChangeProduct={setQuickStockProduct}
+            onClose={() => setQuickStockProduct(null)}
+            onSave={handleSaveQuickStock}
+          />
+        )}
 
-      {(isAddProductOpen || editingProduct) && (
-        <AdminProductFormModal
-          initialProduct={editingProduct}
-          isNew={isAddProductOpen}
-          isSaving={isSavingProduct}
-          isUploading={isUploadingImage}
-          uploadFeedback={uploadFeedback}
-          onClose={() => {
-            setIsAddProductOpen(false);
-            setEditingProduct(null);
-          }}
-          onSave={handleSaveFullProduct}
-          onUploadImage={handleImageFileSelect}
-        />
-      )}
+        {(isAddProductOpen || editingProduct) && (
+          <AdminProductFormModal
+            initialProduct={editingProduct}
+            isNew={isAddProductOpen}
+            isSaving={isSavingProduct}
+            isUploading={isUploadingImage}
+            uploadFeedback={uploadFeedback}
+            onClose={() => {
+              setIsAddProductOpen(false);
+              setEditingProduct(null);
+            }}
+            onSave={handleSaveFullProduct}
+            onUploadImage={handleImageFileSelect}
+          />
+        )}
 
-      {isOfflineModalOpen && (
-        <AdminOfflineOrderModal
-          products={products}
-          form={offlineForm}
-          confirmStep={offlineConfirmStep}
-          isSubmitting={isSubmittingOffline}
-          onChangeForm={setOfflineForm}
-          onSetConfirmStep={setOfflineConfirmStep}
-          onSubmit={handleCreateOfflineOrder}
-          onClose={() => setIsOfflineModalOpen(false)}
-        />
-      )}
+        {isOfflineModalOpen && (
+          <AdminOfflineOrderModal
+            products={products}
+            form={offlineForm}
+            confirmStep={offlineConfirmStep}
+            isSubmitting={isSubmittingOffline}
+            onChangeForm={setOfflineForm}
+            onSetConfirmStep={setOfflineConfirmStep}
+            onSubmit={handleCreateOfflineOrder}
+            onClose={() => setIsOfflineModalOpen(false)}
+          />
+        )}
 
-      {selectedOrderModal && (
-        <AdminOrderDetailModal
-          order={selectedOrderModal}
-          copiedId={copiedId}
-          onCopyWaybill={copyToClipboard}
-          onRequestDelete={setOrderToDelete}
-          onClose={() => setSelectedOrderModal(null)}
-        />
-      )}
+        {selectedOrderModal && (
+          <AdminOrderDetailModal
+            order={selectedOrderModal}
+            copiedId={copiedId}
+            onCopyWaybill={copyToClipboard}
+            onRequestDelete={setOrderToDelete}
+            onClose={() => setSelectedOrderModal(null)}
+          />
+        )}
 
-      {orderToDelete && (
-        <AdminConfirmModal
-          title="Remove Order Record"
-          subtitle="Permanent removal from studio ledger"
-          details={[
-            { label: 'Order Reference', value: orderToDelete.id },
-            { label: 'Buyer', value: orderToDelete.customer.fullName },
-            {
-              label: 'Amount',
-              value: `₦${orderToDelete.total.toLocaleString()}`,
-            },
-            { label: 'Status', value: orderToDelete.status },
-          ]}
-          warningText="Removing this order deletes it permanently from your database and cannot be undone."
-          confirmLabel="Remove Order"
-          cancelLabel="Keep Order"
-          isBusy={isDeleting}
-          onCancel={() => setOrderToDelete(null)}
-          onConfirm={handleDeleteOrder}
-        />
-      )}
+        {orderToDelete && (
+          <AdminConfirmModal
+            title="Remove Order Record"
+            subtitle="Permanent removal from studio ledger"
+            details={[
+              { label: 'Order Reference', value: orderToDelete.id },
+              { label: 'Buyer', value: orderToDelete.customer.fullName },
+              {
+                label: 'Amount',
+                value: `₦${orderToDelete.total.toLocaleString()}`,
+              },
+              { label: 'Status', value: orderToDelete.status },
+            ]}
+            warningText="Removing this order deletes it permanently from cloud storage and cannot be undone."
+            confirmLabel="Remove Order"
+            cancelLabel="Keep Order"
+            isBusy={isDeleting}
+            onCancel={() => setOrderToDelete(null)}
+            onConfirm={handleDeleteOrder}
+          />
+        )}
 
-      {subscriberToDelete && (
-        <AdminConfirmModal
-          title="Remove Contact"
-          subtitle="Delete contact from waitlists and subscriber records"
-          details={[
-            { label: 'Email', value: subscriberToDelete.email },
-            ...(subscriberToDelete.name
-              ? [{ label: 'Name', value: subscriberToDelete.name }]
-              : []),
-          ]}
-          warningText="Are you sure you want to remove this contact from your subscriber list?"
-          confirmLabel="Remove Contact"
-          cancelLabel="Keep Contact"
-          isBusy={isDeleting}
-          onCancel={() => setSubscriberToDelete(null)}
-          onConfirm={handleDeleteSubscriber}
-        />
-      )}
+        {subscriberToDelete && (
+          <AdminConfirmModal
+            title="Remove Contact"
+            subtitle="Delete contact from waitlists and subscriber records"
+            details={[
+              { label: 'Email', value: subscriberToDelete.email },
+              ...(subscriberToDelete.name
+                ? [{ label: 'Name', value: subscriberToDelete.name }]
+                : []),
+            ]}
+            warningText="Are you sure you want to remove this contact from your subscriber list?"
+            confirmLabel="Remove Contact"
+            cancelLabel="Keep Contact"
+            isBusy={isDeleting}
+            onCancel={() => setSubscriberToDelete(null)}
+            onConfirm={handleDeleteSubscriber}
+          />
+        )}
 
-      {productToDelete && (
-        <AdminConfirmModal
-          title="Remove Footwear Style"
-          subtitle="Remove style from catalog"
-          details={[
-            { label: 'Style', value: productToDelete.name },
-            {
-              label: 'Price',
-              value: `₦${productToDelete.price.toLocaleString()}`,
-            },
-          ]}
-          warningText="This permanently deletes the style. Tip: If you only want to pause orders, use Set Restocking or Hide instead."
-          confirmLabel="Delete Style"
-          cancelLabel="Keep Style"
-          isBusy={isDeleting}
-          onCancel={() => setProductToDelete(null)}
-          onConfirm={handleDeleteProduct}
-        />
-      )}
-      </main>
+        {productToDelete && (
+          <AdminConfirmModal
+            title="Remove Footwear Style"
+            subtitle="Remove style from catalog"
+            details={[
+              { label: 'Style', value: productToDelete.name },
+              {
+                label: 'Price',
+                value: `₦${productToDelete.price.toLocaleString()}`,
+              },
+            ]}
+            warningText="This permanently deletes the style from cloud storage. Tip: if you only want to pause orders, use Set Restocking or Hide instead."
+            confirmLabel="Delete Style"
+            cancelLabel="Keep Style"
+            isBusy={isDeleting}
+            onCancel={() => setProductToDelete(null)}
+            onConfirm={handleDeleteProduct}
+          />
+        )}
+      </div>
     </div>
   );
 }

@@ -3,7 +3,10 @@
 import React from 'react';
 import { X, AlertTriangle } from 'lucide-react';
 import { Product } from '@/types/commerce';
-import { WORLDWIDE_WOMEN_SIZES, formatCompactInternationalSize } from '@/config/sizing';
+import {
+  WORLDWIDE_WOMEN_SIZES,
+  formatCompactInternationalSize,
+} from '@/config/sizing';
 import { BLACK_FRIDAY_DISCOUNT_RATE } from '@/config/blackFriday';
 import { OfflineOrderForm } from './adminUtils';
 
@@ -38,7 +41,8 @@ export function AdminOfflineOrderModal({
     );
     if (matched && matched.price > 0) return matched.price;
     if (name.toLowerCase().includes('weave')) return 20000;
-    return 25000;
+    if (name.toLowerCase().includes('bow')) return 22000;
+    return 20000;
   };
 
   const calculateTotal = (
@@ -62,375 +66,373 @@ export function AdminOfflineOrderModal({
           'Dark Brown',
         ];
 
+  const inputClass =
+    'w-full px-3.5 py-2.5 bg-[var(--surface-sunken)] border border-[var(--hairline-strong)] rounded-xl text-[var(--ink-primary)] font-medium min-h-[44px] focus:outline-none focus:border-[var(--ink-primary)] transition-[border-color] duration-[140ms]';
+  const labelClass =
+    'block text-xs font-medium text-[var(--ink-secondary)] mb-1.5';
+
   return (
-    <div className="fixed inset-0 z-50 bg-ink-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-warm-white border border-cocoa/30 max-w-lg w-full rounded-2xl shadow-2xl overflow-hidden my-8">
-        <div className="p-4 sm:p-5 border-b border-cocoa/15 bg-bone/70 flex items-center justify-between">
-          <div>
-            <span className="text-[10px] uppercase tracking-[0.18em] font-semibold text-cocoa block">
-              WhatsApp / Direct Sale
-            </span>
-            <h3 className="font-editorial text-xl font-normal text-ink-black">
-              Record Offline Sale
-            </h3>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close offline order modal"
-            className="p-1 hover:bg-cocoa/10 rounded-full min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer"
-          >
-            <X className="w-5 h-5 text-ink-black" />
-          </button>
-        </div>
-
-        {confirmStep ? (
-          <div className="p-6 space-y-4">
-            <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl flex gap-3 text-amber-900">
-              <AlertTriangle className="w-5 h-5 shrink-0 text-amber-700" />
-              <div className="text-xs space-y-1">
-                <p className="font-semibold">Confirm this offline order</p>
-                <p>
-                  This saves the order in NOVEQ Admin, logs it to Google Sheets, and alerts the studio channel.
-                </p>
-              </div>
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="offline-order-title"
+      className="fixed inset-0 z-[var(--z-modal)] bg-[var(--ink-primary)]/45 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
+    >
+      <div className="max-w-lg w-full my-8 p-1.5 rounded-[26px] bg-[var(--surface-raised)] border border-[var(--hairline)] shadow-[0_24px_64px_-16px_rgba(42,27,21,0.24)]">
+        <div className="bg-[var(--surface-elevated)] border border-[var(--hairline)] rounded-[20px] overflow-hidden">
+          <div className="p-4 sm:p-5 border-b border-[var(--hairline)] bg-[var(--surface-sunken)] flex items-center justify-between gap-3">
+            <div>
+              <span className="text-[11px] font-medium text-[var(--ink-muted)] block">
+                WhatsApp or Direct Sale
+              </span>
+              <h3
+                id="offline-order-title"
+                className="font-editorial text-2xl font-normal text-[var(--ink-primary)]"
+              >
+                Record Offline Sale
+              </h3>
             </div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close offline order modal"
+              className="press-tactile p-1.5 hover:bg-[var(--surface-hover)] rounded-full min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer"
+            >
+              <X className="w-4 h-4 text-[var(--ink-primary)]" />
+            </button>
+          </div>
 
-            <div className="p-4 bg-bone/60 border border-cocoa/20 rounded-xl space-y-2 text-xs">
-              <div className="flex justify-between">
-                <span className="text-muted-taupe">Buyer:</span>
-                <span className="font-semibold text-ink-black">
-                  {form.customerName}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-taupe">Phone:</span>
-                <span className="font-mono">{form.phone}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-taupe">Pair:</span>
-                <span className="font-semibold text-ink-black">
-                  {form.productName} ({form.colour}, {form.size}) x{form.quantity}
-                </span>
-              </div>
-              {form.applyBlackFridayDiscount && (
-                <div className="flex justify-between text-cocoa font-medium">
-                  <span>Discount:</span>
-                  <span>24-Hour Edit · 25% Off Applied</span>
+          {confirmStep ? (
+            <div className="p-6 space-y-4">
+              <div className="p-4 bg-amber-50/90 border border-amber-200/90 rounded-xl flex gap-3 text-amber-950">
+                <AlertTriangle className="w-4 h-4 shrink-0 text-amber-700 mt-0.5" />
+                <div className="text-xs space-y-1">
+                  <p className="font-medium">Confirm this offline order</p>
+                  <p className="text-amber-900/90 leading-relaxed">
+                    Saves directly to NOVEQ Cloud, syncs to Google Sheets, and notifies the studio Telegram group.
+                  </p>
                 </div>
-              )}
-              <div className="flex justify-between border-t border-cocoa/15 pt-2 text-sm font-bold">
-                <span>Total Amount:</span>
-                <span className="font-mono">₦{form.total.toLocaleString()}</span>
               </div>
-              <div className="flex justify-between text-[11px] text-cocoa">
-                <span>Channel:</span>
-                <span>{form.paymentMethod}</span>
-              </div>
-            </div>
 
-            <div className="flex gap-3 pt-2">
-              <button
-                type="button"
-                onClick={() => onSetConfirmStep(false)}
-                className="flex-1 py-3 bg-warm-white border border-cocoa/30 text-ink-black text-xs uppercase tracking-wider font-semibold rounded-full hover:bg-bone transition-colors min-h-[44px] cursor-pointer"
-              >
-                Back to Edit
-              </button>
-              <button
-                type="button"
-                disabled={isSubmitting}
-                onClick={onSubmit}
-                className="flex-1 py-3 bg-ink-black text-warm-white text-xs uppercase tracking-wider font-bold rounded-full hover:bg-espresso transition-colors disabled:opacity-50 min-h-[44px] cursor-pointer"
-              >
-                {isSubmitting ? 'Saving...' : 'Confirm & Save'}
-              </button>
-            </div>
-          </div>
-        ) : (
-          <form onSubmit={onSubmit} className="p-5 sm:p-6 space-y-4 text-xs max-h-[82vh] overflow-y-auto">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-[10px] uppercase font-bold text-cocoa mb-1">
-                  Buyer Full Name *
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Tunde Williams"
-                  value={form.customerName}
-                  onChange={(e) =>
-                    onChangeForm({ ...form, customerName: e.target.value })
-                  }
-                  className="w-full px-3.5 py-2.5 bg-bone/60 border border-cocoa/30 rounded-xl text-ink-black font-medium min-h-[44px]"
-                />
+              <div className="p-4 bg-[var(--surface-sunken)] border border-[var(--hairline)] rounded-xl space-y-2 text-xs">
+                <div className="flex justify-between gap-3">
+                  <span className="text-[var(--ink-muted)]">Buyer</span>
+                  <span className="font-medium text-[var(--ink-primary)] text-right">
+                    {form.customerName}
+                  </span>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <span className="text-[var(--ink-muted)]">Phone</span>
+                  <span className="font-mono text-[var(--ink-primary)]">
+                    {form.phone}
+                  </span>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <span className="text-[var(--ink-muted)]">Pair</span>
+                  <span className="font-medium text-[var(--ink-primary)] text-right">
+                    {form.productName} ({form.colour}, {form.size}) × {form.quantity}
+                  </span>
+                </div>
+                {form.applyBlackFridayDiscount && (
+                  <div className="flex justify-between gap-3 text-[var(--ink-secondary)] font-medium">
+                    <span>Discount</span>
+                    <span>25% off pair pricing applied</span>
+                  </div>
+                )}
+                <div className="flex justify-between border-t border-[var(--hairline)] pt-2 text-sm font-medium text-[var(--ink-primary)]">
+                  <span>Total Amount</span>
+                  <span className="font-mono tabular-nums">
+                    ₦{form.total.toLocaleString()}
+                  </span>
+                </div>
+                <div className="flex justify-between text-[11px] text-[var(--ink-muted)]">
+                  <span>Channel</span>
+                  <span>{form.paymentMethod}</span>
+                </div>
               </div>
-              <div>
-                <label className="block text-[10px] uppercase font-bold text-cocoa mb-1">
-                  Phone Number *
-                </label>
-                <input
-                  type="tel"
-                  required
-                  placeholder="e.g. +234 803 000 0000"
-                  value={form.phone}
-                  onChange={(e) =>
-                    onChangeForm({ ...form, phone: e.target.value })
-                  }
-                  className="w-full px-3.5 py-2.5 bg-bone/60 border border-cocoa/30 rounded-xl text-ink-black font-medium font-mono min-h-[44px]"
-                />
-              </div>
-            </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-[10px] uppercase font-bold text-cocoa mb-1">
-                  Email (Optional)
-                </label>
-                <input
-                  type="email"
-                  placeholder="buyer@example.com"
-                  value={form.email}
-                  onChange={(e) =>
-                    onChangeForm({ ...form, email: e.target.value })
-                  }
-                  className="w-full px-3.5 py-2.5 bg-bone/60 border border-cocoa/30 rounded-xl text-ink-black font-medium min-h-[44px]"
-                />
-              </div>
-              <div>
-                <label className="block text-[10px] uppercase font-bold text-cocoa mb-1">
-                  State *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={form.state}
-                  onChange={(e) =>
-                    onChangeForm({ ...form, state: e.target.value })
-                  }
-                  className="w-full px-3.5 py-2.5 bg-bone/60 border border-cocoa/30 rounded-xl text-ink-black font-medium min-h-[44px]"
-                />
+              <div className="flex gap-2.5 pt-2">
+                <button
+                  type="button"
+                  onClick={() => onSetConfirmStep(false)}
+                  className="studio-btn studio-btn--action flex-1 min-h-[44px]"
+                >
+                  Back to Edit
+                </button>
+                <button
+                  type="button"
+                  disabled={isSubmitting}
+                  onClick={onSubmit}
+                  className="studio-btn studio-btn--primary flex-1 min-h-[44px]"
+                >
+                  {isSubmitting ? 'Saving & Syncing...' : 'Confirm & Save'}
+                </button>
               </div>
             </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-[10px] uppercase font-bold text-cocoa mb-1">
-                  City / Area *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={form.city}
-                  onChange={(e) =>
-                    onChangeForm({ ...form, city: e.target.value })
-                  }
-                  className="w-full px-3.5 py-2.5 bg-bone/60 border border-cocoa/30 rounded-xl text-ink-black font-medium min-h-[44px]"
-                />
+          ) : (
+            <form
+              onSubmit={onSubmit}
+              className="p-5 sm:p-6 space-y-4 text-xs max-h-[80vh] overflow-y-auto"
+            >
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className={labelClass}>Buyer Full Name *</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Tunde Williams"
+                    value={form.customerName}
+                    onChange={(e) =>
+                      onChangeForm({ ...form, customerName: e.target.value })
+                    }
+                    className={inputClass}
+                  />
+                </div>
+                <div>
+                  <label className={labelClass}>Phone Number *</label>
+                  <input
+                    type="tel"
+                    required
+                    placeholder="e.g. +234 803 000 0000"
+                    value={form.phone}
+                    onChange={(e) =>
+                      onChangeForm({ ...form, phone: e.target.value })
+                    }
+                    className={`${inputClass} font-mono`}
+                  />
+                </div>
               </div>
-              <div>
-                <label className="block text-[10px] uppercase font-bold text-cocoa mb-1">
-                  Delivery Address *
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="Street, estate, or landmark"
-                  value={form.address}
-                  onChange={(e) =>
-                    onChangeForm({ ...form, address: e.target.value })
-                  }
-                  className="w-full px-3.5 py-2.5 bg-bone/60 border border-cocoa/30 rounded-xl text-ink-black font-medium min-h-[44px]"
-                />
-              </div>
-            </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-cocoa/15">
-              <div>
-                <label className="block text-[10px] uppercase font-bold text-cocoa mb-1">
-                  Style
-                </label>
-                <select
-                  value={form.productName}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className={labelClass}>Email (Optional)</label>
+                  <input
+                    type="email"
+                    placeholder="buyer@example.com"
+                    value={form.email}
+                    onChange={(e) =>
+                      onChangeForm({ ...form, email: e.target.value })
+                    }
+                    className={inputClass}
+                  />
+                </div>
+                <div>
+                  <label className={labelClass}>State *</label>
+                  <input
+                    type="text"
+                    required
+                    value={form.state}
+                    onChange={(e) =>
+                      onChangeForm({ ...form, state: e.target.value })
+                    }
+                    className={inputClass}
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className={labelClass}>City or Area *</label>
+                  <input
+                    type="text"
+                    required
+                    value={form.city}
+                    onChange={(e) =>
+                      onChangeForm({ ...form, city: e.target.value })
+                    }
+                    className={inputClass}
+                  />
+                </div>
+                <div>
+                  <label className={labelClass}>Delivery Address *</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Street, estate, or landmark"
+                    value={form.address}
+                    onChange={(e) =>
+                      onChangeForm({ ...form, address: e.target.value })
+                    }
+                    className={inputClass}
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-[var(--hairline)]">
+                <div>
+                  <label className={labelClass}>Style</label>
+                  <select
+                    value={form.productName}
+                    onChange={(e) => {
+                      const newName = e.target.value;
+                      const unitPrice = getProductUnitPrice(newName);
+                      const matched = products.find((p) => p.name === newName);
+                      onChangeForm({
+                        ...form,
+                        productName: newName,
+                        colour:
+                          matched?.colours?.[0]?.name ||
+                          matched?.colour ||
+                          form.colour,
+                        total: calculateTotal(
+                          unitPrice,
+                          form.quantity,
+                          form.applyBlackFridayDiscount
+                        ),
+                      });
+                    }}
+                    className={inputClass}
+                  >
+                    {products.map((p) => (
+                      <option key={p.slug} value={p.name}>
+                        {p.name} (₦{p.price.toLocaleString()})
+                        {p.restocking ? ' · Restocking' : ''}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className={labelClass}>Colour</label>
+                  <select
+                    value={form.colour}
+                    onChange={(e) =>
+                      onChangeForm({ ...form, colour: e.target.value })
+                    }
+                    className={inputClass}
+                  >
+                    {colourOptions.map((col) => (
+                      <option key={col} value={col}>
+                        {col}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className={labelClass}>Worldwide Size</label>
+                  <select
+                    value={form.size}
+                    onChange={(e) =>
+                      onChangeForm({ ...form, size: e.target.value })
+                    }
+                    className={inputClass}
+                  >
+                    {WORLDWIDE_WOMEN_SIZES.map((spec) => (
+                      <option key={spec.eu} value={spec.eu}>
+                        {formatCompactInternationalSize(spec.eu)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className={labelClass}>Quantity</label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={20}
+                    value={form.quantity}
+                    onChange={(e) => {
+                      const qty = Math.max(1, Number(e.target.value) || 1);
+                      const unitPrice = getProductUnitPrice(form.productName);
+                      onChangeForm({
+                        ...form,
+                        quantity: qty,
+                        total: calculateTotal(
+                          unitPrice,
+                          qty,
+                          form.applyBlackFridayDiscount
+                        ),
+                      });
+                    }}
+                    className={`${inputClass} font-mono tabular-nums`}
+                  />
+                </div>
+
+                <div>
+                  <label className={labelClass}>Total Paid (₦)</label>
+                  <input
+                    type="number"
+                    value={form.total}
+                    onChange={(e) =>
+                      onChangeForm({ ...form, total: Number(e.target.value) })
+                    }
+                    className={`${inputClass} font-mono tabular-nums`}
+                  />
+                </div>
+
+                <div>
+                  <label className={labelClass}>Channel</label>
+                  <select
+                    value={form.paymentMethod}
+                    onChange={(e) =>
+                      onChangeForm({ ...form, paymentMethod: e.target.value })
+                    }
+                    className={inputClass}
+                  >
+                    <option value="Direct Bank Transfer">Bank Transfer</option>
+                    <option value="WhatsApp Order">WhatsApp Order</option>
+                    <option value="Instagram DM">Instagram DM</option>
+                    <option value="Cash on Delivery">Cash on Delivery</option>
+                    <option value="Pop-up Showroom">Studio Visit</option>
+                  </select>
+                </div>
+              </div>
+
+              <label className="flex items-center gap-2.5 p-3.5 rounded-xl bg-[var(--surface-sunken)] text-[var(--ink-primary)] border border-[var(--hairline)] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={form.applyBlackFridayDiscount}
                   onChange={(e) => {
-                    const newName = e.target.value;
-                    const unitPrice = getProductUnitPrice(newName);
-                    const matched = products.find((p) => p.name === newName);
-                    onChangeForm({
-                      ...form,
-                      productName: newName,
-                      colour: matched?.colours?.[0]?.name || matched?.colour || form.colour,
-                      total: calculateTotal(
-                        unitPrice,
-                        form.quantity,
-                        form.applyBlackFridayDiscount
-                      ),
-                    });
-                  }}
-                  className="w-full px-2.5 py-2 bg-bone/60 border border-cocoa/30 rounded-xl text-ink-black font-medium min-h-[44px]"
-                >
-                  {products.map((p) => (
-                    <option key={p.slug} value={p.name}>
-                      {p.name} (₦{p.price.toLocaleString()})
-                      {p.restocking ? ' · Restocking' : ''}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-[10px] uppercase font-bold text-cocoa mb-1">
-                  Colour
-                </label>
-                <select
-                  value={form.colour}
-                  onChange={(e) =>
-                    onChangeForm({ ...form, colour: e.target.value })
-                  }
-                  className="w-full px-2.5 py-2 bg-bone/60 border border-cocoa/30 rounded-xl text-ink-black font-medium min-h-[44px]"
-                >
-                  {colourOptions.map((col) => (
-                    <option key={col} value={col}>
-                      {col}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-[10px] uppercase font-bold text-cocoa mb-1">
-                  Worldwide Size
-                </label>
-                <select
-                  value={form.size}
-                  onChange={(e) =>
-                    onChangeForm({ ...form, size: e.target.value })
-                  }
-                  className="w-full px-2.5 py-2 bg-bone/60 border border-cocoa/30 rounded-xl text-ink-black font-medium min-h-[44px]"
-                >
-                  {WORLDWIDE_WOMEN_SIZES.map((spec) => (
-                    <option key={spec.eu} value={spec.eu}>
-                      {formatCompactInternationalSize(spec.eu)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <label className="block text-[10px] uppercase font-bold text-cocoa mb-1">
-                  Quantity
-                </label>
-                <input
-                  type="number"
-                  min={1}
-                  max={20}
-                  value={form.quantity}
-                  onChange={(e) => {
-                    const qty = Math.max(1, Number(e.target.value) || 1);
+                    const checked = e.target.checked;
                     const unitPrice = getProductUnitPrice(form.productName);
                     onChangeForm({
                       ...form,
-                      quantity: qty,
-                      total: calculateTotal(
-                        unitPrice,
-                        qty,
-                        form.applyBlackFridayDiscount
-                      ),
+                      applyBlackFridayDiscount: checked,
+                      total: calculateTotal(unitPrice, form.quantity, checked),
                     });
                   }}
-                  className="w-full px-3 py-2 bg-bone/60 border border-cocoa/30 rounded-xl text-ink-black font-medium font-mono min-h-[44px]"
+                  className="w-4 h-4 accent-[var(--ink-secondary)]"
                 />
-              </div>
-
-              <div>
-                <label className="block text-[10px] uppercase font-bold text-cocoa mb-1">
-                  Total Paid (₦)
-                </label>
-                <input
-                  type="number"
-                  value={form.total}
-                  onChange={(e) =>
-                    onChangeForm({ ...form, total: Number(e.target.value) })
-                  }
-                  className="w-full px-3 py-2 bg-bone/60 border border-cocoa/30 rounded-xl text-ink-black font-bold font-mono min-h-[44px]"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[10px] uppercase font-bold text-cocoa mb-1">
-                  Channel
-                </label>
-                <select
-                  value={form.paymentMethod}
-                  onChange={(e) =>
-                    onChangeForm({ ...form, paymentMethod: e.target.value })
-                  }
-                  className="w-full px-2.5 py-2 bg-bone/60 border border-cocoa/30 rounded-xl text-ink-black font-medium min-h-[44px]"
-                >
-                  <option value="Direct Bank Transfer">Bank Transfer</option>
-                  <option value="WhatsApp Order">WhatsApp Order</option>
-                  <option value="Instagram DM">Instagram DM</option>
-                  <option value="Cash on Delivery">Cash on Delivery</option>
-                  <option value="Pop-up Showroom">Studio Visit</option>
-                </select>
-              </div>
-            </div>
-
-            {/* Nov 27 Discount Toggle */}
-            <label className="flex items-center gap-2.5 p-3.5 rounded-xl bg-bone/65 text-ink-black border border-cocoa/18 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={form.applyBlackFridayDiscount}
-                onChange={(e) => {
-                  const checked = e.target.checked;
-                  const unitPrice = getProductUnitPrice(form.productName);
-                  onChangeForm({
-                    ...form,
-                    applyBlackFridayDiscount: checked,
-                    total: calculateTotal(unitPrice, form.quantity, checked),
-                  });
-                }}
-                className="w-4 h-4 accent-espresso"
-              />
-              <span className="text-xs">
-                Apply <strong className="font-medium text-espresso">Nov 27 · 25% off</strong> pair pricing
-              </span>
-            </label>
-
-            <div>
-              <label className="block text-xs font-medium text-espresso mb-1.5">
-                Courier Note (Optional)
+                <span className="text-xs">
+                  Apply <span className="font-medium">25% promo discount</span> to pair pricing
+                </span>
               </label>
-              <input
-                type="text"
-                placeholder="e.g. Confirmed transfer, deliver before 4pm"
-                value={form.deliveryNotes}
-                onChange={(e) =>
-                  onChangeForm({ ...form, deliveryNotes: e.target.value })
-                }
-                className="w-full px-3.5 py-2.5 bg-bone/50 border border-cocoa/18 rounded-xl text-ink-black font-medium min-h-[44px]"
-              />
-            </div>
 
-            <div className="flex gap-3 pt-3 border-t border-cocoa/12">
-              <button
-                type="button"
-                onClick={onClose}
-                className="press-tactile flex-1 py-2.5 bg-warm-white border border-cocoa/18 text-ink-black text-xs font-medium rounded-full hover:bg-bone transition-colors min-h-[42px] cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className="press-tactile flex-1 py-2.5 bg-ink-black text-warm-white text-xs font-medium rounded-full hover:bg-espresso transition-colors min-h-[42px] cursor-pointer"
-              >
-                Review &amp; Save
-              </button>
-            </div>
-          </form>
-        )}
+              <div>
+                <label className={labelClass}>Courier Note (Optional)</label>
+                <input
+                  type="text"
+                  placeholder="e.g. Confirmed transfer, deliver before 4pm"
+                  value={form.deliveryNotes}
+                  onChange={(e) =>
+                    onChangeForm({ ...form, deliveryNotes: e.target.value })
+                  }
+                  className={inputClass}
+                />
+              </div>
+
+              <div className="flex gap-2.5 pt-3 border-t border-[var(--hairline)]">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="studio-btn studio-btn--action flex-1 min-h-[42px]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="studio-btn studio-btn--primary flex-1 min-h-[42px]"
+                >
+                  Review &amp; Save
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
       </div>
     </div>
   );

@@ -575,7 +575,7 @@ export default function CheckoutPage() {
 
               {isAuthoritativeLive && orderTotals.discountAmount > 0 && (
                 <div className="flex justify-between text-cocoa font-medium">
-                  <span>24-Hour Edit (25% Off Pairs)</span>
+                  <span>Black Friday Edit (25% Off Pairs)</span>
                   <span className="font-mono tabular-nums">
                     -₦{orderTotals.discountAmount.toLocaleString()}
                   </span>

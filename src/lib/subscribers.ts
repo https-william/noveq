@@ -19,6 +19,14 @@ export interface Subscriber {
   tags: string[];
 }
 
+export interface SubscribersSyncMeta {
+  cloudConfigured: boolean;
+  postgresSynced: boolean;
+  storageSynced: boolean;
+  lastSyncedAt: string | null;
+  error?: string;
+}
+
 const DATA_DIR = path.join(process.cwd(), 'data');
 const SUBSCRIBERS_FILE = path.join(DATA_DIR, 'subscribers.json');
 const STORAGE_BUCKET = 'products';
@@ -27,6 +35,8 @@ const STORAGE_SUBSCRIBERS_PATH = 'subscribers/subscribers.json';
 declare global {
   // eslint-disable-next-line no-var
   var __noveq_subscribers: Map<string, Subscriber> | undefined;
+  // eslint-disable-next-line no-var
+  var __noveq_subscribers_sync_meta: SubscribersSyncMeta | undefined;
 }
 
 function loadInitialSubscribers(): Map<string, Subscriber> {
@@ -36,12 +46,14 @@ function loadInitialSubscribers(): Map<string, Subscriber> {
       const data = fs.readFileSync(SUBSCRIBERS_FILE, 'utf-8');
       const list: Subscriber[] = JSON.parse(data);
       for (const item of list) {
-        map.set(item.email.toLowerCase().trim(), item);
+        if (item?.email) {
+          map.set(item.email.toLowerCase().trim(), item);
+        }
       }
     }
   } catch (err) {
     // eslint-disable-next-line no-console
-    console.error('Failed to read subscribers file, initialized in memory:', err);
+    console.error('[Subscribers] Failed to read local file, initialized in memory:', err);
   }
   return map;
 }
@@ -63,7 +75,7 @@ function persistToFile() {
     );
     fs.writeFileSync(SUBSCRIBERS_FILE, JSON.stringify(list, null, 2), 'utf-8');
   } catch {
-    // Ignore read-only filesystem errors on serverless runtimes
+    // Read-only filesystem on serverless runtimes
   }
 }
 
@@ -73,23 +85,36 @@ function hasSupabaseCredentials(): boolean {
   );
 }
 
+function setSyncMeta(meta: SubscribersSyncMeta) {
+  global.__noveq_subscribers_sync_meta = meta;
+}
+
+export function getSubscribersSyncMeta(): SubscribersSyncMeta {
+  return (
+    global.__noveq_subscribers_sync_meta ?? {
+      cloudConfigured: hasSupabaseCredentials(),
+      postgresSynced: false,
+      storageSynced: false,
+      lastSyncedAt: null,
+    }
+  );
+}
+
 async function syncSubscriberToSupabaseTable(sub: Subscriber): Promise<boolean> {
   if (!hasSupabaseCredentials()) return false;
   try {
-    const { error } = await supabaseAdmin
-      .from('subscribers')
-      .upsert(
-        {
-          id: sub.id,
-          email: sub.email,
-          name: sub.name || null,
-          source: sub.source,
-          campaign_state: sub.campaignState || null,
-          subscribed_at: sub.subscribedAt,
-          tags: sub.tags,
-        },
-        { onConflict: 'email' }
-      );
+    const { error } = await supabaseAdmin.from('subscribers').upsert(
+      {
+        id: sub.id,
+        email: sub.email,
+        name: sub.name || null,
+        source: sub.source,
+        campaign_state: sub.campaignState || null,
+        subscribed_at: sub.subscribedAt,
+        tags: sub.tags,
+      },
+      { onConflict: 'email' }
+    );
 
     if (error && !error.message?.includes('schema cache')) {
       // eslint-disable-next-line no-console
@@ -104,13 +129,15 @@ async function syncSubscriberToSupabaseTable(sub: Subscriber): Promise<boolean> 
   }
 }
 
-async function syncSubscribersToCloudStorage(): Promise<void> {
-  if (!hasSupabaseCredentials()) return;
+async function syncSubscribersToCloudStorage(): Promise<{ ok: boolean; error?: string }> {
+  if (!hasSupabaseCredentials()) {
+    return { ok: false, error: 'Missing Supabase server credentials.' };
+  }
   try {
     const list = Array.from(subscribersStore.values()).sort(
       (a, b) => new Date(b.subscribedAt).getTime() - new Date(a.subscribedAt).getTime()
     );
-    await supabaseAdmin.storage
+    const { error } = await supabaseAdmin.storage
       .from(STORAGE_BUCKET)
       .upload(
         STORAGE_SUBSCRIBERS_PATH,
@@ -121,15 +148,40 @@ async function syncSubscribersToCloudStorage(): Promise<void> {
           upsert: true,
         }
       );
-  } catch {
-    // Non-fatal backup warning
+
+    if (error) {
+      // eslint-disable-next-line no-console
+      console.error('[Subscribers] Storage upload error:', error.message);
+      return { ok: false, error: error.message };
+    }
+    return { ok: true };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : 'Storage upload threw.',
+    };
   }
 }
 
-async function hydrateFromCloudSources(): Promise<void> {
-  if (!hasSupabaseCredentials()) return;
+async function hydrateFromCloudSources(): Promise<SubscribersSyncMeta> {
+  const configured = hasSupabaseCredentials();
+  if (!configured) {
+    const meta: SubscribersSyncMeta = {
+      cloudConfigured: false,
+      postgresSynced: false,
+      storageSynced: false,
+      lastSyncedAt: null,
+      error: 'Missing Supabase server credentials.',
+    };
+    setSyncMeta(meta);
+    return meta;
+  }
 
-  // 1. Merge from Supabase Postgres subscribers table
+  let postgresSynced = false;
+  let storageSynced = false;
+  let lastError: string | undefined;
+
+  // 1. Read Supabase Postgres subscribers table
   try {
     const { data: supaSubs, error } = await supabaseAdmin
       .from('subscribers')
@@ -137,30 +189,31 @@ async function hydrateFromCloudSources(): Promise<void> {
       .order('subscribed_at', { ascending: false });
 
     if (!error && Array.isArray(supaSubs)) {
+      postgresSynced = true;
+      // Start fresh from cloud authoritative set so deleted subscribers stay deleted
+      subscribersStore.clear();
       for (const s of supaSubs) {
         if (!s?.email) continue;
         const clean = String(s.email).toLowerCase().trim();
-        const existing = subscribersStore.get(clean);
         const tags = Array.isArray(s.tags) ? s.tags : [];
         subscribersStore.set(clean, {
-          id: s.id || existing?.id || `SUB_${clean}`,
+          id: s.id || `SUB_${clean}`,
           email: clean,
-          name: s.name || existing?.name || undefined,
-          source: s.source || existing?.source || 'website',
-          campaignState: s.campaign_state || existing?.campaignState || undefined,
-          subscribedAt:
-            s.subscribed_at || existing?.subscribedAt || new Date().toISOString(),
-          tags: existing
-            ? Array.from(new Set([...existing.tags, ...tags]))
-            : tags,
+          name: s.name || undefined,
+          source: s.source || 'website',
+          campaignState: s.campaign_state || undefined,
+          subscribedAt: s.subscribed_at || new Date().toISOString(),
+          tags,
         });
       }
+    } else if (error) {
+      lastError = error.message;
     }
-  } catch {
-    // Ignore read error
+  } catch (err) {
+    lastError = err instanceof Error ? err.message : 'Postgres read failed.';
   }
 
-  // 2. Merge from Supabase Storage backup if present
+  // 2. Read/merge Supabase Storage backup
   try {
     const { data, error } = await supabaseAdmin.storage
       .from(STORAGE_BUCKET)
@@ -170,6 +223,10 @@ async function hydrateFromCloudSources(): Promise<void> {
       const text = await data.text();
       const parsed: Subscriber[] = JSON.parse(text);
       if (Array.isArray(parsed)) {
+        storageSynced = true;
+        if (!postgresSynced) {
+          subscribersStore.clear();
+        }
         for (const item of parsed) {
           if (!item?.email) continue;
           const clean = item.email.toLowerCase().trim();
@@ -183,16 +240,33 @@ async function hydrateFromCloudSources(): Promise<void> {
           }
         }
       }
+    } else if (error && !lastError) {
+      lastError = error.message;
     }
-  } catch {
-    // Ignore when backup file does not exist yet
+  } catch (err) {
+    if (!lastError) {
+      lastError = err instanceof Error ? err.message : 'Storage read failed.';
+    }
   }
+
+  if (postgresSynced || storageSynced) {
+    persistToFile();
+  }
+
+  const meta: SubscribersSyncMeta = {
+    cloudConfigured: configured,
+    postgresSynced,
+    storageSynced,
+    lastSyncedAt:
+      postgresSynced || storageSynced
+        ? new Date().toISOString()
+        : getSubscribersSyncMeta().lastSyncedAt,
+    error: postgresSynced || storageSynced ? undefined : lastError,
+  };
+  setSyncMeta(meta);
+  return meta;
 }
 
-/**
- * Saves or updates a subscriber and awaits cloud persistence before returning
- * so Vercel serverless invocations never drop signups mid-flight.
- */
 export async function saveSubscriber(
   email: string,
   source: Subscriber['source'] = 'homepage_waitlist',
@@ -225,7 +299,7 @@ export async function saveSubscriber(
     subscribersStore.set(normalizedEmail, existing);
     persistToFile();
 
-    const [tableOk] = await Promise.all([
+    const [tableOk, storageRes] = await Promise.all([
       syncSubscriberToSupabaseTable(existing),
       syncSubscribersToCloudStorage(),
     ]);
@@ -234,7 +308,7 @@ export async function saveSubscriber(
       subscriber: existing,
       isNew: false,
       isNewIntent: !hadSourceTag,
-      syncedToCloud: tableOk,
+      syncedToCloud: tableOk || storageRes.ok,
     };
   }
 
@@ -251,7 +325,7 @@ export async function saveSubscriber(
   subscribersStore.set(normalizedEmail, newSub);
   persistToFile();
 
-  const [tableOk] = await Promise.all([
+  const [tableOk, storageRes] = await Promise.all([
     syncSubscriberToSupabaseTable(newSub),
     syncSubscribersToCloudStorage(),
   ]);
@@ -260,7 +334,7 @@ export async function saveSubscriber(
     subscriber: newSub,
     isNew: true,
     isNewIntent: true,
-    syncedToCloud: tableOk,
+    syncedToCloud: tableOk || storageRes.ok,
   };
 }
 
@@ -275,6 +349,14 @@ export async function getAllSubscribersAsync(): Promise<Subscriber[]> {
   return getAllSubscribers();
 }
 
+export async function getAllSubscribersWithMetaAsync(): Promise<{
+  subscribers: Subscriber[];
+  sync: SubscribersSyncMeta;
+}> {
+  const sync = await hydrateFromCloudSources();
+  return { subscribers: getAllSubscribers(), sync };
+}
+
 export function getSubscriberCount(): number {
   return subscribersStore.size;
 }
@@ -285,7 +367,6 @@ export async function deleteSubscriber(email: string): Promise<boolean> {
   const existed = subscribersStore.delete(normalizedEmail);
 
   persistToFile();
-  await syncSubscribersToCloudStorage();
 
   let deletedFromSupabase = false;
   if (hasSupabaseCredentials()) {
@@ -300,5 +381,26 @@ export async function deleteSubscriber(email: string): Promise<boolean> {
     }
   }
 
+  await syncSubscribersToCloudStorage();
   return existed || deletedFromSupabase;
+}
+
+export async function forceReconcileSubscribersToCloud(): Promise<{
+  count: number;
+  sync: SubscribersSyncMeta;
+}> {
+  const meta = await hydrateFromCloudSources();
+  persistToFile();
+  const storageRes = await syncSubscribersToCloudStorage();
+  const finalMeta: SubscribersSyncMeta = {
+    ...meta,
+    storageSynced: storageRes.ok,
+    lastSyncedAt:
+      meta.postgresSynced || storageRes.ok
+        ? new Date().toISOString()
+        : meta.lastSyncedAt,
+    error: storageRes.error || meta.error,
+  };
+  setSyncMeta(finalMeta);
+  return { count: subscribersStore.size, sync: finalMeta };
 }

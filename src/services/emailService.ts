@@ -437,7 +437,7 @@ export function buildSubscriberConfirmationEmail({
                 NOVEQ
               </span>
               <span style="font-size: 9px; text-transform: uppercase; letter-spacing: 0.26em; color: #B89B72; margin-top: 8px; display: block; text-indent: 0.26em;">
-                Friday, November 27 &middot; 24 Hours Only
+                Friday, November 27 &middot; Closes 8:00 PM WAT
               </span>
               <div style="border-top: 1px solid #B89B72; margin: 24px 0 0 0;"></div>
             </td>
@@ -457,7 +457,7 @@ export function buildSubscriberConfirmationEmail({
           <tr>
             <td style="padding: 18px 32px 0 32px;">
               <p style="font-size: 14px; line-height: 1.7; color: #CECBBE; margin: 0 0 14px 0;">
-                For 24 hours on Friday, November 27 (midnight to 11:59 PM WAT), every available pair in the NOVEQ collection is 25% off.
+                Today only until 8:00 PM WAT (Friday, November 27), every available pair in the NOVEQ collection is 25% off.
               </p>
               <p style="font-size: 14px; line-height: 1.7; color: #CECBBE; margin: 0;">
                 You will not need a code. The 25% reduction applies automatically at checkout. Courier delivery fees are excluded and stay at our standard zone rates.
@@ -534,7 +534,7 @@ export function buildSubscriberConfirmationEmail({
 
   const secondParagraph = isRestock
     ? `If you need a pair sooner, The Weave Slide Pam is handcrafted to order and open right now (delivered within 7 business days nationwide).`
-    : `We keep our emails rare and useful: you will hear from us when paused styles restock, when new drops open, and on November 27 for our 24-Hour Edit (25% off all pairs, delivery fees excluded).`;
+    : `We keep our emails rare and useful: you will hear from us when paused styles restock, when new drops open, and on November 27 for our Black Friday Edit (25% off all pairs until 8:00 PM WAT, delivery fees excluded).`;
 
   const ctaHref = isRestock
     ? `${SITE_URL}/shop/the-weave-slide-pam`
@@ -721,9 +721,9 @@ export function buildBlackFridayCampaignEmail(params: {
   const cleanPhone = SITE_SETTINGS.supportContact.phone;
   const unsubscribeUrl = `${SITE_URL}/unsubscribe?email=${encodeURIComponent(cleanEmail)}`;
 
-  const subject = 'Nov 27: 25% off NOVEQ pairs';
+  const subject = 'Live until 8 PM: 25% off NOVEQ pairs';
   const previewText =
-    '24 hours only on Friday, November 27 (WAT). 25% off every available pair automatically at checkout, courier delivery excluded.';
+    'Today only until 8:00 PM WAT. 25% off The Bow (₦16,500) and The Weave (₦15,000) automatically at checkout, courier delivery excluded.';
 
   const serifStack = `'Instrument Serif', Georgia, 'Times New Roman', serif`;
   const sansStack = `'Plus Jakarta Sans', 'Geist', -apple-system, BlinkMacSystemFont, 'SF Pro Text', Georgia, serif`;
@@ -776,7 +776,7 @@ export function buildBlackFridayCampaignEmail(params: {
                         <td align="right" valign="middle">
                           <!-- Microscopic Pill Eyebrow Badge -->
                           <span style="display: inline-block; padding: 6px 14px; border-radius: 999px; background-color: #1B1814; border: 1px solid #3A3227; font-size: 10px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: #C9A97A;">
-                            Nov 27 &middot; 24 Hours
+                            Nov 27 &middot; Ends 8 PM WAT
                           </span>
                         </td>
                       </tr>
@@ -800,7 +800,7 @@ export function buildBlackFridayCampaignEmail(params: {
                       We make every slip-on by hand in Lagos to order, so our pricing stays steady all year.
                     </p>
                     <p style="font-size: 15px; line-height: 1.75; color: #CFC7BA; margin: 0;">
-                      For twenty-four hours on Friday, November 27 (midnight to 11:59 PM WAT), all available pairs step down by 25% automatically at checkout.
+                      Today only until 8:00 PM WAT (Friday, November 27), all available pairs step down by 25% automatically at checkout. At 8:00 PM, regular pricing returns.
                     </p>
                   </td>
                 </tr>
@@ -818,6 +818,14 @@ export function buildBlackFridayCampaignEmail(params: {
                               </td>
                               <td align="right" style="padding: 16px 20px 12px 20px; border-bottom: 1px solid #221E19; font-size: 13px; color: #FAF7F0; font-weight: 500;">
                                 Automatic in bag
+                              </td>
+                            </tr>
+                            <tr>
+                              <td style="padding: 12px 20px; border-bottom: 1px solid #221E19; font-size: 13px; color: #9E9589;">
+                                The Bow Slide Pam
+                              </td>
+                              <td align="right" style="padding: 12px 20px; border-bottom: 1px solid #221E19; font-size: 13px; color: #FAF7F0; font-weight: 500;">
+                                <span style="color: #787066; text-decoration: line-through;">&#8358;22,000</span>&nbsp;&nbsp;<span style="color: #C9A97A; font-weight: 600;">&#8358;16,500</span>
                               </td>
                             </tr>
                             <tr>

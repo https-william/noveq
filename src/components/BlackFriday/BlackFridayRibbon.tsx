@@ -48,7 +48,7 @@ export function BlackFridayRibbon() {
         {/* Center: Understated seasonal whisper */}
         <div className="flex items-center gap-2.5 truncate">
           <span className="text-[var(--noveq-ivory)] font-medium">
-            {isLive ? 'November 27 · The 24-Hour Edit' : 'Friday, November 27 · The 24-Hour Edit'}
+            {isLive ? 'Black Friday Edit · Ends 8:00 PM WAT' : 'Friday, November 27 · Black Friday Edit'}
           </span>
 
           {isPreview && (
@@ -61,8 +61,8 @@ export function BlackFridayRibbon() {
 
           <span className="hidden sm:inline text-[var(--noveq-sand)]/85 truncate">
             {isLive
-              ? '25% off Drop 001 footwear applied automatically in bag.'
-              : '25% off Drop 001 footwear for one day.'}
+              ? '25% off Drop 001 pairs automatically in bag until 8 PM.'
+              : '25% off Drop 001 pairs until 8:00 PM WAT.'}
           </span>
 
           {isLive ? (

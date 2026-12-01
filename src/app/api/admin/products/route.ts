@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import {
+  getAllAdminProductsWithMetaAsync,
   getAllAdminProductsAsync,
   getProductBySlug,
   saveProduct,
@@ -14,13 +16,38 @@ import { WORLDWIDE_WOMEN_SIZES } from '@/config/sizing';
 
 export const dynamic = 'force-dynamic';
 
+const NO_STORE_HEADERS = {
+  'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+};
+
+function revalidateStorefrontCatalog(slug?: string) {
+  try {
+    revalidatePath('/');
+    revalidatePath('/shop');
+    revalidatePath('/drop-001');
+    revalidatePath('/shop/[slug]', 'page');
+    if (slug) {
+      revalidatePath(`/shop/${slug}`);
+    }
+  } catch {
+    // Ignore outside request context
+  }
+}
+
 export async function GET() {
   try {
-    const products = await getAllAdminProductsAsync();
-    return NextResponse.json({ success: true, products });
+    const { products, sync } = await getAllAdminProductsWithMetaAsync();
+    return NextResponse.json(
+      { success: true, products, sync },
+      { headers: NO_STORE_HEADERS }
+    );
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Failed to fetch products';
-    return NextResponse.json({ success: false, error: message }, { status: 500 });
+    const message =
+      err instanceof Error ? err.message : 'Failed to fetch products';
+    return NextResponse.json(
+      { success: false, error: message },
+      { status: 500, headers: NO_STORE_HEADERS }
+    );
   }
 }
 
@@ -49,20 +76,29 @@ export async function POST(req: NextRequest) {
     if (!name || !price) {
       return NextResponse.json(
         { success: false, error: 'Product name and price are required.' },
-        { status: 400 }
+        { status: 400, headers: NO_STORE_HEADERS }
       );
     }
 
-    // Generate slug from name if not provided
-    const baseSlug = customSlug || name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
+    // Hydrate cloud catalog first so slug collision check sees every live product
+    await getAllAdminProductsAsync();
+
+    const baseSlug =
+      customSlug ||
+      name
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/(^-|-$)+/g, '');
     let slug = baseSlug;
     let count = 1;
     while (getProductBySlug(slug)) {
       slug = `${baseSlug}-${count++}`;
     }
 
-    // Default worldwide sizing (EU 34 to EU 44) if not explicitly provided
-    const perSizeStock = Math.max(1, Math.floor(Number(stock) / WORLDWIDE_WOMEN_SIZES.length));
+    const perSizeStock = Math.max(
+      1,
+      Math.floor(Number(stock) / WORLDWIDE_WOMEN_SIZES.length)
+    );
     const defaultSizes: ProductSize[] =
       sizes && sizes.length > 0
         ? sizes
@@ -88,32 +124,53 @@ export async function POST(req: NextRequest) {
           imageSrc: images[0]?.src || '',
         },
       ],
-      images: images.length > 0 ? images : [
-        {
-          src: '/images/products/the-ring-burgundy.jpg',
-          alt: `NOVEQ ${name}`,
-          viewType: 'hero',
-        },
-      ],
+      images:
+        images.length > 0
+          ? images
+          : [
+              {
+                src: '/images/products/the-ring-burgundy.jpg',
+                alt: `NOVEQ ${name}`,
+                viewType: 'hero',
+              },
+            ],
       sizes: defaultSizes,
       stock: Number(stock),
       material,
       care,
-      description: description || `Handcrafted in Lagos from soft natural Nigerian leather with cushioned everyday support.`,
+      description:
+        description ||
+        'Handcrafted in Lagos from soft natural Nigerian leather with cushioned everyday support.',
       design_note,
       charm_option: { supported: false },
       publish_status: hidden ? 'draft' : 'published',
       hidden: Boolean(hidden),
       restocking: Boolean(restocking),
-      fit_notes: 'True to standard European sizing across EU 34 to EU 44. Soft leather gently relaxes to fit your foot width after 2–3 wears.',
-      shipping_notes: 'Crafted to order in 5 business days, followed by 2 business days for delivery. Delivered within 7 business days nationwide.',
+      fit_notes:
+        'True to standard European sizing across EU 34 to EU 44. Soft leather gently relaxes to fit your foot width after 2 to 3 wears.',
+      shipping_notes:
+        'Crafted to order in 5 business days, followed by 2 business days for delivery. Delivered within 7 business days nationwide.',
     };
 
-    const saved = await saveProduct(newProduct);
-    return NextResponse.json({ success: true, product: saved });
+    const result = await saveProduct(newProduct);
+    revalidateStorefrontCatalog(result.product.slug);
+
+    return NextResponse.json(
+      {
+        success: true,
+        product: result.product,
+        cloudSynced: result.cloudSynced,
+        syncError: result.syncError,
+      },
+      { headers: NO_STORE_HEADERS }
+    );
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Failed to create product';
-    return NextResponse.json({ success: false, error: message }, { status: 500 });
+    const message =
+      err instanceof Error ? err.message : 'Failed to create product';
+    return NextResponse.json(
+      { success: false, error: message },
+      { status: 500, headers: NO_STORE_HEADERS }
+    );
   }
 }
 
@@ -123,42 +180,101 @@ export async function PATCH(req: NextRequest) {
     const { slug, action, updates, price, stock, sizes, hidden, restocking } = body;
 
     if (!slug) {
-      return NextResponse.json({ success: false, error: 'Product slug is required.' }, { status: 400 });
+      return NextResponse.json(
+        { success: false, error: 'Product slug is required.' },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
     }
 
     if (action === 'toggle-visibility') {
-      const updated = await toggleProductVisibility(slug, hidden);
-      if (!updated) {
-        return NextResponse.json({ success: false, error: 'Product not found.' }, { status: 404 });
+      const result = await toggleProductVisibility(slug, hidden);
+      if (!result) {
+        return NextResponse.json(
+          { success: false, error: 'Product not found.' },
+          { status: 404, headers: NO_STORE_HEADERS }
+        );
       }
-      return NextResponse.json({ success: true, product: updated });
+      revalidateStorefrontCatalog(result.product.slug);
+      return NextResponse.json(
+        {
+          success: true,
+          product: result.product,
+          cloudSynced: result.cloudSynced,
+          syncError: result.syncError,
+        },
+        { headers: NO_STORE_HEADERS }
+      );
     }
 
     if (action === 'toggle-restocking') {
-      const updated = await toggleProductRestocking(slug, restocking);
-      if (!updated) {
-        return NextResponse.json({ success: false, error: 'Product not found.' }, { status: 404 });
+      const result = await toggleProductRestocking(slug, restocking);
+      if (!result) {
+        return NextResponse.json(
+          { success: false, error: 'Product not found.' },
+          { status: 404, headers: NO_STORE_HEADERS }
+        );
       }
-      return NextResponse.json({ success: true, product: updated });
+      revalidateStorefrontCatalog(result.product.slug);
+      return NextResponse.json(
+        {
+          success: true,
+          product: result.product,
+          cloudSynced: result.cloudSynced,
+          syncError: result.syncError,
+        },
+        { headers: NO_STORE_HEADERS }
+      );
     }
 
     if (action === 'update-price-stock') {
-      const updated = await updatePriceAndStock(slug, Number(price), Number(stock), sizes);
-      if (!updated) {
-        return NextResponse.json({ success: false, error: 'Product not found.' }, { status: 404 });
+      const result = await updatePriceAndStock(
+        slug,
+        Number(price),
+        Number(stock),
+        sizes
+      );
+      if (!result) {
+        return NextResponse.json(
+          { success: false, error: 'Product not found.' },
+          { status: 404, headers: NO_STORE_HEADERS }
+        );
       }
-      return NextResponse.json({ success: true, product: updated });
+      revalidateStorefrontCatalog(result.product.slug);
+      return NextResponse.json(
+        {
+          success: true,
+          product: result.product,
+          cloudSynced: result.cloudSynced,
+          syncError: result.syncError,
+        },
+        { headers: NO_STORE_HEADERS }
+      );
     }
 
-    // General updates
-    const updated = await updateProduct(slug, updates || body);
-    if (!updated) {
-      return NextResponse.json({ success: false, error: 'Product not found.' }, { status: 404 });
+    const result = await updateProduct(slug, updates || body);
+    if (!result) {
+      return NextResponse.json(
+        { success: false, error: 'Product not found.' },
+        { status: 404, headers: NO_STORE_HEADERS }
+      );
     }
-    return NextResponse.json({ success: true, product: updated });
+    revalidateStorefrontCatalog(result.product.slug);
+    return NextResponse.json(
+      {
+        success: true,
+        product: result.product,
+        cloudSynced: result.cloudSynced,
+        syncError: result.syncError,
+      },
+      { headers: NO_STORE_HEADERS }
+    );
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Failed to update product';
-    return NextResponse.json({ success: false, error: message }, { status: 500 });
+    const message =
+      err instanceof Error ? err.message : 'Failed to update product';
+    return NextResponse.json(
+      { success: false, error: message },
+      { status: 500, headers: NO_STORE_HEADERS }
+    );
   }
 }
 
@@ -168,17 +284,36 @@ export async function DELETE(req: NextRequest) {
     const slug = searchParams.get('slug');
 
     if (!slug) {
-      return NextResponse.json({ success: false, error: 'Product slug is required.' }, { status: 400 });
+      return NextResponse.json(
+        { success: false, error: 'Product slug is required.' },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
     }
 
-    const removed = await deleteProduct(slug);
-    if (!removed) {
-      return NextResponse.json({ success: false, error: 'Product not found.' }, { status: 404 });
+    const result = await deleteProduct(slug);
+    if (!result.removed) {
+      return NextResponse.json(
+        { success: false, error: 'Product not found.' },
+        { status: 404, headers: NO_STORE_HEADERS }
+      );
     }
 
-    return NextResponse.json({ success: true, deletedSlug: slug });
+    revalidateStorefrontCatalog(slug);
+    return NextResponse.json(
+      {
+        success: true,
+        deletedSlug: slug,
+        cloudSynced: result.cloudSynced,
+        syncError: result.syncError,
+      },
+      { headers: NO_STORE_HEADERS }
+    );
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Failed to delete product';
-    return NextResponse.json({ success: false, error: message }, { status: 500 });
+    const message =
+      err instanceof Error ? err.message : 'Failed to delete product';
+    return NextResponse.json(
+      { success: false, error: message },
+      { status: 500, headers: NO_STORE_HEADERS }
+    );
   }
 }

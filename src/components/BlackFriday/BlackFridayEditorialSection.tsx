@@ -43,7 +43,7 @@ export function BlackFridayEditorialSection() {
         throw new Error(data.error || 'Could not save your reminder right now.');
       }
       setStatus('saved');
-      setFeedback("You're on the list. We will message you when the 24-hour edit opens on November 27.");
+      setFeedback("You're on the list. We will message you about our Black Friday Edit (closes 8:00 PM WAT on November 27).");
       setEmail('');
     } catch (err) {
       setStatus('error');
@@ -66,7 +66,7 @@ export function BlackFridayEditorialSection() {
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="text-xs uppercase tracking-[0.2em] text-cocoa font-medium">
                 {isLive
-                  ? 'Live Today · Midnight to 11:59 PM WAT'
+                  ? 'Live Now · Closes 8:00 PM WAT Tonight'
                   : 'Seasonal Note · Friday, November 27'}
               </span>
               {isPreview && (
@@ -80,10 +80,10 @@ export function BlackFridayEditorialSection() {
               id="the-24hr-edit-heading"
               className="font-editorial text-3xl sm:text-5xl font-normal tracking-[-0.015em] text-ink-black leading-[1.12] text-balance"
             >
-              The 24-Hour{' '}
+              The Black Friday{' '}
               <span className="inline-block relative w-14 sm:w-20 h-9 sm:h-11 rounded-full overflow-hidden align-middle mx-1 border border-cocoa/15 bg-bone">
                 <Image
-                  src="/images/products/the-ring-warm-cognac.jpg"
+                  src="/images/products/the-bow-espresso.jpg"
                   alt="NOVEQ leather craftsmanship"
                   fill
                   sizes="80px"
@@ -92,20 +92,19 @@ export function BlackFridayEditorialSection() {
               </span>{' '}
               Edit.
               <span className="block text-espresso/80 mt-1.5">
-                25% off Drop 001 for one day.
+                25% off Drop 001 until 8:00 PM WAT.
               </span>
             </h2>
 
             <p className="text-sm sm:text-base text-muted-taupe leading-relaxed max-w-xl text-pretty">
-              On Friday, November 27, every available silhouette crafted in our
-              Lagos studio is 25% off for 24 hours. No code is needed — the
-              reduction applies quietly in your bag, while courier zone rates
-              stay unchanged.
+              Today only until 8:00 PM WAT, every available silhouette crafted in our
+              Lagos studio is 25% off. No code is needed — the reduction applies
+              quietly in your bag, while courier zone rates stay unchanged.
             </p>
 
             {/* Understated Metadata Hairline */}
             <div className="pt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-espresso border-t border-cocoa/12">
-              <span>Midnight – 11:59 PM WAT</span>
+              <span>Ends strictly at 8:00 PM WAT</span>
               <span className="text-muted-taupe">Automatic in bag · Excludes courier fee</span>
             </div>
           </div>
@@ -130,14 +129,20 @@ export function BlackFridayEditorialSection() {
 
                     <div className="p-4 rounded-xl bg-bone/50 border border-cocoa/12 space-y-2 text-xs">
                       <div className="flex justify-between text-muted-taupe">
-                        <span>Sample pair (₦20,000)</span>
+                        <span>The Bow Slide Pam (₦22,000)</span>
+                        <span className="font-mono text-ink-black font-medium tabular-nums">
+                          ₦16,500
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-muted-taupe">
+                        <span>The Weave Slide Pam (₦20,000)</span>
                         <span className="font-mono text-ink-black font-medium tabular-nums">
                           ₦15,000
                         </span>
                       </div>
-                      <div className="flex justify-between text-muted-taupe">
-                        <span>Standard zone delivery</span>
-                        <span className="font-mono">Standard rate</span>
+                      <div className="flex justify-between text-muted-taupe pt-1 border-t border-cocoa/10">
+                        <span>Closes tonight</span>
+                        <span className="font-mono text-espresso font-medium">8:00 PM WAT</span>
                       </div>
                     </div>
 

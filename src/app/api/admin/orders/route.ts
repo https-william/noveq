@@ -1,9 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getAllOrders, saveOrder, updateOrderStatus, deleteOrder } from '@/lib/orders';
+import {
+  getAllOrdersWithMeta,
+  getOrdersSyncMeta,
+  saveOrder,
+  updateOrderStatus,
+  deleteOrder,
+} from '@/lib/orders';
 import { getAllAdminProductsAsync, getProductBySlug } from '@/lib/productStore';
 import { Order } from '@/types/commerce';
 import { saveSubscriber } from '@/lib/subscribers';
-import { syncOrderToGoogleSheets } from '@/services/googleSheetsService';
+import {
+  syncOrderToGoogleSheets,
+  syncOrderStatusToGoogleSheetsIfSupported,
+} from '@/services/googleSheetsService';
 import { sendTelegramOrderNotification } from '@/services/telegramService';
 import { WORLDWIDE_WOMEN_SIZES } from '@/config/sizing';
 import {
@@ -11,9 +20,15 @@ import {
   BLACK_FRIDAY_DISCOUNT_RATE,
 } from '@/config/blackFriday';
 
+export const dynamic = 'force-dynamic';
+
+const NO_STORE_HEADERS = {
+  'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+};
+
 export async function GET() {
   try {
-    const orders = await getAllOrders();
+    const { orders, sync } = await getAllOrdersWithMeta();
     const totalRevenue = orders.reduce(
       (sum, o) => (o.status !== 'cancelled' ? sum + o.total : sum),
       0
@@ -24,23 +39,35 @@ export async function GET() {
     );
     const totalOrdersCount = orders.length;
     const pendingFulfillmentsCount = orders.filter(
-      (o) => o.status === 'paid' || o.status === 'processing'
+      (o) =>
+        o.status === 'paid' ||
+        o.status === 'processing' ||
+        o.status === 'sourcing' ||
+        o.status === 'out for delivery'
     ).length;
 
-    return NextResponse.json({
-      success: true,
-      metrics: {
-        totalRevenue,
-        moneyReceived,
-        totalOrdersCount,
-        pendingFulfillmentsCount,
-        currency: 'NGN',
+    return NextResponse.json(
+      {
+        success: true,
+        metrics: {
+          totalRevenue,
+          moneyReceived,
+          totalOrdersCount,
+          pendingFulfillmentsCount,
+          currency: 'NGN',
+        },
+        orders,
+        sync,
       },
-      orders,
-    });
+      { headers: NO_STORE_HEADERS }
+    );
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Failed to fetch admin orders';
-    return NextResponse.json({ success: false, error: message }, { status: 500 });
+    const message =
+      err instanceof Error ? err.message : 'Failed to fetch admin orders';
+    return NextResponse.json(
+      { success: false, error: message },
+      { status: 500, headers: NO_STORE_HEADERS }
+    );
   }
 }
 
@@ -68,15 +95,20 @@ export async function POST(req: NextRequest) {
 
     if (!customerName || !phone || !address) {
       return NextResponse.json(
-        { success: false, error: 'Customer name, phone number, and delivery address are required.' },
-        { status: 400 }
+        {
+          success: false,
+          error: 'Customer name, phone number, and delivery address are required.',
+        },
+        { status: 400, headers: NO_STORE_HEADERS }
       );
     }
 
     const orderId = `NOV-OFF-${Date.now().toString().slice(-5)}`;
     const allProducts = await getAllAdminProductsAsync();
     const matchedByName = productName
-      ? allProducts.find((p) => p.name.toLowerCase() === String(productName).toLowerCase())
+      ? allProducts.find(
+          (p) => p.name.toLowerCase() === String(productName).toLowerCase()
+        )
       : undefined;
     const baseProduct =
       matchedByName || getProductBySlug('the-weave-slide-pam') || allProducts[0];
@@ -113,16 +145,21 @@ export async function POST(req: NextRequest) {
       customer: {
         fullName: customerName.trim(),
         phone: phone.trim(),
-        email: email && email.trim() ? email.trim() : `${phone.replace(/[^0-9]/g, '')}@client.noveq.com.ng`,
+        email:
+          email && email.trim()
+            ? email.trim()
+            : `${phone.replace(/[^0-9]/g, '')}@client.noveq.com.ng`,
         address: address.trim(),
         city: city?.trim() || 'Lagos',
         state: state?.trim() || 'Lagos',
         zoneId: 'lagos-metro',
-        deliveryNotes: deliveryNotes ? deliveryNotes.trim() : `Manual / Offline Order (${paymentMethod})`,
+        deliveryNotes: deliveryNotes
+          ? deliveryNotes.trim()
+          : `Manual / Offline Order (${paymentMethod})`,
       },
       items: [
         {
-          product: product as any,
+          product: product as Order['items'][number]['product'],
           selectedSize: size || 'EU 40',
           selectedColour: colour || product.colour,
           quantity: qty,
@@ -150,35 +187,56 @@ export async function POST(req: NextRequest) {
     };
 
     const saved = await saveOrder(newOrder);
+    const cloudMeta = getOrdersSyncMeta();
 
-    // Save subscriber if legitimate email provided
-    if (email && email.includes('@') && !email.includes('@client.noveq.com.ng')) {
-      try {
-        await saveSubscriber(email.trim(), 'checkout', {
-          name: customerName.trim(),
-          tags: ['offline-customer', paymentMethod.toLowerCase().replace(/\s+/g, '-')],
-        });
-      } catch {
-        // Non-blocking
-      }
-    }
+    // Await side effects concurrently so Vercel serverless never freezes them mid-flight
+    const [subSettled, sheetsSettled, telegramSettled] = await Promise.allSettled([
+      email && email.includes('@') && !email.includes('@client.noveq.com.ng')
+        ? saveSubscriber(email.trim(), 'checkout', {
+            name: customerName.trim(),
+            tags: [
+              'offline-customer',
+              paymentMethod.toLowerCase().replace(/\s+/g, '-'),
+            ],
+          })
+        : Promise.resolve(null),
+      syncOrderToGoogleSheets(saved, undefined, { sendEmails: false }),
+      sendTelegramOrderNotification(saved),
+    ]);
 
-    // Sync to Google Sheets
-    syncOrderToGoogleSheets(saved).catch((err) => {
-      // eslint-disable-next-line no-console
-      console.error('Failed to sync offline order to Google Sheets:', err);
-    });
+    const sheetsResult =
+      sheetsSettled.status === 'fulfilled'
+        ? sheetsSettled.value
+        : { success: false, message: 'Google Sheets sync failed.' };
 
-    // Send Telegram Notification
-    sendTelegramOrderNotification(saved).catch((err) => {
-      // eslint-disable-next-line no-console
-      console.error('Failed to send Telegram alert for offline order:', err);
-    });
+    const telegramSent =
+      telegramSettled.status === 'fulfilled' ? Boolean(telegramSettled.value) : false;
 
-    return NextResponse.json({ success: true, order: saved });
+    const subscriberSaved =
+      subSettled.status === 'fulfilled' && Boolean(subSettled.value);
+
+    return NextResponse.json(
+      {
+        success: true,
+        order: saved,
+        sync: {
+          cloudSynced: cloudMeta.cloudSynced,
+          cloudError: cloudMeta.error,
+          sheetsSynced: sheetsResult.success,
+          sheetsMessage: sheetsResult.message,
+          telegramSent,
+          subscriberSaved,
+        },
+      },
+      { headers: NO_STORE_HEADERS }
+    );
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Failed to record offline order';
-    return NextResponse.json({ success: false, error: message }, { status: 500 });
+    const message =
+      err instanceof Error ? err.message : 'Failed to record offline order';
+    return NextResponse.json(
+      { success: false, error: message },
+      { status: 500, headers: NO_STORE_HEADERS }
+    );
   }
 }
 
@@ -190,7 +248,7 @@ export async function PATCH(req: NextRequest) {
     if (!orderId || !status) {
       return NextResponse.json(
         { success: false, error: 'orderId and status are required.' },
-        { status: 400 }
+        { status: 400, headers: NO_STORE_HEADERS }
       );
     }
 
@@ -198,14 +256,34 @@ export async function PATCH(req: NextRequest) {
     if (!updated) {
       return NextResponse.json(
         { success: false, error: 'Order not found.' },
-        { status: 404 }
+        { status: 404, headers: NO_STORE_HEADERS }
       );
     }
 
-    return NextResponse.json({ success: true, order: updated });
+    const cloudMeta = getOrdersSyncMeta();
+    const sheetsStatusSync = await syncOrderStatusToGoogleSheetsIfSupported(updated);
+
+    return NextResponse.json(
+      {
+        success: true,
+        order: updated,
+        sync: {
+          cloudSynced: cloudMeta.cloudSynced,
+          cloudError: cloudMeta.error,
+          sheetsSynced: sheetsStatusSync.synced,
+          sheetsSkipped: Boolean(sheetsStatusSync.skipped),
+          sheetsMessage: sheetsStatusSync.message,
+        },
+      },
+      { headers: NO_STORE_HEADERS }
+    );
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Failed to update order status';
-    return NextResponse.json({ success: false, error: message }, { status: 500 });
+    const message =
+      err instanceof Error ? err.message : 'Failed to update order status';
+    return NextResponse.json(
+      { success: false, error: message },
+      { status: 500, headers: NO_STORE_HEADERS }
+    );
   }
 }
 
@@ -217,22 +295,33 @@ export async function DELETE(req: NextRequest) {
     if (!orderId) {
       return NextResponse.json(
         { success: false, error: 'orderId parameter is required.' },
-        { status: 400 }
+        { status: 400, headers: NO_STORE_HEADERS }
       );
     }
 
-    const removed = await deleteOrder(orderId);
-    if (!removed) {
+    const result = await deleteOrder(orderId);
+    if (!result.removed) {
       return NextResponse.json(
         { success: false, error: 'Order not found or already deleted.' },
-        { status: 404 }
+        { status: 404, headers: NO_STORE_HEADERS }
       );
     }
 
-    return NextResponse.json({ success: true, deletedOrderId: orderId });
+    return NextResponse.json(
+      {
+        success: true,
+        deletedOrderId: orderId,
+        cloudSynced: result.cloudSynced,
+        syncError: result.syncError,
+      },
+      { headers: NO_STORE_HEADERS }
+    );
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Failed to delete order';
-    return NextResponse.json({ success: false, error: message }, { status: 500 });
+    const message =
+      err instanceof Error ? err.message : 'Failed to delete order';
+    return NextResponse.json(
+      { success: false, error: message },
+      { status: 500, headers: NO_STORE_HEADERS }
+    );
   }
 }
-

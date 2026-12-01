@@ -175,7 +175,7 @@ function ShopCatalogInner({
         <div className="mt-6 px-5 py-3.5 bg-warm-white border border-cocoa/12 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
             <span className="font-medium text-ink-black">
-              {isLive ? 'November 27 · The 24-Hour Edit' : 'Friday, November 27 · The 24-Hour Edit'}
+              {isLive ? 'Black Friday Edit · Closes 8:00 PM WAT' : 'Friday, November 27 · Black Friday Edit'}
             </span>
             {isPreview && (
               <span className="px-2 py-0.5 rounded-full bg-bone border border-cocoa/15 text-cocoa text-[10px] font-medium">
@@ -184,8 +184,8 @@ function ShopCatalogInner({
             )}
             <span className="text-muted-taupe">
               {isLive
-                ? '25% off all pairs applies automatically at checkout; courier delivery rates stay standard.'
-                : '25% off all pairs for 24 hours on Nov 27; standard delivery rates apply.'}
+                ? '25% off all pairs applies automatically until 8:00 PM WAT; courier delivery rates stay standard.'
+                : '25% off all pairs on Nov 27 until 8:00 PM WAT; standard delivery rates apply.'}
             </span>
           </div>
           {!isLive && (

@@ -14,6 +14,13 @@ export type SheetsSubTab = 'orders' | 'pnl' | 'summary' | 'sync';
 
 export type SubscriberSegment = 'all' | 'nov27' | 'restock' | 'storefront';
 
+export interface StudioToast {
+  id: string;
+  tone: 'success' | 'error' | 'info';
+  title: string;
+  detail?: string;
+}
+
 export interface CustomerSummary {
   fullName: string;
   phone: string;
@@ -67,23 +74,57 @@ export function normalizeOrderStatus(status: Order['status']): Order['status'] {
   return status;
 }
 
+export function getOrderStatusLabel(status: Order['status']): string {
+  switch (status) {
+    case 'paid':
+      return 'Paid';
+    case 'sourcing':
+    case 'processing':
+      return 'In Studio';
+    case 'out for delivery':
+    case 'shipped':
+      return 'Out for Delivery';
+    case 'delivered':
+      return 'Delivered';
+    case 'cancelled':
+      return 'Cancelled';
+    default:
+      return 'Pending Payment';
+  }
+}
+
+/**
+ * Unified 5-stop semantic severity pill styling (desaturated daylight ramp).
+ */
 export function getOrderStatusBadge(status: Order['status']): string {
   switch (status) {
     case 'paid':
-      return 'bg-amber-500/10 text-amber-900 border-amber-600/30';
+      return 'bg-amber-50/90 text-amber-900 border-amber-200/90';
     case 'sourcing':
     case 'processing':
-      return 'bg-espresso/10 text-espresso border-espresso/25';
+      return 'bg-stone-100 text-[var(--ink-secondary)] border-[var(--hairline-strong)]';
     case 'out for delivery':
     case 'shipped':
-      return 'bg-indigo-500/10 text-indigo-900 border-indigo-400/30';
+      return 'bg-sky-50/90 text-sky-900 border-sky-200/90';
     case 'delivered':
-      return 'bg-emerald-600/10 text-emerald-800 border-emerald-600/30';
+      return 'bg-emerald-50/90 text-emerald-900 border-emerald-200/90';
     case 'cancelled':
-      return 'bg-oxblood/10 text-oxblood border-oxblood/20';
+      return 'bg-red-50/80 text-red-900 border-red-200/80';
     default:
-      return 'bg-bone text-cocoa border-cocoa/30';
+      return 'bg-[var(--surface-sunken)] text-[var(--ink-muted)] border-[var(--hairline)]';
   }
+}
+
+export function formatRelativeSyncTime(iso: string | null | undefined): string {
+  if (!iso) return 'Not synced yet';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return 'Not synced yet';
+  const diffSec = Math.max(0, Math.floor((Date.now() - date.getTime()) / 1000));
+  if (diffSec < 15) return 'Just now';
+  if (diffSec < 60) return `${diffSec}s ago`;
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `${diffMin}m ago`;
+  return date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 }
 
 export function getWhatsAppMessageForStatus(
@@ -102,7 +143,7 @@ export function getWhatsAppMessageForStatus(
 
   switch (status) {
     case 'paid':
-      return `Hello ${customerName}, thank you for choosing NOVEQ. We've received your order *${orderId}* for ${itemsSummary}. Your pair is now scheduled with our Lagos shoemakers for hand-finishing.`;
+      return `Hello ${customerName}, thank you for choosing NOVEQ. We have received your order *${orderId}* for ${itemsSummary}. Your pair is now scheduled with our Lagos shoemakers for hand-finishing.`;
 
     case 'sourcing':
     case 'processing':
@@ -110,7 +151,7 @@ export function getWhatsAppMessageForStatus(
 
     case 'out for delivery':
     case 'shipped':
-      return `Hello ${customerName}, your NOVEQ order *${orderId}* (${itemsSummary}) is out for delivery today to ${city}. Please keep your phone nearby for our courier. Everything is already paid in full online — no cash needed at the door.`;
+      return `Hello ${customerName}, your NOVEQ order *${orderId}* (${itemsSummary}) is out for delivery today to ${city}. Please keep your phone nearby for our courier. Everything is already paid in full online, with no cash needed at the door.`;
 
     case 'delivered':
       return `Hello ${customerName}, our courier has confirmed delivery of your NOVEQ order (${itemsSummary}). We hope the fit and soft leather feel wonderful. If you ever need care tips or sizing help, simply reply here.`;
@@ -147,13 +188,13 @@ export function generateWaybillText(order: Order): string {
   const itemsList = order.items
     .map(
       (i) =>
-        `• ${i.product.name} — Colour: ${i.selectedColour || i.product.colour}, Size: ${i.selectedSize} (Qty: ${i.quantity})`
+        `• ${i.product.name} (${i.selectedColour || i.product.colour}, Size ${i.selectedSize}, Qty ${i.quantity})`
     )
     .join('\n');
 
   const discountNote =
     order.discountAmount && order.discountAmount > 0
-      ? `\n24-Hour Edit Discount: -₦${order.discountAmount.toLocaleString()}`
+      ? `\nBlack Friday Edit Discount: -₦${order.discountAmount.toLocaleString()}`
       : '';
 
   return `NOVEQ DISPATCH WAYBILL
@@ -197,7 +238,7 @@ export function getRestockTargetLabel(sub: Subscriber): string | null {
 }
 
 export function getSourceDisplayLabel(sub: Subscriber): string {
-  if (isNov27Subscriber(sub)) return 'Nov 27 Edit Reminder';
+  if (isNov27Subscriber(sub)) return 'Nov 27 Reminder';
   const restockLabel = getRestockTargetLabel(sub);
   if (restockLabel) return `Restock · ${restockLabel}`;
   if (sub.source === 'checkout') return 'Order Checkout';

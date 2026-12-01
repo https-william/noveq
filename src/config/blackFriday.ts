@@ -1,7 +1,7 @@
 export const BLACK_FRIDAY_START_ISO = '2026-11-27T00:00:00+01:00';
-export const BLACK_FRIDAY_END_ISO = '2026-11-28T00:00:00+01:00';
+export const BLACK_FRIDAY_END_ISO = '2026-11-27T20:00:00+01:00';
 export const BLACK_FRIDAY_DISCOUNT_RATE = 0.25;
-export const BLACK_FRIDAY_DISCOUNT_LABEL = '24-Hour Black Friday Edit (25% Off Pairs)';
+export const BLACK_FRIDAY_DISCOUNT_LABEL = 'Black Friday Edit (25% Off Pairs)';
 
 export type BlackFridayPhase = 'upcoming' | 'live' | 'ended';
 
@@ -136,8 +136,8 @@ export function getCountdownParts(targetMs: number, nowMs: number = Date.now()):
 }
 
 /**
- * Generates and downloads an .ics calendar file for November 27, 2026 (00:00-23:59 WAT).
- * UTC equivalents: 2026-11-26T23:00:00Z to 2026-11-27T22:59:59Z.
+ * Generates and downloads an .ics calendar file for November 27, 2026 (until 8:00 PM WAT).
+ * UTC equivalents: 2026-11-26T23:00:00Z to 2026-11-27T19:00:00Z.
  */
 export function downloadBlackFridayCalendarInvite(): void {
   if (typeof window === 'undefined') return;
@@ -145,21 +145,21 @@ export function downloadBlackFridayCalendarInvite(): void {
   const icsLines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//NOVEQ//The 24-Hour Edit//EN',
+    'PRODID:-//NOVEQ//The Black Friday Edit//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
-    'UID:noveq-24hr-edit-2026-11-27@noveq.com.ng',
+    'UID:noveq-black-friday-edit-2026-11-27@noveq.com.ng',
     'DTSTAMP:20261113T120000Z',
     'DTSTART:20261126T230000Z',
-    'DTEND:20261127T225959Z',
-    'SUMMARY:NOVEQ · The 24-Hour Edit (25% Off All Pairs)',
-    'DESCRIPTION:For 24 hours on Friday November 27 (WAT), enjoy 25% off every NOVEQ pair automatically at checkout. Standard delivery rates still apply. Visit https://noveq.com.ng/shop',
+    'DTEND:20261127T190000Z',
+    'SUMMARY:NOVEQ · Black Friday Edit (25% Off Pairs · Ends 8 PM WAT)',
+    'DESCRIPTION:Today on Friday November 27 until 8:00 PM WAT, enjoy 25% off every available NOVEQ pair automatically at checkout. Standard delivery rates still apply. Visit https://noveq.com.ng/shop',
     'LOCATION:https://noveq.com.ng/shop',
     'BEGIN:VALARM',
     'TRIGGER:-PT15M',
     'ACTION:DISPLAY',
-    'DESCRIPTION:NOVEQ 24-Hour Edit opens in 15 minutes (25% off all pairs).',
+    'DESCRIPTION:NOVEQ Black Friday Edit (25% off all pairs, closes 8:00 PM WAT).',
     'END:VALARM',
     'END:VEVENT',
     'END:VCALENDAR',
@@ -169,7 +169,7 @@ export function downloadBlackFridayCalendarInvite(): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'NOVEQ-Nov-27-24Hour-Edit.ics';
+  link.download = 'NOVEQ-Nov-27-Black-Friday-Edit.ics';
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);

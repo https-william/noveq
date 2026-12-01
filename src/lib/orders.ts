@@ -5,12 +5,14 @@ import { supabaseAdmin } from './supabase';
 
 /**
  * Authoritative Server-Side Order Repository
- * 
- * Multi-layer persistence:
- * 1. Fast in-memory cache (`ordersStore`)
- * 2. Cloud persistence via Supabase Storage (`products` bucket, `orders/` path)
- * 3. Postgres `orders` table sync (when schema exists)
- * 4. Local disk file `data/orders.json` (for local development)
+ *
+ * Cloud-First Persistence:
+ * 1. Supabase Storage ('products' bucket -> 'orders/orders.json' + individual 'orders/<id>.json')
+ * 2. Supabase Postgres 'orders' table (auto-detected; syncs when table exists)
+ * 3. In-memory cache + local disk file 'data/orders.json' (dev mirror & offline fallback)
+ *
+ * Every mutation hydrates from Supabase Storage first so cold serverless lambdas
+ * never overwrite cloud orders with stale deployment files or 404 on deletes.
  */
 
 const DATA_DIR = path.join(process.cwd(), 'data');
@@ -18,9 +20,20 @@ const ORDERS_FILE = path.join(DATA_DIR, 'orders.json');
 const STORAGE_BUCKET = 'products';
 const STORAGE_ORDERS_FILE = 'orders/orders.json';
 
+export interface OrdersSyncMeta {
+  source: 'supabase_storage' | 'local_disk';
+  cloudConfigured: boolean;
+  cloudSynced: boolean;
+  postgresTableReady: boolean;
+  lastSyncedAt: string | null;
+  error?: string;
+}
+
 declare global {
   // eslint-disable-next-line no-var
   var __noveq_orders: Map<string, Order> | undefined;
+  // eslint-disable-next-line no-var
+  var __noveq_orders_sync_meta: OrdersSyncMeta | undefined;
 }
 
 function loadInitialOrders(): Map<string, Order> {
@@ -30,12 +43,14 @@ function loadInitialOrders(): Map<string, Order> {
       const data = fs.readFileSync(ORDERS_FILE, 'utf-8');
       const list: Order[] = JSON.parse(data);
       for (const item of list) {
-        map.set(item.id, item);
+        if (item?.id && item?.customer) {
+          map.set(item.id, item);
+        }
       }
     }
   } catch (err) {
     // eslint-disable-next-line no-console
-    console.error('Failed to load initial orders from disk:', err);
+    console.error('[OrderStore] Failed to load initial orders from disk:', err);
   }
   return map;
 }
@@ -47,164 +62,341 @@ if (process.env.NODE_ENV !== 'production') {
   global.__noveq_orders = ordersStore;
 }
 
-/**
- * Safe local disk persistence (does not crash on read-only serverless filesystems like Vercel)
- */
+function hasSupabaseCredentials(): boolean {
+  return Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY
+  );
+}
+
+function sortOrdersDesc(list: Order[]): Order[] {
+  return list.sort(
+    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+  );
+}
+
 function persistOrdersToFile(): void {
   try {
     if (!fs.existsSync(DATA_DIR)) {
       fs.mkdirSync(DATA_DIR, { recursive: true });
     }
-    const list = Array.from(ordersStore.values()).sort(
-      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-    );
+    const list = sortOrdersDesc(Array.from(ordersStore.values()));
     fs.writeFileSync(ORDERS_FILE, JSON.stringify(list, null, 2), 'utf-8');
   } catch {
-    // Serverless runtime environment (e.g. Vercel read-only filesystem)
+    // Serverless runtime (read-only filesystem)
   }
 }
 
-/**
- * Upload single order and aggregated order catalog to Supabase Storage
- */
-async function syncOrderToCloudStorage(order: Order): Promise<void> {
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    return;
-  }
-  try {
-    // 1. Upload individual order file for lightning-fast direct lookup
-    await supabaseAdmin.storage
-      .from(STORAGE_BUCKET)
-      .upload(`orders/${order.id}.json`, Buffer.from(JSON.stringify(order, null, 2)), {
-        contentType: 'application/json',
-        upsert: true,
-      });
+function setOrdersSyncMeta(meta: OrdersSyncMeta) {
+  global.__noveq_orders_sync_meta = meta;
+}
 
-    // 2. Upload aggregated catalog file
-    const allList = Array.from(ordersStore.values()).sort(
-      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-    );
-    await supabaseAdmin.storage
-      .from(STORAGE_BUCKET)
-      .upload(STORAGE_ORDERS_FILE, Buffer.from(JSON.stringify(allList, null, 2)), {
-        contentType: 'application/json',
-        upsert: true,
-      });
-  } catch (err) {
-    // eslint-disable-next-line no-console
-    console.error('[OrderStore] Supabase storage upload warning:', err);
-  }
+export function getOrdersSyncMeta(): OrdersSyncMeta {
+  return (
+    global.__noveq_orders_sync_meta ?? {
+      source: 'local_disk',
+      cloudConfigured: hasSupabaseCredentials(),
+      cloudSynced: false,
+      postgresTableReady: false,
+      lastSyncedAt: null,
+    }
+  );
 }
 
 /**
- * Sync to Supabase Postgres (non-blocking fallback)
+ * Hydrate ordersStore from Supabase Storage (orders/orders.json) and reconcile
+ * any orphaned individual orders/<id>.json files or Postgres rows.
  */
-function syncOrderToPostgres(order: Order): void {
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    return;
+async function hydrateOrdersFromCloud(): Promise<OrdersSyncMeta> {
+  const configured = hasSupabaseCredentials();
+  if (!configured) {
+    const meta: OrdersSyncMeta = {
+      source: 'local_disk',
+      cloudConfigured: false,
+      cloudSynced: false,
+      postgresTableReady: false,
+      lastSyncedAt: null,
+      error: 'Missing Supabase server credentials.',
+    };
+    setOrdersSyncMeta(meta);
+    return meta;
   }
+
+  let storageSynced = false;
+  let storageError: string | undefined;
+  let postgresTableReady = false;
+
+  // 1. Download aggregated orders/orders.json from Supabase Storage
   try {
-    supabaseAdmin
-      .from('orders')
-      .upsert({
-        id: order.id,
-        created_at: order.createdAt,
-        status: order.status,
-        customer: order.customer,
-        items: order.items,
-        subtotal: order.subtotal,
-        delivery_fee: order.deliveryFee,
-        total: order.total,
-        currency: order.currency,
-        delivery_expectation: order.deliveryExpectation,
-        payment: order.payment,
-        notes: order.notes || null,
-      })
-      .then(
-        ({ error }) => {
-          if (error && !error.message?.includes('schema cache')) {
-            // eslint-disable-next-line no-console
-            console.error('[OrderStore] Postgres sync error:', error.message);
+    const { data, error } = await supabaseAdmin.storage
+      .from(STORAGE_BUCKET)
+      .download(STORAGE_ORDERS_FILE);
+
+    if (!error && data) {
+      const text = await data.text();
+      const parsed: Order[] = JSON.parse(text);
+      if (Array.isArray(parsed)) {
+        ordersStore.clear();
+        for (const item of parsed) {
+          if (item?.id && item?.customer) {
+            ordersStore.set(item.id, item);
           }
-        },
-        () => {}
-      );
+        }
+        storageSynced = true;
+      }
+    } else if (error) {
+      storageError = error.message;
+    }
+  } catch (err) {
+    storageError = err instanceof Error ? err.message : 'Failed reading cloud orders.';
+  }
+
+  // 2. Reconcile any individual orders/<id>.json files missing from orders.json
+  if (storageSynced) {
+    try {
+      const { data: files, error: listErr } = await supabaseAdmin.storage
+        .from(STORAGE_BUCKET)
+        .list('orders', { limit: 200 });
+
+      if (!listErr && Array.isArray(files)) {
+        const missingFiles = files.filter((f) => {
+          if (!f.name.endsWith('.json')) return false;
+          if (f.name === 'orders.json' || f.name === 'test.json') return false;
+          const inferredId = f.name.replace(/\.json$/, '');
+          return !ordersStore.has(inferredId);
+        });
+
+        if (missingFiles.length > 0) {
+          await Promise.all(
+            missingFiles.map(async (f) => {
+              try {
+                const { data, error } = await supabaseAdmin.storage
+                  .from(STORAGE_BUCKET)
+                  .download(`orders/${f.name}`);
+                if (!error && data) {
+                  const parsed = JSON.parse(await data.text());
+                  if (parsed?.id && parsed?.customer && Array.isArray(parsed?.items)) {
+                    ordersStore.set(parsed.id, parsed as Order);
+                  }
+                }
+              } catch {
+                // Skip non-order JSON files
+              }
+            })
+          );
+        }
+      }
+    } catch {
+      // Non-fatal reconciliation check
+    }
+  }
+
+  // 3. Probe/merge Supabase Postgres public.orders table when present
+  try {
+    const { data: pgRows, error: pgError } = await supabaseAdmin
+      .from('orders')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(200);
+
+    if (!pgError && Array.isArray(pgRows)) {
+      postgresTableReady = true;
+      for (const row of pgRows) {
+        if (!row?.id || !row?.customer) continue;
+        if (!ordersStore.has(row.id)) {
+          ordersStore.set(row.id, {
+            id: row.id,
+            createdAt: row.created_at,
+            status: row.status,
+            customer: row.customer,
+            items: row.items || [],
+            subtotal: Number(row.subtotal) || 0,
+            deliveryFee: Number(row.delivery_fee) || 0,
+            total: Number(row.total) || 0,
+            currency: row.currency || 'NGN',
+            deliveryExpectation: row.delivery_expectation || '',
+            payment: row.payment,
+            notes: row.notes || undefined,
+          });
+        }
+      }
+    }
   } catch {
-    // Non-blocking
+    postgresTableReady = false;
+  }
+
+  if (storageSynced) {
+    persistOrdersToFile();
+  } else if (ordersStore.size === 0) {
+    reloadOrdersFromDisk();
+  }
+
+  const meta: OrdersSyncMeta = {
+    source: storageSynced ? 'supabase_storage' : 'local_disk',
+    cloudConfigured: configured,
+    cloudSynced: storageSynced,
+    postgresTableReady,
+    lastSyncedAt: storageSynced ? new Date().toISOString() : getOrdersSyncMeta().lastSyncedAt,
+    error: storageSynced ? undefined : storageError,
+  };
+  setOrdersSyncMeta(meta);
+  return meta;
+}
+
+/**
+ * Upload individual order and aggregated orders.json to Supabase Storage,
+ * checking actual SDK { error } results so failures are never silent.
+ */
+async function syncOrderToCloudStorage(
+  order?: Order
+): Promise<{ ok: boolean; error?: string }> {
+  if (!hasSupabaseCredentials()) {
+    return { ok: false, error: 'Missing Supabase server credentials.' };
+  }
+
+  try {
+    if (order) {
+      const { error: singleErr } = await supabaseAdmin.storage
+        .from(STORAGE_BUCKET)
+        .upload(
+          `orders/${order.id}.json`,
+          Buffer.from(JSON.stringify(order, null, 2), 'utf-8'),
+          {
+            contentType: 'application/json',
+            cacheControl: 'no-cache, no-store, max-age=0',
+            upsert: true,
+          }
+        );
+
+      if (singleErr) {
+        // eslint-disable-next-line no-console
+        console.error('[OrderStore] Individual order upload error:', singleErr.message);
+        return { ok: false, error: singleErr.message };
+      }
+    }
+
+    const allList = sortOrdersDesc(Array.from(ordersStore.values()));
+    const { error: listErr } = await supabaseAdmin.storage
+      .from(STORAGE_BUCKET)
+      .upload(
+        STORAGE_ORDERS_FILE,
+        Buffer.from(JSON.stringify(allList, null, 2), 'utf-8'),
+        {
+          contentType: 'application/json',
+          cacheControl: 'no-cache, no-store, max-age=0',
+          upsert: true,
+        }
+      );
+
+    if (listErr) {
+      // eslint-disable-next-line no-console
+      console.error('[OrderStore] Aggregated orders upload error:', listErr.message);
+      return { ok: false, error: listErr.message };
+    }
+
+    return { ok: true };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Supabase storage upload exception.';
+    // eslint-disable-next-line no-console
+    console.error('[OrderStore] Supabase storage upload exception:', message);
+    return { ok: false, error: message };
   }
 }
 
 /**
- * Save an order with multi-tier persistence
+ * Upsert order to Supabase Postgres table when available (awaited safely).
+ */
+async function syncOrderToPostgres(order: Order): Promise<boolean> {
+  if (!hasSupabaseCredentials()) return false;
+  try {
+    const { error } = await supabaseAdmin.from('orders').upsert({
+      id: order.id,
+      created_at: order.createdAt,
+      status: order.status,
+      customer: order.customer,
+      items: order.items,
+      subtotal: order.subtotal,
+      delivery_fee: order.deliveryFee,
+      total: order.total,
+      currency: order.currency,
+      delivery_expectation: order.deliveryExpectation,
+      payment: order.payment,
+      notes: order.notes || null,
+    });
+
+    if (error) {
+      if (!error.message?.includes('schema cache') && !error.message?.includes('does not exist')) {
+        // eslint-disable-next-line no-console
+        console.error('[OrderStore] Postgres sync error:', error.message);
+      }
+      return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Save an order safely: hydrates cloud orders first so cold lambdas NEVER wipe existing orders.
  */
 export async function saveOrder(order: Order): Promise<Order> {
+  await hydrateOrdersFromCloud();
+
   ordersStore.set(order.id, order);
   persistOrdersToFile();
 
-  // Non-blocking Postgres sync
-  syncOrderToPostgres(order);
+  const [storageRes, pgOk] = await Promise.all([
+    syncOrderToCloudStorage(order),
+    syncOrderToPostgres(order),
+  ]);
 
-  // Cloud storage sync ensures persistence across all serverless lambda instances
-  await syncOrderToCloudStorage(order);
+  setOrdersSyncMeta({
+    source: storageRes.ok ? 'supabase_storage' : 'local_disk',
+    cloudConfigured: hasSupabaseCredentials(),
+    cloudSynced: storageRes.ok,
+    postgresTableReady: pgOk || getOrdersSyncMeta().postgresTableReady,
+    lastSyncedAt: storageRes.ok ? new Date().toISOString() : getOrdersSyncMeta().lastSyncedAt,
+    error: storageRes.error,
+  });
 
   return order;
 }
 
 /**
- * Fetch a single order by ID with cloud-backed failover
+ * Fetch a single order by ID with cloud-backed failover.
  */
 export async function getOrderById(orderId: string): Promise<Order | undefined> {
-  // 1. Check in-memory store
-  if (ordersStore.has(orderId)) {
-    return ordersStore.get(orderId);
-  }
-
-  // 2. Fetch directly from cloud storage by individual order path
-  if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  if (hasSupabaseCredentials()) {
     try {
       const { data, error } = await supabaseAdmin.storage
         .from(STORAGE_BUCKET)
         .download(`orders/${orderId}.json`);
 
       if (!error && data) {
-        const text = await data.text();
-        const parsed: Order = JSON.parse(text);
-        ordersStore.set(parsed.id, parsed);
-        return parsed;
+        const parsed: Order = JSON.parse(await data.text());
+        if (parsed?.id) {
+          ordersStore.set(parsed.id, parsed);
+          return parsed;
+        }
       }
     } catch {
-      // Continue to next fallback
+      // Continue to aggregated lookup
     }
 
-    // 3. Check aggregated cloud storage catalog
-    try {
-      const { data, error } = await supabaseAdmin.storage
-        .from(STORAGE_BUCKET)
-        .download(STORAGE_ORDERS_FILE);
-
-      if (!error && data) {
-        const text = await data.text();
-        const list: Order[] = JSON.parse(text);
-        for (const item of list) {
-          ordersStore.set(item.id, item);
-        }
-        if (ordersStore.has(orderId)) {
-          return ordersStore.get(orderId);
-        }
-      }
-    } catch {
-      // Continue to next fallback
+    await hydrateOrdersFromCloud();
+    if (ordersStore.has(orderId)) {
+      return ordersStore.get(orderId);
     }
   }
 
-  // 4. Fallback to local disk file
+  if (ordersStore.has(orderId)) {
+    return ordersStore.get(orderId);
+  }
+
   reloadOrdersFromDisk();
   return ordersStore.get(orderId);
 }
 
-/**
- * Reload local orders from disk
- */
 export function reloadOrdersFromDisk(): Map<string, Order> {
   const diskOrders = loadInitialOrders();
   for (const [k, v] of diskOrders.entries()) {
@@ -216,54 +408,36 @@ export function reloadOrdersFromDisk(): Map<string, Order> {
 }
 
 /**
- * Fetch all orders, refreshing from cloud storage
+ * Fetch all orders, refreshing from authoritative cloud storage.
  */
 export async function getAllOrders(): Promise<Order[]> {
-  if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    try {
-      const { data, error } = await supabaseAdmin.storage
-        .from(STORAGE_BUCKET)
-        .download(STORAGE_ORDERS_FILE);
+  await hydrateOrdersFromCloud();
+  return sortOrdersDesc(Array.from(ordersStore.values()));
+}
 
-      if (!error && data) {
-        const text = await data.text();
-        const list: Order[] = JSON.parse(text);
-        // Clear in-memory store so deleted orders stay deleted
-        ordersStore.clear();
-        for (const item of list) {
-          ordersStore.set(item.id, item);
-        }
-        return Array.from(ordersStore.values()).sort(
-          (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-        );
-      }
-    } catch {
-      // Fall back to memory
-    }
-  }
-
-  // Only fall back to local disk if cloud fetch failed and memory is empty
-  if (ordersStore.size === 0) {
-    reloadOrdersFromDisk();
-  }
-
-  return Array.from(ordersStore.values()).sort(
-    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-  );
+export async function getAllOrdersWithMeta(): Promise<{
+  orders: Order[];
+  sync: OrdersSyncMeta;
+}> {
+  const sync = await hydrateOrdersFromCloud();
+  return {
+    orders: sortOrdersDesc(Array.from(ordersStore.values())),
+    sync,
+  };
 }
 
 /**
- * Look up an order by its Paystack transaction reference
+ * Look up an order by Paystack transaction reference.
  */
-export async function getOrderByReference(reference: string): Promise<Order | undefined> {
-  // Check memory
+export async function getOrderByReference(
+  reference: string
+): Promise<Order | undefined> {
   for (const order of ordersStore.values()) {
     if (order.payment?.reference === reference) {
       return order;
     }
   }
 
-  // Refresh from cloud storage
   await getAllOrders();
 
   for (const order of ordersStore.values()) {
@@ -276,74 +450,145 @@ export async function getOrderByReference(reference: string): Promise<Order | un
 }
 
 /**
- * Update order status
+ * Update order status with cloud-first hydration.
  */
 export async function updateOrderStatus(
   orderId: string,
   status: Order['status']
 ): Promise<Order | undefined> {
-  const order = await getOrderById(orderId);
+  await hydrateOrdersFromCloud();
+  const order = ordersStore.get(orderId) || (await getOrderById(orderId));
   if (!order) return undefined;
 
-  order.status = status;
-  await saveOrder(order);
-  return order;
+  const updated: Order = { ...order, status };
+  ordersStore.set(orderId, updated);
+  persistOrdersToFile();
+
+  const [storageRes, pgOk] = await Promise.all([
+    syncOrderToCloudStorage(updated),
+    syncOrderToPostgres(updated),
+  ]);
+
+  setOrdersSyncMeta({
+    source: storageRes.ok ? 'supabase_storage' : 'local_disk',
+    cloudConfigured: hasSupabaseCredentials(),
+    cloudSynced: storageRes.ok,
+    postgresTableReady: pgOk || getOrdersSyncMeta().postgresTableReady,
+    lastSyncedAt: storageRes.ok ? new Date().toISOString() : getOrdersSyncMeta().lastSyncedAt,
+    error: storageRes.error,
+  });
+
+  return updated;
 }
 
 /**
- * Update order payment details and sync everywhere
+ * Update order payment details and sync everywhere.
  */
 export async function updateOrderPayment(
   orderId: string,
   paymentStatus: PaymentStatus,
   details?: { paidAt?: string; errorMessage?: string }
 ): Promise<Order | undefined> {
-  const order = await getOrderById(orderId);
+  await hydrateOrdersFromCloud();
+  const order = ordersStore.get(orderId) || (await getOrderById(orderId));
   if (!order) return undefined;
 
-  order.payment.status = paymentStatus;
+  const updated: Order = {
+    ...order,
+    payment: {
+      ...order.payment,
+      status: paymentStatus,
+    },
+  };
+
   if (paymentStatus === 'success') {
-    order.status = 'paid';
-    order.payment.paidAt = details?.paidAt || new Date().toISOString();
+    updated.status = 'paid';
+    updated.payment.paidAt = details?.paidAt || new Date().toISOString();
   } else if (paymentStatus === 'failed') {
-    order.payment.errorMessage = details?.errorMessage || 'Payment failed or declined.';
+    updated.payment.errorMessage = details?.errorMessage || 'Payment failed or declined.';
   } else if (paymentStatus === 'cancelled') {
-    order.payment.errorMessage = 'Payment was cancelled by the customer.';
+    updated.payment.errorMessage = 'Payment was cancelled by the customer.';
   } else if (paymentStatus === 'timed_out') {
-    order.payment.errorMessage = 'Payment session timed out.';
+    updated.payment.errorMessage = 'Payment session timed out.';
   }
 
-  await saveOrder(order);
-  return order;
+  ordersStore.set(orderId, updated);
+  persistOrdersToFile();
+
+  const [storageRes, pgOk] = await Promise.all([
+    syncOrderToCloudStorage(updated),
+    syncOrderToPostgres(updated),
+  ]);
+
+  setOrdersSyncMeta({
+    source: storageRes.ok ? 'supabase_storage' : 'local_disk',
+    cloudConfigured: hasSupabaseCredentials(),
+    cloudSynced: storageRes.ok,
+    postgresTableReady: pgOk || getOrdersSyncMeta().postgresTableReady,
+    lastSyncedAt: storageRes.ok ? new Date().toISOString() : getOrdersSyncMeta().lastSyncedAt,
+    error: storageRes.error,
+  });
+
+  return updated;
 }
 
 /**
- * Delete an order
+ * Delete an order safely across cloud storage, Postgres, and disk.
+ * Hydrates from cloud first so cold serverless lambdas never 404 on valid orders.
  */
-export async function deleteOrder(orderId: string): Promise<boolean> {
+export async function deleteOrder(
+  orderId: string
+): Promise<{ removed: boolean; cloudSynced: boolean; syncError?: string }> {
+  await hydrateOrdersFromCloud();
   const removed = ordersStore.delete(orderId);
-  if (removed) {
-    persistOrdersToFile();
+  if (!removed) {
+    return { removed: false, cloudSynced: false };
+  }
 
-    if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
-      try {
-        await supabaseAdmin.storage.from(STORAGE_BUCKET).remove([`orders/${orderId}.json`]);
+  persistOrdersToFile();
 
-        const allList = Array.from(ordersStore.values()).sort(
-          (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-        );
-        await supabaseAdmin.storage
-          .from(STORAGE_BUCKET)
-          .upload(STORAGE_ORDERS_FILE, Buffer.from(JSON.stringify(allList, null, 2)), {
-            contentType: 'application/json',
-            upsert: true,
-          });
+  let cloudSynced = false;
+  let syncError: string | undefined;
 
-        supabaseAdmin.from('orders').delete().eq('id', orderId).then(() => {});
-      } catch {
-        // Non-blocking
-      }
+  if (hasSupabaseCredentials()) {
+    try {
+      await supabaseAdmin.storage
+        .from(STORAGE_BUCKET)
+        .remove([`orders/${orderId}.json`]);
+
+      const storageRes = await syncOrderToCloudStorage();
+      cloudSynced = storageRes.ok;
+      syncError = storageRes.error;
+
+      await supabaseAdmin
+        .from('orders')
+        .delete()
+        .eq('id', orderId)
+        .then(() => {}, () => {});
+    } catch (err) {
+      syncError = err instanceof Error ? err.message : 'Cloud deletion error.';
     }
   }
-  return removed;
+
+  return { removed: true, cloudSynced, syncError };
+}
+
+/**
+ * Force-reconcile all orders between Supabase Storage, Postgres, and local disk.
+ */
+export async function forceReconcileOrdersToCloud(): Promise<{
+  count: number;
+  sync: OrdersSyncMeta;
+}> {
+  const meta = await hydrateOrdersFromCloud();
+  persistOrdersToFile();
+  const storageRes = await syncOrderToCloudStorage();
+  const finalMeta: OrdersSyncMeta = {
+    ...meta,
+    cloudSynced: storageRes.ok,
+    lastSyncedAt: storageRes.ok ? new Date().toISOString() : meta.lastSyncedAt,
+    error: storageRes.error || meta.error,
+  };
+  setOrdersSyncMeta(finalMeta);
+  return { count: ordersStore.size, sync: finalMeta };
 }

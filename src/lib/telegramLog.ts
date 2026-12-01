@@ -126,6 +126,7 @@ export async function getTelegramActivityLogAsync(): Promise<
 export async function recordTelegramActivity(
   entry: Omit<TelegramBotLogEntry, 'id' | 'createdAt'>
 ): Promise<TelegramBotLogEntry> {
+  await getTelegramActivityLogAsync();
   const full: TelegramBotLogEntry = {
     id: `BOT_${Date.now()}_${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
     createdAt: new Date().toISOString(),
@@ -144,6 +145,7 @@ export async function markTelegramMessageState(
   messageId: number,
   updates: Partial<Pick<TelegramBotLogEntry, 'pinned' | 'deleted' | 'summary'>>
 ): Promise<void> {
+  await getTelegramActivityLogAsync();
   const item = logStore.find((l) => l.messageId === messageId);
   if (item) {
     Object.assign(item, updates);

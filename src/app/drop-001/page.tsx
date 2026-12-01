@@ -1,6 +1,6 @@
 import { Metadata } from 'next';
 import ShopCatalogClient from '@/components/Shop/ShopCatalogClient';
-import { getStorefrontProducts } from '@/lib/productStore';
+import { getStorefrontProductsAsync } from '@/lib/productStore';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,10 +15,9 @@ export const metadata: Metadata = {
 
 /**
  * Drop 001 Thin Wrapper Route
- * Reuses the central, robust Shop/Product system without template divergence.
+ * Hydrates from authoritative cloud catalog before rendering.
  */
-export default function Drop001Page() {
-  const products = getStorefrontProducts(false);
+export default async function Drop001Page() {
+  const products = await getStorefrontProductsAsync(false);
   return <ShopCatalogClient initialProducts={products} isDropCampaign={true} />;
 }
-

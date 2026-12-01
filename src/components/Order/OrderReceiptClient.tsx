@@ -116,7 +116,7 @@ export default function OrderReceiptClient({ order }: OrderReceiptClientProps) {
             </div>
             {order.discountAmount && order.discountAmount > 0 ? (
               <div className="flex justify-between text-cocoa">
-                <span>24-Hour Edit (25% Off)</span>
+                <span>Black Friday Edit (25% Off)</span>
                 <span className="font-mono tabular-nums font-semibold">
                   -₦{order.discountAmount.toLocaleString()}
                 </span>

@@ -1,14 +1,7 @@
 'use client';
 
 import React, { useMemo } from 'react';
-import {
-  Search,
-  Check,
-  Copy,
-  Download,
-  Mail,
-  Trash2,
-} from 'lucide-react';
+import { Search, Check, Copy, Download, Mail, Trash2 } from 'lucide-react';
 import { Subscriber } from '@/lib/subscribers';
 import {
   SubscriberSegment,
@@ -59,7 +52,6 @@ export function AdminSubscribersTab({
     };
   }, [subscribers]);
 
-  // Restock breakdown per silhouette (e.g., The Twist, The Ring)
   const restockBreakdown = useMemo(() => {
     const map = new Map<string, number>();
     subscribers.forEach((s) => {
@@ -93,30 +85,31 @@ export function AdminSubscribersTab({
   }, [subscribers, segment, searchQuery]);
 
   return (
-    <div className="bg-warm-white border border-cocoa/12 rounded-2xl space-y-5 p-5 sm:p-6">
+    <div className="bg-[var(--surface-elevated)] border border-[var(--hairline)] rounded-2xl space-y-5 p-5 sm:p-6">
       {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-cocoa/12">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[var(--hairline)]">
         <div>
-          <h2 className="font-editorial text-2xl font-normal text-ink-black">
+          <h2 className="font-editorial text-2xl font-normal text-[var(--ink-primary)] text-balance">
             Waitlists &amp; Subscribers
           </h2>
-          <p className="text-xs text-muted-taupe mt-0.5">
-            Filter by November 27 reminders, paused style restock alerts, or general newsletter visitors, then copy or export that exact list.
+          <p className="text-xs text-[var(--ink-muted)] mt-0.5 text-pretty">
+            Segment by restock alerts, campaign signups, or store buyers, then copy or export that list.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative w-full sm:w-60">
             <Search
-              className="w-4 h-4 absolute left-3.5 top-3 text-cocoa"
+              className="w-4 h-4 absolute left-3.5 top-3 text-[var(--ink-faint)]"
               aria-hidden="true"
             />
             <input
               type="text"
+              aria-label="Search subscribers"
               placeholder="Search email or style..."
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              className="w-full pl-10 pr-3.5 py-2 text-xs bg-bone/50 border border-cocoa/18 rounded-full focus:outline-none focus:border-ink-black text-ink-black font-medium min-h-[40px]"
+              className="w-full pl-10 pr-3.5 py-2 text-xs bg-[var(--surface-sunken)] border border-[var(--hairline)] rounded-full focus:outline-none focus:border-[var(--ink-primary)] text-[var(--ink-primary)] placeholder:text-[var(--ink-faint)] font-medium min-h-[40px]"
             />
           </div>
 
@@ -124,11 +117,11 @@ export function AdminSubscribersTab({
             type="button"
             disabled={filteredSubscribers.length === 0}
             onClick={() => onCopyFilteredEmails(filteredSubscribers)}
-            className="press-tactile inline-flex items-center gap-1.5 px-4 py-2 bg-ink-black text-warm-white text-xs font-medium rounded-full hover:bg-espresso transition-colors min-h-[38px] cursor-pointer disabled:opacity-40"
+            className="studio-btn studio-btn--primary"
           >
             {copiedAllEmails ? (
               <>
-                <Check className="w-3.5 h-3.5 text-emerald-400" />
+                <Check className="w-3.5 h-3.5 text-emerald-300" />
                 <span>Copied {filteredSubscribers.length}</span>
               </>
             ) : (
@@ -143,9 +136,9 @@ export function AdminSubscribersTab({
             type="button"
             disabled={filteredSubscribers.length === 0}
             onClick={() => onExportFilteredCSV(filteredSubscribers, segment)}
-            className="press-tactile inline-flex items-center gap-1.5 px-4 py-2 bg-warm-white border border-cocoa/18 text-ink-black text-xs font-medium rounded-full hover:bg-bone transition-colors min-h-[38px] cursor-pointer disabled:opacity-40"
+            className="studio-btn studio-btn--action"
           >
-            <Download className="w-3.5 h-3.5 text-cocoa" />
+            <Download className="w-3.5 h-3.5 text-[var(--ink-muted)]" />
             <span>Export CSV</span>
           </button>
         </div>
@@ -153,18 +146,18 @@ export function AdminSubscribersTab({
 
       {/* Segment Filter Pills */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex items-center gap-2 scroll-fade-x pb-1">
           {[
             { id: 'all' as const, label: 'All Contacts', count: counts.all },
-            {
-              id: 'nov27' as const,
-              label: 'Nov 27 Reminders',
-              count: counts.nov27,
-            },
             {
               id: 'restock' as const,
               label: 'Restock Waitlists',
               count: counts.restock,
+            },
+            {
+              id: 'nov27' as const,
+              label: 'Campaign Reminders',
+              count: counts.nov27,
             },
             {
               id: 'storefront' as const,
@@ -178,14 +171,14 @@ export function AdminSubscribersTab({
                 key={pill.id}
                 type="button"
                 onClick={() => onSegmentChange(pill.id)}
-                className={`press-tactile inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-full transition-[background-color,color,transform] duration-[180ms] ease-[cubic-bezier(0.23,1,0.32,1)] cursor-pointer min-h-[38px] ${
+                className={`press-tactile inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-full transition-[background-color,color,border-color,transform] duration-[150ms] whitespace-nowrap cursor-pointer min-h-[38px] border ${
                   active
-                    ? 'bg-ink-black text-warm-white'
-                    : 'bg-bone/60 text-espresso hover:text-ink-black border border-cocoa/15'
+                    ? 'bg-[var(--ink-primary)] text-[var(--surface-elevated)] border-transparent'
+                    : 'bg-[var(--surface-sunken)] text-[var(--ink-muted)] hover:text-[var(--ink-primary)] border-[var(--hairline)]'
                 }`}
               >
                 <span>{pill.label}</span>
-                <span className="font-mono text-[10px] opacity-80">
+                <span className="font-mono text-[11px] tabular-nums opacity-80">
                   {pill.count}
                 </span>
               </button>
@@ -193,14 +186,13 @@ export function AdminSubscribersTab({
           })}
         </div>
 
-        {/* Restock Breakdown Summary when available */}
         {restockBreakdown.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2 text-[11px] text-cocoa">
+          <div className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--ink-muted)]">
             <span className="font-medium">Waiting on restock:</span>
             {restockBreakdown.map(([styleName, count]) => (
               <span
                 key={styleName}
-                className="px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 font-medium"
+                className="px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200/90 text-amber-900 font-medium tabular-nums"
               >
                 {styleName} ({count})
               </span>
@@ -210,12 +202,12 @@ export function AdminSubscribersTab({
       </div>
 
       {filteredSubscribers.length === 0 ? (
-        <div className="py-16 text-center text-xs text-muted-taupe space-y-2 border border-dashed border-cocoa/20 rounded-xl">
-          <Mail className="w-8 h-8 text-cocoa/40 mx-auto" />
-          <p className="font-semibold text-ink-black text-sm">
-            No contacts in this list yet
+        <div className="py-16 text-center text-xs text-[var(--ink-muted)] space-y-2 border border-dashed border-[var(--hairline-strong)] rounded-2xl bg-[var(--surface-sunken)] p-6">
+          <Mail className="w-7 h-7 text-[var(--ink-faint)] mx-auto" />
+          <p className="font-medium text-[var(--ink-primary)] text-sm">
+            No contacts in this segment yet
           </p>
-          <p>Signups for Nov 27 alerts, paused styles, and site updates appear here automatically.</p>
+          <p>Waitlist signups, paused style alerts, and checkout buyers sync here automatically.</p>
         </div>
       ) : (
         <>
@@ -224,14 +216,14 @@ export function AdminSubscribersTab({
             {filteredSubscribers.map((sub) => (
               <div
                 key={sub.id}
-                className="p-4 rounded-2xl border border-cocoa/12 bg-bone/30 space-y-2.5 text-xs"
+                className="p-4 rounded-2xl border border-[var(--hairline)] bg-[var(--surface-sunken)] space-y-2.5 text-xs"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <div className="font-mono font-medium text-ink-black truncate">
+                    <div className="font-mono font-medium text-[var(--ink-primary)] truncate">
                       {sub.email}
                     </div>
-                    <div className="text-[11px] text-muted-taupe mt-0.5">
+                    <div className="text-[11px] text-[var(--ink-muted)] mt-0.5 tabular-nums">
                       {sub.name || 'Visitor'} ·{' '}
                       {new Date(sub.subscribedAt).toLocaleDateString('en-NG', {
                         month: 'short',
@@ -241,23 +233,21 @@ export function AdminSubscribersTab({
                     </div>
                   </div>
                   <span
-                    className={`px-2.5 py-0.5 rounded-full text-[10px] font-medium shrink-0 ${
-                      isNov27Subscriber(sub)
-                        ? 'bg-bone border border-cocoa/18 text-ink-black'
-                        : isRestockSubscriber(sub)
-                        ? 'bg-amber-50 text-amber-900 border border-amber-200/80'
-                        : 'bg-bone text-espresso border border-cocoa/15'
+                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium shrink-0 border ${
+                      isRestockSubscriber(sub)
+                        ? 'bg-amber-50 text-amber-900 border-amber-200/90'
+                        : 'bg-[var(--surface-elevated)] text-[var(--ink-secondary)] border-[var(--hairline)]'
                     }`}
                   >
                     {getSourceDisplayLabel(sub)}
                   </span>
                 </div>
 
-                <div className="flex items-center justify-end gap-3 pt-1 border-t border-cocoa/10">
+                <div className="flex items-center justify-end gap-3 pt-1.5 border-t border-[var(--hairline)]">
                   <button
                     type="button"
                     onClick={() => onCopyEmail(sub.email, sub.id)}
-                    className="press-tactile inline-flex items-center gap-1 text-[11px] font-medium text-espresso py-1 cursor-pointer"
+                    className="press-tactile inline-flex items-center gap-1 text-[11px] font-medium text-[var(--ink-secondary)] py-1 cursor-pointer"
                   >
                     <Copy className="w-3 h-3" />
                     <span>{copiedId === sub.id ? 'Copied' : 'Copy Email'}</span>
@@ -265,7 +255,7 @@ export function AdminSubscribersTab({
                   <button
                     type="button"
                     onClick={() => onRequestDeleteSubscriber(sub)}
-                    className="press-tactile inline-flex items-center gap-1 text-[11px] font-medium text-oxblood py-1 cursor-pointer"
+                    className="press-tactile inline-flex items-center gap-1 text-[11px] font-medium text-[var(--oxblood)] py-1 cursor-pointer"
                   >
                     <Trash2 className="w-3 h-3" />
                     <span>Remove</span>
@@ -276,42 +266,43 @@ export function AdminSubscribersTab({
           </div>
 
           {/* Desktop Table */}
-          <div className="hidden md:block overflow-x-auto border border-cocoa/12 rounded-2xl">
+          <div className="hidden md:block overflow-x-auto border border-[var(--hairline)] rounded-2xl">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="border-b border-cocoa/12 text-muted-taupe font-medium text-[11px] bg-bone/50">
+                <tr className="border-b border-[var(--hairline)] text-[var(--ink-muted)] font-medium text-[11px] bg-[var(--surface-sunken)]">
                   <th className="p-3.5">Email</th>
                   <th className="p-3.5">Name</th>
                   <th className="p-3.5">List / Source</th>
-                  <th className="p-3.5">Date Joined</th>
+                  <th className="p-3.5 text-right">Date Joined</th>
                   <th className="p-3.5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-cocoa/12">
+              <tbody className="divide-y divide-[var(--hairline)] bg-[var(--surface-elevated)]">
                 {filteredSubscribers.map((sub) => (
-                  <tr key={sub.id} className="hover:bg-bone/30 transition-colors">
-                    <td className="p-3.5 font-mono font-medium text-ink-black">
+                  <tr
+                    key={sub.id}
+                    className="hover:bg-[var(--surface-sunken)] transition-colors"
+                  >
+                    <td className="p-3.5 font-mono font-medium text-[var(--ink-primary)]">
                       {sub.email}
                     </td>
-                    <td className="p-3.5 text-ink-black">
+                    <td className="p-3.5 text-[var(--ink-primary)]">
                       {sub.name || (
-                        <span className="text-muted-taupe italic">Visitor</span>
+                        <span className="text-[var(--ink-faint)]">Visitor</span>
                       )}
                     </td>
                     <td className="p-3.5">
                       <span
-                        className={`inline-block px-2.5 py-0.5 text-[10px] font-medium rounded-full ${
-                          isNov27Subscriber(sub)
-                            ? 'bg-bone border border-cocoa/18 text-ink-black'
-                            : isRestockSubscriber(sub)
-                            ? 'bg-amber-50 text-amber-900 border border-amber-200/80'
-                            : 'bg-bone/70 text-espresso border border-cocoa/15'
+                        className={`inline-block px-2.5 py-0.5 text-[11px] font-medium rounded-full border ${
+                          isRestockSubscriber(sub)
+                            ? 'bg-amber-50 text-amber-900 border-amber-200/90'
+                            : 'bg-[var(--surface-sunken)] text-[var(--ink-secondary)] border-[var(--hairline)]'
                         }`}
                       >
                         {getSourceDisplayLabel(sub)}
                       </span>
                     </td>
-                    <td className="p-3.5 text-muted-taupe font-mono text-[11px]">
+                    <td className="p-3.5 text-right text-[var(--ink-muted)] font-mono text-[11px] tabular-nums">
                       {new Date(sub.subscribedAt).toLocaleDateString('en-NG', {
                         month: 'short',
                         day: 'numeric',
@@ -323,10 +314,10 @@ export function AdminSubscribersTab({
                         <button
                           type="button"
                           onClick={() => onCopyEmail(sub.email, sub.id)}
-                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-espresso hover:underline cursor-pointer"
+                          className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--ink-secondary)] hover:underline cursor-pointer"
                         >
                           {copiedId === sub.id ? (
-                            <span className="text-emerald-700">Copied</span>
+                            <span className="text-emerald-800">Copied</span>
                           ) : (
                             <>
                               <Copy className="w-3 h-3" />
@@ -337,7 +328,7 @@ export function AdminSubscribersTab({
                         <button
                           type="button"
                           onClick={() => onRequestDeleteSubscriber(sub)}
-                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-oxblood/85 hover:text-oxblood hover:underline cursor-pointer"
+                          className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--oxblood)] hover:underline cursor-pointer"
                         >
                           <Trash2 className="w-3 h-3" />
                           <span>Remove</span>

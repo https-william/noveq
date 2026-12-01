@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import {
   getBotStudioOverview,
   sendTelegramGroupMessage,
@@ -442,11 +443,23 @@ export async function POST(req: NextRequest) {
           target.slug,
           Boolean(payload.restocking)
         );
+        try {
+          revalidatePath('/');
+          revalidatePath('/shop');
+          revalidatePath('/drop-001');
+          revalidatePath(`/shop/${target.slug}`);
+        } catch {
+          // ignore
+        }
         await recordTelegramActivity({
           kind: 'store_action',
           summary: `${target.name} marked ${payload.restocking ? 'Restocking Soon' : 'Open'}`,
         });
-        return NextResponse.json({ success: true, product: updated });
+        return NextResponse.json({
+          success: true,
+          product: updated?.product,
+          cloudSynced: updated?.cloudSynced,
+        });
       }
 
       case 'check_orders_summary': {
