@@ -2,10 +2,10 @@ import { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'NOVEQ | Nigerian Female Leather Pams',
+    name: 'NOVEQ | Handcrafted Leather Slippers',
     short_name: 'NOVEQ',
     description:
-      'Contemporary Nigerian female leather pams and handcrafted footwear designed in Lagos, Nigeria.',
+      'Contemporary Nigerian leather slippers for women, men, and couples, handcrafted in Lagos, Nigeria.',
     start_url: '/',
     display: 'standalone',
     background_color: '#1C120C',

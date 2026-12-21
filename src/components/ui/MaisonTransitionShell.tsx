@@ -4,11 +4,10 @@ import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react
 import { usePathname, useSearchParams } from 'next/navigation';
 import { MaisonRibbonLoader } from '@/components/ui/MaisonCharmLoader';
 
-const ARRIVAL_STORAGE_KEY = 'nvq_arrived';
-const ARRIVAL_MIN_MS = 1050;
+const ARRIVAL_MIN_MS = 1220;
 const ARRIVAL_MAX_MS = 2200;
-const ARRIVAL_EXIT_MS = 740;
-const OVERLAY_DELAY_MS = 200;
+const ARRIVAL_EXIT_MS = 680;
+const OVERLAY_DELAY_MS = 220;
 const STALL_TIMEOUT_MS = 8000;
 
 function delay(ms: number): Promise<void> {
@@ -33,12 +32,6 @@ function MaisonArrivalCurtain() {
     Promise.race([Promise.all([fontsReady, delay(ARRIVAL_MIN_MS)]), delay(ARRIVAL_MAX_MS)]).then(
       () => {
         if (cancelled) return;
-
-        try {
-          sessionStorage.setItem(ARRIVAL_STORAGE_KEY, '1');
-        } catch {
-          // Ignore private browsing storage restrictions
-        }
 
         root.dataset.nvqArrival = 'exiting';
         exitTimer = window.setTimeout(() => {
@@ -66,10 +59,7 @@ function MaisonArrivalCurtain() {
       className="fixed inset-0 z-[90] flex-col items-center justify-center bg-bone text-ink-black border-b border-espresso/15 shadow-apple-xl select-none"
     >
       <div className="nvq-curtain-emblem flex flex-col items-center">
-        <MaisonRibbonLoader size="lg" tone="dark" />
-        <span className="mt-5 font-editorial text-[22px] tracking-[0.28em] pl-[0.28em] text-ink-black lowercase">
-          noveq
-        </span>
+        <MaisonRibbonLoader size="lg" tone="dark" loop={false} />
       </div>
     </div>
   );
@@ -213,7 +203,7 @@ function MaisonRouteTransitionBridge() {
           aria-live="polite"
           className="fixed inset-0 z-[80] flex flex-col items-center justify-center bg-bone/90 backdrop-blur-sm text-ink-black px-6 text-center"
         >
-          <MaisonRibbonLoader size="md" tone="dark" label={isStalled ? undefined : 'Preparing'} />
+          <MaisonRibbonLoader size="md" tone="dark" loop={true} label={isStalled ? undefined : 'Loading'} />
           {isStalled && (
             <div className="mt-5 flex flex-col items-center gap-3">
               <p className="text-[12px] tracking-[0.06em] text-espresso">

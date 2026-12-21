@@ -30,7 +30,7 @@ export default function OrderReceiptClient({ order }: OrderReceiptClientProps) {
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-2 px-6 py-2.5 bg-ink-black hover:bg-espresso text-warm-white text-xs uppercase tracking-[0.14em] font-bold rounded-full transition-all duration-200 cursor-pointer shadow-apple-sm active:scale-[0.98]"
+            className="inline-flex items-center gap-2 px-6 py-2.5 bg-ink-black hover:bg-espresso text-warm-white text-xs uppercase tracking-[0.14em] font-bold rounded-full transition-[background-color,color,border-color,transform,opacity] duration-200 cursor-pointer shadow-apple-sm active:scale-[0.98]"
           >
             <Printer className="w-4 h-4" />
             Save as PDF

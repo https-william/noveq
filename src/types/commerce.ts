@@ -29,10 +29,15 @@ export interface ProductColour {
   imageSrc?: string;
 }
 
+export type ProductCategory = 'flats' | 'men' | 'platforms' | 'couples';
+export type ProductGender = 'women' | 'men' | 'unisex' | 'couples';
+
 export interface Product {
   name: string;
   slug: string;
   collection: string;
+  category?: ProductCategory;
+  gender?: ProductGender;
   price: number;
   compare_at_price?: number;
   currency: 'NGN' | 'USD';

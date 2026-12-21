@@ -30,7 +30,7 @@ export function CustomerProofSection({
           <span className="text-xs uppercase tracking-[0.2em] text-cocoa font-medium block">
             Customer Reflections
           </span>
-          <h3 className="font-rayleigh text-2xl sm:text-3xl font-normal tracking-tight text-ink-black">
+          <h3 className="font-editorial text-2xl sm:text-3xl font-normal tracking-tight text-ink-black">
             Worn In Movement
           </h3>
           <p className="text-xs text-muted-taupe">
@@ -105,7 +105,7 @@ export function CustomerProofSection({
             target="_blank"
             rel="noopener noreferrer"
             placement="pdp_social_proof_invite"
-            className="inline-flex items-center gap-1.5 text-xs text-espresso hover:text-ink-black font-semibold underline underline-offset-4 focus-dark min-h-[44px]"
+            className="inline-flex items-center gap-1.5 text-xs text-espresso hover:text-ink-black font-semibold underline underline-offset-4 min-h-[44px]"
           >
             <span>Tag {handle} on Instagram</span>
             <ArrowUpRight className="w-3 h-3" />
@@ -118,21 +118,21 @@ export function CustomerProofSection({
   // Launch state (Standalone section for Homepage or Community page)
   return (
     <div
-      className={`max-w-2xl mx-auto text-center border border-cocoa/20 p-8 sm:p-12 rounded-2xl bg-warm-white/70 space-y-4 shadow-apple-sm ${className}`}
+      className={`max-w-2xl mx-auto text-center border border-cocoa/14 p-8 sm:p-12 rounded-none bg-warm-white space-y-4 ${className}`}
     >
-      <div className="w-10 h-10 mx-auto rounded-full bg-bone border border-cocoa/30 flex items-center justify-center text-cocoa">
-        <Sparkles className="w-4 h-4" />
+      <div className="w-10 h-10 mx-auto border border-cocoa/20 bg-bone flex items-center justify-center text-cocoa rounded-none">
+        <Sparkles className="w-4 h-4 stroke-[1.5]" />
       </div>
 
-      <span className="text-[11px] uppercase tracking-[0.2em] text-cocoa block font-medium">
+      <span className="text-[10px] uppercase tracking-[0.22em] text-cocoa block font-medium">
         Patron Reflections
       </span>
 
-      <h3 className="font-rayleigh text-xl sm:text-2xl font-normal tracking-tight text-ink-black">
+      <h3 className="font-editorial text-2xl sm:text-3xl font-normal tracking-tight text-ink-black">
         Drop 001 in Daily Movement
       </h3>
 
-      <p className="text-xs sm:text-sm text-muted-taupe leading-relaxed max-w-md mx-auto">
+      <p className="text-sm text-muted-taupe leading-relaxed max-w-md mx-auto">
         Share your daily styling with @noveqthebrand on Instagram. Selected patron moments and wear reflections are featured across our seasonal journal.
       </p>
 
@@ -142,7 +142,7 @@ export function CustomerProofSection({
           target="_blank"
           rel="noopener noreferrer"
           placement="homepage_social_proof_invite"
-          className="inline-flex items-center gap-2 px-6 py-3 bg-ink-black text-warm-white text-xs uppercase tracking-[0.18em] font-semibold hover:bg-espresso transition-all duration-300 rounded-full focus-dark min-h-[46px] shadow-apple-sm active:scale-[0.98]"
+          className="inline-flex items-center gap-2 px-7 py-3.5 bg-ink-black text-[var(--noveq-ivory)] text-[11px] uppercase tracking-[0.2em] font-medium hover:bg-espresso transition-colors duration-[180ms] rounded-none min-h-[48px]"
         >
           <InstagramIcon className="w-3.5 h-3.5" />
           <span>Tag {handle} on Instagram</span>

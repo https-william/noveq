@@ -16,12 +16,13 @@ export interface UseBlackFridayResult extends BlackFridayState {
   getUnitPrice: (regularPrice: number) => number;
 }
 
-const STATIC_INITIAL_STATE = getBlackFridayState(new Date('2026-11-13T12:00:00+01:00'));
+// Default SSR/initial state to post-event ('ended') so expired seasonal banners never flash on first paint.
+const STATIC_INITIAL_STATE = getBlackFridayState(new Date('2026-12-20T12:00:00+01:00'));
 
 export function useBlackFriday(): UseBlackFridayResult {
   const [mounted, setMounted] = useState(false);
   const [previewOverride, setPreviewOverride] = useState(false);
-  const [nowMs, setNowMs] = useState<number>(() => Date.parse('2026-11-13T12:00:00+01:00'));
+  const [nowMs, setNowMs] = useState<number>(() => Date.parse('2026-12-20T12:00:00+01:00'));
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -50,7 +51,7 @@ export function useBlackFriday(): UseBlackFridayResult {
 
   const countdown = mounted
     ? getCountdownParts(state.targetMs, nowMs)
-    : getCountdownParts(state.targetMs, Date.parse('2026-11-13T12:00:00+01:00'));
+    : getCountdownParts(state.targetMs, Date.parse('2026-12-20T12:00:00+01:00'));
 
   return {
     ...state,

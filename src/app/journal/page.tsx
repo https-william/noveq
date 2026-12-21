@@ -66,11 +66,11 @@ export default function JournalPage() {
         <div className="py-10 sm:py-14 space-y-12 sm:space-y-16">
           {leadArticle && (
             <ScrollReveal>
-              <article className="bg-warm-white border border-cocoa/20 rounded-2xl overflow-hidden shadow-apple-sm group grid grid-cols-1 lg:grid-cols-12 items-stretch">
+              <article className="bg-warm-white border border-cocoa/14 rounded-none overflow-hidden group grid grid-cols-1 lg:grid-cols-12 items-stretch">
                 {leadArticle.coverImage && (
                   <Link
                     href={`/journal/${leadArticle.slug}`}
-                    className="lg:col-span-6 relative aspect-[4/3] lg:aspect-auto lg:min-h-[380px] bg-bone overflow-hidden block focus-dark"
+                    className="lg:col-span-6 relative aspect-[4/3] lg:aspect-auto lg:min-h-[380px] bg-bone overflow-hidden block"
                   >
                     <Image
                       src={leadArticle.coverImage}
@@ -111,7 +111,7 @@ export default function JournalPage() {
                   <div>
                     <Link
                       href={`/journal/${leadArticle.slug}`}
-                      className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] font-semibold text-espresso hover:text-ink-black underline underline-offset-8 decoration-cocoa/40 hover:decoration-ink-black transition-colors py-2 focus-dark"
+                      className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] font-medium text-ink-black border-b border-cocoa/45 hover:border-ink-black transition-colors pb-1"
                     >
                       <span>Read Lead Note</span>
                       <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
@@ -127,11 +127,11 @@ export default function JournalPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
               {archiveArticles.map((article, index) => (
                 <ScrollReveal key={article.slug} delayMs={index * 70}>
-                  <article className="h-full bg-warm-white border border-cocoa/20 rounded-2xl overflow-hidden shadow-xs hover:shadow-apple-sm transition-shadow flex flex-col group">
+                  <article className="h-full bg-warm-white border border-cocoa/14 rounded-none overflow-hidden flex flex-col group">
                     {article.coverImage && (
                       <Link
                         href={`/journal/${article.slug}`}
-                        className="relative aspect-[4/3] w-full bg-bone border-b border-cocoa/15 overflow-hidden block focus-dark"
+                        className="relative aspect-[4/3] w-full bg-bone border-b border-cocoa/14 overflow-hidden block"
                       >
                         <Image
                           src={article.coverImage}
@@ -192,19 +192,19 @@ export default function JournalPage() {
             Drop 001 · Lagos Studio
           </span>
           <p className="text-sm text-ink-black/80 max-w-md leading-relaxed">
-            The Weave Slide Pam is open to order across EU 34–44, made by hand and delivered nationwide in 7 business days.
+            Drop 001 is open to order across EU 34 to EU 44, made by hand and delivered nationwide in 7 business days.
           </p>
         </div>
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
           <Link
             href="/care"
-            className="inline-flex items-center justify-center px-5 py-3 border border-cocoa/35 text-espresso text-xs uppercase tracking-[0.16em] font-semibold hover:border-ink-black hover:text-ink-black transition-colors rounded-full focus-dark min-h-[46px]"
+            className="inline-flex items-center justify-center px-6 py-3 border border-cocoa/30 text-ink-black text-[11px] uppercase tracking-[0.18em] font-medium hover:border-ink-black transition-colors rounded-none min-h-[48px]"
           >
             Leather Care Guide
           </Link>
           <Link
             href="/shop"
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-ink-black text-warm-white text-xs uppercase tracking-[0.18em] font-semibold hover:bg-espresso transition-[background-color,transform] duration-[180ms] rounded-full focus-dark min-h-[46px] shadow-apple-sm active:scale-[0.98]"
+            className="inline-flex items-center justify-center gap-2 px-7 py-3 bg-ink-black text-[var(--noveq-ivory)] text-[11px] uppercase tracking-[0.18em] font-medium hover:bg-espresso transition-colors rounded-none min-h-[48px]"
           >
             <span>Shop Drop 001</span>
             <ArrowRight className="w-3.5 h-3.5" />

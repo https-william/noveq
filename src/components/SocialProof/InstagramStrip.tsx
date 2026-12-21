@@ -1,6 +1,5 @@
 'use client';
 
-import { useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowUpRight, Play } from 'lucide-react';
@@ -8,23 +7,13 @@ import InstagramIcon from '@/components/icons/InstagramIcon';
 import { InstagramLink } from '@/components/Analytics/InstagramLink';
 import { SITE_SETTINGS } from '@/config/siteSettings';
 
-declare global {
-  interface Window {
-    instgrm?: {
-      Embeds?: {
-        process: () => void;
-      };
-    };
-  }
-}
-
 interface InstagramReelItem {
   id: string;
   permalink: string;
   label: string;
   caption: string;
-  fallbackImage: string;
-  fallbackAlt: string;
+  previewImage: string;
+  previewAlt: string;
   productHref?: string;
   productCta?: string;
 }
@@ -32,29 +21,29 @@ interface InstagramReelItem {
 const CURATED_REELS: InstagramReelItem[] = [
   {
     id: 'DeguzSTIfNc',
-    permalink: 'https://www.instagram.com/reel/DeguzSTIfNc/?utm_source=ig_embed&utm_campaign=loading',
+    permalink: 'https://www.instagram.com/reel/DeguzSTIfNc/',
     label: 'The Weave · Army Green',
-    caption: 'The Weave in Army Green. Braided soft leather seen up close and in movement.',
-    fallbackImage: '/images/products/the-weave-army-green.jpg',
-    fallbackAlt: 'NOVEQ The Weave Slide Pam in Army Green Reel preview',
+    caption: 'Braided soft leather seen up close and in movement.',
+    previewImage: '/images/products/the-weave-army-green.jpg',
+    previewAlt: 'NOVEQ The Weave Slide Pam in Army Green Reel preview',
     productHref: '/shop/the-weave-slide-pam',
     productCta: 'Shop The Weave',
   },
   {
     id: 'Dee8L1bID3i',
-    permalink: 'https://www.instagram.com/reel/Dee8L1bID3i/?utm_source=ig_embed&utm_campaign=loading',
+    permalink: 'https://www.instagram.com/reel/Dee8L1bID3i/',
     label: 'Drop 001 · In Movement',
-    caption: 'Everyday ease from Lagos. Soft Nigerian leather that moves with your stride.',
-    fallbackImage: '/images/products/the-weave-black.jpg',
-    fallbackAlt: 'NOVEQ Drop 001 leather pam movement Reel preview',
+    caption: 'Everyday ease from Lagos. Soft Nigerian leather shaped to move.',
+    previewImage: '/images/products/the-weave-black.jpg',
+    previewAlt: 'NOVEQ Drop 001 leather pam movement Reel preview',
   },
   {
     id: 'DebcvY2O-v7',
-    permalink: 'https://www.instagram.com/reel/DebcvY2O-v7/?utm_source=ig_embed&utm_campaign=loading',
+    permalink: 'https://www.instagram.com/reel/DebcvY2O-v7/',
     label: 'Lagos Studio · Craft',
     caption: 'Behind our small-batch Drop 001 leather pams shaped in Lagos.',
-    fallbackImage: '/images/editorial/artisan-workshop.jpg',
-    fallbackAlt: 'NOVEQ Lagos workshop craft Reel preview',
+    previewImage: '/images/brand/real-unboxing-burgundy.jpg',
+    previewAlt: 'NOVEQ real matte black box, woven footbed label, and burgundy leather slide',
   },
 ];
 
@@ -70,40 +59,15 @@ export function InstagramStrip({
   const instagramUrl = SITE_SETTINGS.socialProof.instagramUrl;
   const handle = SITE_SETTINGS.socialProof.instagramHandle;
 
-  useEffect(() => {
-    const processEmbeds = () => {
-      try {
-        window.instgrm?.Embeds?.process();
-      } catch {
-        // Ignore third-party script initialization timing issues
-      }
-    };
-
-    const existingScript = document.querySelector<HTMLScriptElement>(
-      'script[src*="instagram.com/embed.js"]'
-    );
-
-    if (existingScript) {
-      processEmbeds();
-      return;
-    }
-
-    const script = document.createElement('script');
-    script.src = 'https://www.instagram.com/embed.js';
-    script.async = true;
-    script.onload = processEmbeds;
-    document.body.appendChild(script);
-  }, []);
-
   return (
-    <div className={`space-y-8 ${className}`}>
+    <div className={`space-y-10 ${className}`}>
       {showHeading && (
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div>
-            <span className="text-xs uppercase tracking-[0.2em] text-cocoa font-medium block mb-2">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-cocoa/14">
+          <div className="space-y-2">
+            <span className="text-[10px] uppercase tracking-[0.24em] text-cocoa font-medium block">
               Studio Reels
             </span>
-            <h3 className="font-editorial text-2xl sm:text-4xl font-normal tracking-[-0.01em] text-ink-black">
+            <h3 className="font-editorial text-2xl sm:text-4xl font-normal tracking-[-0.015em] text-ink-black">
               On the Bench &amp; In Movement
             </h3>
           </div>
@@ -113,85 +77,81 @@ export function InstagramStrip({
             target="_blank"
             rel="noopener noreferrer"
             placement="instagram_strip_heading"
-            className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] font-semibold text-espresso hover:text-ink-black underline underline-offset-8 decoration-cocoa/40 hover:decoration-ink-black transition-[color,text-decoration-color] duration-[180ms] focus-dark py-2"
+            className="inline-flex items-center gap-2 pb-1 text-[11px] uppercase tracking-[0.22em] font-medium text-ink-black/85 hover:text-ink-black border-b border-cocoa/40 hover:border-ink-black transition-[color,border-color] duration-[180ms]"
             aria-label={`Follow ${handle} on Instagram (opens in new tab)`}
           >
-            <InstagramIcon className="w-4 h-4" />
+            <InstagramIcon className="w-3.5 h-3.5" />
             <span>Follow {handle}</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </InstagramLink>
         </div>
       )}
 
-      {/* 3-Column Live Instagram Reels Showcase */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 items-start">
-        {CURATED_REELS.map((reel) => (
+      {/* 3-Column Sharp 0px Editorial Reel Plates (zero blocking third-party iframes) */}
+      <div className="grid grid-cols-1 md:grid-cols-3 md:divide-x md:divide-cocoa/14">
+        {CURATED_REELS.map((reel, idx) => (
           <div
             key={reel.id}
-            className="min-w-0 bg-warm-white border border-cocoa/15 rounded-2xl overflow-hidden shadow-apple-sm flex flex-col"
+            className={`min-w-0 flex flex-col py-6 md:py-0 border-b md:border-b-0 border-cocoa/14 last:border-b-0 ${
+              idx === 0 ? 'md:pr-8' : idx === 1 ? 'md:px-8' : 'md:pl-8'
+            }`}
           >
-            {/* Card Eyebrow Bar */}
-            <div className="px-4 py-3 border-b border-cocoa/10 flex items-center justify-between gap-2 text-xs">
-              <span className="font-medium text-ink-black truncate">{reel.label}</span>
+            <a
+              href={reel.permalink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group relative aspect-[4/5] w-full bg-warm-white overflow-hidden block rounded-none focus-dark"
+            >
+              <Image
+                src={reel.previewImage}
+                alt={reel.previewAlt}
+                fill
+                sizes="(max-width: 768px) 100vw, 33vw"
+                className="object-cover object-center transition-transform duration-700 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)]:group-hover:scale-[1.03]"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-t from-ink-black/62 via-ink-black/15 to-transparent"
+              />
+              <div className="absolute inset-0 flex flex-col justify-between p-5 text-[var(--noveq-ivory)]">
+                <div className="flex justify-end">
+                  <span className="w-9 h-9 border border-[var(--noveq-ivory)]/50 bg-ink-black/35 flex items-center justify-center rounded-none transition-colors duration-[180ms] group-hover:bg-[var(--noveq-ivory)] group-hover:text-ink-black">
+                    <Play className="w-3.5 h-3.5 fill-current ml-0.5" aria-hidden="true" />
+                  </span>
+                </div>
+                <div className="space-y-1.5">
+                  <span className="text-[10px] uppercase tracking-[0.22em] text-[var(--noveq-ivory)]/80 block">
+                    Watch Reel
+                  </span>
+                  <p className="font-editorial text-xl font-normal leading-snug">
+                    {reel.label}
+                  </p>
+                  <p className="text-xs text-[var(--noveq-ivory)]/80 leading-relaxed max-w-[30ch]">
+                    {reel.caption}
+                  </p>
+                </div>
+              </div>
+            </a>
+
+            <div className="pt-4 flex items-center justify-between text-[11px] uppercase tracking-[0.18em]">
+              <span className="text-muted-taupe">{handle}</span>
               {reel.productHref && reel.productCta ? (
                 <Link
                   href={reel.productHref}
-                  className="text-[11px] uppercase tracking-[0.14em] font-semibold text-cocoa hover:text-ink-black underline underline-offset-4 shrink-0"
+                  className="text-ink-black border-b border-cocoa/40 hover:border-ink-black pb-0.5 transition-colors"
                 >
                   {reel.productCta}
                 </Link>
               ) : (
-                <span className="text-[10px] uppercase tracking-[0.16em] text-muted-taupe shrink-0">
-                  {handle}
-                </span>
-              )}
-            </div>
-
-            {/* Responsive Embed Container (falls back gracefully if embed.js is blocked) */}
-            <div className="w-full overflow-hidden bg-warm-white">
-              <blockquote
-                className="instagram-media"
-                data-instgrm-captioned
-                data-instgrm-permalink={reel.permalink}
-                data-instgrm-version="14"
-                style={{
-                  background: '#FAF8F4',
-                  border: 0,
-                  borderRadius: '0px',
-                  boxShadow: 'none',
-                  margin: 0,
-                  maxWidth: '100%',
-                  minWidth: 0,
-                  padding: 0,
-                  width: '100%',
-                }}
-              >
                 <a
                   href={reel.permalink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="block group relative aspect-[4/5] w-full bg-bone overflow-hidden focus-dark"
+                  className="text-ink-black/80 hover:text-ink-black border-b border-cocoa/35 pb-0.5 transition-colors"
                 >
-                  <Image
-                    src={reel.fallbackImage}
-                    alt={reel.fallbackAlt}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 33vw"
-                    className="object-cover hover-image-zoom"
-                  />
-                  <div className="absolute inset-0 bg-ink-black/30 flex flex-col items-center justify-center p-6 text-center text-warm-white">
-                    <span className="w-12 h-12 rounded-full bg-warm-white/95 text-ink-black flex items-center justify-center shadow-apple-md mb-3 group-hover:scale-105 transition-transform">
-                      <Play className="w-4 h-4 fill-ink-black ml-0.5" />
-                    </span>
-                    <span className="text-[11px] uppercase tracking-[0.18em] font-semibold">
-                      Watch Reel on Instagram
-                    </span>
-                    <p className="mt-2 text-xs text-warm-white/85 max-w-[240px] leading-relaxed">
-                      {reel.caption}
-                    </p>
-                  </div>
+                  Instagram
                 </a>
-              </blockquote>
+              )}
             </div>
           </div>
         ))}

@@ -27,21 +27,21 @@ export default function Footer({
   return (
     <footer
       aria-label="Site footer"
-      className="bg-[var(--noveq-black)] text-[var(--noveq-ivory)] border-t border-zinc-900 pt-16 pb-12 sm:pt-20 sm:pb-16"
+      className="bg-ink-black text-[var(--noveq-ivory)] border-t border-warm-white/10 pt-16 pb-12 sm:pt-20 sm:pb-16"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16">
         {/* Row 1: Brand Wordmark & Primary Navigation */}
-        <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-10 pb-12 border-b border-zinc-900">
+        <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-10 pb-12 border-b border-warm-white/12">
           <div>
             <Link
               href="/"
-              className="inline-flex flex-col items-start gap-1 py-1 group"
+              className="inline-flex flex-col items-start gap-1.5 py-1 group focus-dark"
               aria-label="noveq homepage"
             >
-              <span className="font-serif text-3xl lowercase text-[var(--noveq-ivory)] font-normal leading-none select-none">
-                noveq
+              <span className="font-editorial text-[1.85rem] tracking-[0.24em] uppercase text-[var(--noveq-ivory)] font-normal leading-none select-none">
+                NOVEQ
               </span>
-              <span className="text-[0.55rem] uppercase tracking-[0.3em] text-[var(--noveq-sand)]">
+              <span className="text-[10px] uppercase tracking-[0.26em] text-[var(--noveq-sand)]">
                 Handcrafted in Lagos, Nigeria
               </span>
             </Link>
@@ -141,7 +141,7 @@ export default function Footer({
             className="text-xs uppercase tracking-[0.24em] font-medium text-warm-white/90 select-none py-1"
             aria-label="Brand sign-off"
           >
-            noveq / crafted to move.
+            NOVEQ / Crafted to move.
           </div>
         </div>
       </div>

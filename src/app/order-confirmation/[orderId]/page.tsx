@@ -295,7 +295,7 @@ export default async function OrderConfirmationPage({ params }: Props) {
               rel="noopener noreferrer"
               placement="order_confirmation_support"
               orderId={order.id}
-              className="flex-1 inline-flex items-center justify-center gap-2 py-3.5 px-6 bg-espresso text-warm-white text-xs uppercase tracking-[0.16em] font-semibold hover:bg-ink-black transition-all duration-200 rounded-full focus-dark min-h-[48px] shadow-apple-sm active:scale-[0.98]"
+              className="flex-1 inline-flex items-center justify-center gap-2 py-3.5 px-6 bg-espresso text-warm-white text-xs uppercase tracking-[0.16em] font-semibold hover:bg-ink-black transition-[background-color,color,border-color,transform,opacity] duration-200 rounded-full focus-dark min-h-[48px] shadow-apple-sm active:scale-[0.98]"
             >
               <MessageCircle className="w-4 h-4 text-warm-white" />
               <span>Message Support on WhatsApp</span>
@@ -303,7 +303,7 @@ export default async function OrderConfirmationPage({ params }: Props) {
 
             <a
               href={`mailto:${SITE_SETTINGS.supportContact.email}?subject=Order%20Inquiry%20${order.id}`}
-              className="flex-1 inline-flex items-center justify-center gap-2 py-3.5 px-6 bg-warm-white border border-cocoa/40 text-ink-black text-xs uppercase tracking-[0.16em] font-semibold hover:bg-bone transition-all duration-200 rounded-full focus-dark min-h-[48px] shadow-apple-sm active:scale-[0.98]"
+              className="flex-1 inline-flex items-center justify-center gap-2 py-3.5 px-6 bg-warm-white border border-cocoa/40 text-ink-black text-xs uppercase tracking-[0.16em] font-semibold hover:bg-bone transition-[background-color,color,border-color,transform,opacity] duration-200 rounded-full focus-dark min-h-[48px] shadow-apple-sm active:scale-[0.98]"
             >
               <Mail className="w-4 h-4 text-cocoa" />
               <span>Email Support</span>
@@ -324,7 +324,7 @@ export default async function OrderConfirmationPage({ params }: Props) {
           <Link
             href={`/order-confirmation/${order.id}/receipt`}
             target="_blank"
-            className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-espresso hover:bg-ink-black text-warm-white text-xs uppercase tracking-[0.16em] font-bold rounded-full transition-all duration-200 min-h-[40px] shadow-apple-sm active:scale-[0.98]"
+            className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-espresso hover:bg-ink-black text-warm-white text-xs uppercase tracking-[0.16em] font-bold rounded-full transition-[background-color,color,border-color,transform,opacity] duration-200 min-h-[40px] shadow-apple-sm active:scale-[0.98]"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Download Receipt</span>

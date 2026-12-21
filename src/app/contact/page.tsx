@@ -53,10 +53,10 @@ export default function ContactPage() {
       {/* Primary Channels (Derived from SITE_SETTINGS single source of truth) */}
       <div className="pt-10 grid grid-cols-1 md:grid-cols-3 gap-5">
         {/* WhatsApp Channel */}
-        <div className="p-6 sm:p-8 bg-warm-white border border-cocoa/12 hover:border-cocoa/25 rounded-2xl flex flex-col justify-between transition-[border-color,background-color] duration-[220ms] ease-[cubic-bezier(0.23,1,0.32,1)]">
+        <div className="p-6 sm:p-8 bg-warm-white border border-cocoa/14 hover:border-cocoa/30 rounded-none flex flex-col justify-between transition-[border-color] duration-[180ms]">
           <div>
-            <div className="w-9 h-9 rounded-full bg-bone border border-cocoa/12 flex items-center justify-center mb-5">
-              <MessageCircle className="w-4 h-4 text-espresso" />
+            <div className="w-9 h-9 border border-cocoa/14 bg-bone flex items-center justify-center mb-5 rounded-none">
+              <MessageCircle className="w-4 h-4 text-espresso stroke-[1.5]" />
             </div>
             <h2 className="font-editorial text-2xl font-normal text-ink-black mb-1.5">
               WhatsApp Studio
@@ -71,7 +71,7 @@ export default function ContactPage() {
               target="_blank"
               rel="noopener noreferrer"
               placement="contact_page"
-              className="press-tactile inline-flex items-center gap-2 px-4 py-2 rounded-full bg-bone hover:bg-ink-black hover:text-warm-white border border-cocoa/15 text-xs font-medium text-ink-black transition-[background-color,color,transform] duration-[180ms] ease-[cubic-bezier(0.23,1,0.32,1)] focus-dark"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-none bg-bone hover:bg-ink-black hover:text-[var(--noveq-ivory)] border border-cocoa/20 text-[11px] uppercase tracking-[0.16em] font-medium text-ink-black transition-[background-color,color] duration-[180ms]"
             >
               <span>Message on WhatsApp</span>
             </WhatsAppLink>
@@ -79,10 +79,10 @@ export default function ContactPage() {
         </div>
 
         {/* Email Channel */}
-        <div className="p-6 sm:p-8 bg-warm-white border border-cocoa/12 hover:border-cocoa/25 rounded-2xl flex flex-col justify-between transition-[border-color,background-color] duration-[220ms] ease-[cubic-bezier(0.23,1,0.32,1)]">
+        <div className="p-6 sm:p-8 bg-warm-white border border-cocoa/14 hover:border-cocoa/30 rounded-none flex flex-col justify-between transition-[border-color] duration-[180ms]">
           <div>
-            <div className="w-9 h-9 rounded-full bg-bone border border-cocoa/12 flex items-center justify-center mb-5">
-              <Mail className="w-4 h-4 text-espresso" />
+            <div className="w-9 h-9 border border-cocoa/14 bg-bone flex items-center justify-center mb-5 rounded-none">
+              <Mail className="w-4 h-4 text-espresso stroke-[1.5]" />
             </div>
             <h2 className="font-editorial text-2xl font-normal text-ink-black mb-1.5">
               Direct Email
@@ -94,7 +94,7 @@ export default function ContactPage() {
           <div>
             <a
               href={`mailto:${supportContact.email}`}
-              className="press-tactile inline-flex items-center px-4 py-2 rounded-full bg-bone hover:bg-ink-black hover:text-warm-white border border-cocoa/15 text-xs font-medium text-ink-black transition-[background-color,color,transform] duration-[180ms] ease-[cubic-bezier(0.23,1,0.32,1)] focus-dark truncate max-w-full"
+              className="inline-flex items-center px-5 py-2.5 rounded-none bg-bone hover:bg-ink-black hover:text-[var(--noveq-ivory)] border border-cocoa/20 text-[11px] font-medium text-ink-black transition-[background-color,color] duration-[180ms] truncate max-w-full"
             >
               {supportContact.email}
             </a>
@@ -102,9 +102,9 @@ export default function ContactPage() {
         </div>
 
         {/* Instagram Channel */}
-        <div className="p-6 sm:p-8 bg-warm-white border border-cocoa/12 hover:border-cocoa/25 rounded-2xl flex flex-col justify-between transition-[border-color,background-color] duration-[220ms] ease-[cubic-bezier(0.23,1,0.32,1)]">
+        <div className="p-6 sm:p-8 bg-warm-white border border-cocoa/14 hover:border-cocoa/30 rounded-none flex flex-col justify-between transition-[border-color] duration-[180ms]">
           <div>
-            <div className="w-9 h-9 rounded-full bg-bone border border-cocoa/12 flex items-center justify-center mb-5">
+            <div className="w-9 h-9 border border-cocoa/14 bg-bone flex items-center justify-center mb-5 rounded-none">
               <InstagramIcon className="w-4 h-4 text-espresso" />
             </div>
             <h2 className="font-editorial text-2xl font-normal text-ink-black mb-1.5">
@@ -120,7 +120,7 @@ export default function ContactPage() {
               target="_blank"
               rel="noopener noreferrer"
               placement="contact_page"
-              className="press-tactile inline-flex items-center px-4 py-2 rounded-full bg-bone hover:bg-ink-black hover:text-warm-white border border-cocoa/15 text-xs font-medium text-ink-black transition-[background-color,color,transform] duration-[180ms] ease-[cubic-bezier(0.23,1,0.32,1)] focus-dark"
+              className="inline-flex items-center px-5 py-2.5 rounded-none bg-bone hover:bg-ink-black hover:text-[var(--noveq-ivory)] border border-cocoa/20 text-[11px] font-medium text-ink-black transition-[background-color,color] duration-[180ms]"
             >
               {socialLinks.instagramHandle}
             </InstagramLink>
@@ -129,7 +129,7 @@ export default function ContactPage() {
       </div>
 
       {/* Operating Hours & Dispatch Notice */}
-      <div className="mt-6 p-5 sm:p-6 bg-warm-white border border-cocoa/12 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-ink-black/85">
+      <div className="mt-6 p-5 sm:p-6 bg-warm-white border border-cocoa/14 rounded-none flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-ink-black/85">
         <div className="flex items-center gap-3.5">
           <div className="w-8 h-8 rounded-full bg-bone border border-cocoa/12 flex items-center justify-center shrink-0">
             <Clock className="w-4 h-4 text-cocoa" />

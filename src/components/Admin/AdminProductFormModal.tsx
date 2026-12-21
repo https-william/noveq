@@ -3,7 +3,7 @@
 import React, { useRef, useState } from 'react';
 import Image from 'next/image';
 import { X, UploadCloud, Link2, Sparkles, Star } from 'lucide-react';
-import { Product } from '@/types/commerce';
+import { Product, ProductCategory, ProductGender } from '@/types/commerce';
 
 interface AdminProductFormModalProps {
   initialProduct: Product | null;
@@ -29,11 +29,17 @@ export function AdminProductFormModal({
   const [name, setName] = useState(initialProduct?.name || '');
   const [slug, setSlug] = useState(initialProduct?.slug || '');
   const [collection, setCollection] = useState(
-    initialProduct?.collection || 'Drop 001'
+    initialProduct?.collection || 'NOVEQ Collection'
   );
-  const [price, setPrice] = useState(initialProduct?.price || 20000);
+  const [category, setCategory] = useState<ProductCategory>(
+    initialProduct?.category || 'flats'
+  );
+  const [gender, setGender] = useState<ProductGender>(
+    initialProduct?.gender || 'women'
+  );
+  const [price, setPrice] = useState(initialProduct?.price || 22000);
   const [comparePrice, setComparePrice] = useState(
-    initialProduct?.compare_at_price || 25000
+    initialProduct?.compare_at_price || 0
   );
   const [colour, setColour] = useState(initialProduct?.colour || 'Black');
   const [colourHex, setColourHex] = useState(
@@ -71,7 +77,7 @@ export function AdminProductFormModal({
         (idx === 0 ? 'hero' : 'detail'),
     })) || [
       {
-        src: '/images/products/the-weave-black.jpg',
+        src: '/images/catalog/flats/flat-colourblock-green-cream.jpg',
         alt: 'NOVEQ Product Image',
         viewType: 'hero',
       },
@@ -95,6 +101,8 @@ export function AdminProductFormModal({
         name: name.trim(),
         slug: slug.trim() || name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
         collection,
+        category,
+        gender,
         price: Number(price),
         compare_at_price: comparePrice ? Number(comparePrice) : undefined,
         colour,
@@ -314,6 +322,41 @@ export function AdminProductFormModal({
                     className={`${inputClass} flex-1 font-mono`}
                   />
                 </div>
+              </div>
+              <div>
+                <label className={labelClass}>Category</label>
+                <select
+                  value={category}
+                  onChange={(e) => {
+                    const next = e.target.value as ProductCategory;
+                    setCategory(next);
+                    if (isNew) {
+                      if (next === 'flats') { setPrice(22000); setGender('women'); }
+                      if (next === 'platforms') { setPrice(25000); setGender('women'); }
+                      if (next === 'men') { setPrice(27000); setGender('men'); }
+                      if (next === 'couples') { setPrice(45000); setGender('couples'); }
+                    }
+                  }}
+                  className={inputClass}
+                >
+                  <option value="flats">Flat Slippers · ₦22k</option>
+                  <option value="platforms">Platforms · ₦25k</option>
+                  <option value="men">Men&apos;s Slides · ₦27k</option>
+                  <option value="couples">Couples Sets · ₦45k</option>
+                </select>
+              </div>
+              <div>
+                <label className={labelClass}>Gender / Fit</label>
+                <select
+                  value={gender}
+                  onChange={(e) => setGender(e.target.value as ProductGender)}
+                  className={inputClass}
+                >
+                  <option value="women">Women (EU 34–44)</option>
+                  <option value="men">Men (EU 40–46)</option>
+                  <option value="unisex">Unisex</option>
+                  <option value="couples">Couples Set (2 pairs)</option>
+                </select>
               </div>
               <div>
                 <label className={labelClass}>Collection</label>

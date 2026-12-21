@@ -180,7 +180,7 @@ export default function SizeGuideModal({
           <button
             type="button"
             onClick={onClose}
-            className="px-6 py-2.5 bg-ink-black text-warm-white text-xs uppercase tracking-wider rounded-full hover:bg-espresso transition-all duration-200 shadow-apple-sm active:scale-[0.98]"
+            className="px-6 py-2.5 bg-ink-black text-warm-white text-xs uppercase tracking-wider rounded-full hover:bg-espresso transition-[background-color,color,border-color,transform,opacity] duration-200 shadow-apple-sm active:scale-[0.98]"
           >
             Close Guide
           </button>

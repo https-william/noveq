@@ -1,78 +1,94 @@
 'use client';
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 
-interface MaterialChapter {
+interface CraftChapter {
   id: string;
-  number: string;
   tabLabel: string;
+  provenance: string;
   title: string;
   headline: string;
   description: string;
-  notes: string[];
-  provenance: string;
+  details: string[];
+  imageSrc: string;
+  imageAlt: string;
+  imageBg: string;
+  imageClass: string;
 }
 
-const CHAPTERS: MaterialChapter[] = [
+const CHAPTERS: CraftChapter[] = [
   {
-    id: 'hide',
-    number: '01',
+    id: 'leather',
     tabLabel: 'The Leather',
-    title: 'Soft, Natural Nigerian Leather',
-    headline: 'Thick enough to hold its clean line, soft enough to feel gentle from your first wear.',
-    description:
-      'We choose breathable natural leather finished with plant oils instead of plastic coatings. It never feels stiff or papery, and gently shapes itself to your foot across your first two or three outings.',
-    notes: [
-      'Breathable natural grain without plastic shine',
-      'Conditioned by hand so straps stay soft and supple',
-      'Deepens into a richer tone with time and movement',
-    ],
     provenance: 'Selected Local Leather',
+    title: 'Soft, Natural Nigerian Leather',
+    headline: 'Thick enough to hold a clean line, supple enough to feel gentle from your first wear.',
+    description:
+      'We choose breathable natural leather finished with plant oils instead of glossy plastic coatings. It shapes itself softly to your foot across your first two or three outings.',
+    details: [
+      'Breathable natural grain with a quiet satin finish',
+      'Conditioned by hand so straps stay soft over bare skin',
+      'Deepens gradually in character with regular wear',
+    ],
+    imageSrc: '/images/products/the-weave-burgundy.jpg',
+    imageAlt: 'Macro view of NOVEQ deep burgundy woven Nigerian leather grain in natural Lagos sunlight',
+    imageBg: 'bg-[#DFD7C8]',
+    imageClass: 'object-cover object-center',
   },
   {
-    id: 'edge',
-    number: '02',
-    tabLabel: 'The Edges',
-    title: 'Smooth, Hand-Sealed Edges',
-    headline: 'Shaped and smoothed by hand so nothing rubs or pinches bare skin.',
-    description:
-      'Every strap and sole border is trimmed cleanly and sealed with warm natural wax at our Lagos workbench. The result is a dark, smooth finish built to stand up to humid streets and everyday wear.',
-    notes: [
-      'Rounded gently by hand along every strap edge',
-      'Sealed cleanly to keep out moisture and city dust',
-      'Built for smooth walking on asphalt, tile, and stone',
-    ],
+    id: 'benchcraft',
+    tabLabel: 'The Finish',
     provenance: 'Lagos Workbench',
+    title: 'Hand-Shaped Straps & Sealed Edges',
+    headline: 'Every border is trimmed cleanly and smoothed by hand so nothing rubs or pinches.',
+    description:
+      'Each pair is assembled side-by-side with experienced shoemakers in Lagos. Straps and sole rims are sealed with warm natural wax to handle humid coastal streets and daily movement.',
+    details: [
+      'Hand-cut straps aligned carefully before stitching',
+      'Smoothly rounded edges finished with natural wax',
+      'Inspected pair by pair at the workbench prior to dispatch',
+    ],
+    imageSrc: '/images/editorial/artisan-workshop.jpg',
+    imageAlt: 'Artisan hands stitching a NOVEQ leather strap at the Lagos workbench',
+    imageBg: 'bg-[#1D1612]',
+    imageClass: 'object-cover object-center',
   },
   {
-    id: 'arch',
-    number: '03',
-    tabLabel: 'The Comfort',
-    title: 'Gentle Cushioned Support',
-    headline: 'A subtle cushioned lift under the heel so long days out stay effortless.',
+    id: 'comfort',
+    tabLabel: 'The Footbed',
+    provenance: 'Everyday Balance',
+    title: 'Cushioned Arch Support',
+    headline: 'Subtle layered cushioning beneath the leather lining eases long days on hard ground.',
     description:
-      'Flat slides often tire the arch after an hour on hard ground. We tucked soft layered padding beneath the leather footbed with a quiet lift at the heel, easing pressure with every step.',
-    notes: [
-      'Gently shaped under the arch for natural balance',
-      'Soft hidden cushioning beneath the smooth leather lining',
-      'Steady heel base that stops the sole from slapping',
+      'Flat slides often tire the heel within an hour on tile or asphalt. We tuck quiet padded support beneath a smooth stitched footbed perimeter with a steady, low-profile heel.',
+    details: [
+      'Soft padded lift hidden beneath the leather insole',
+      'Stitched perimeter lip framing the heel comfortably',
+      'Flexible non-slip base built for confident walking',
     ],
-    provenance: 'Everyday Fit Study',
+    imageSrc: '/images/products/the-bow-espresso.jpg',
+    imageAlt: 'Overhead view of NOVEQ stitched cushioned square-toe footbed in espresso leather',
+    imageBg: 'bg-bone',
+    imageClass: 'object-contain p-8 mix-blend-multiply brightness-[1.04]',
   },
   {
-    id: 'hardware',
-    number: '04',
-    tabLabel: 'The Brass',
-    title: 'Solid Brass Hardware',
-    headline: 'Weighted solid brass with a quiet satin glow that never flakes or peels.',
+    id: 'packaging',
+    tabLabel: 'The Presentation',
+    provenance: 'Real Studio Unboxing',
+    title: 'Matte Black Box, Tissue & Woven Label',
+    headline: 'Delivered with the same quiet care that went into making the pair.',
     description:
-      'On The Ring, solid brass anchors the sweeping top strap cleanly. Because it is solid metal rather than thin paint or plating, it keeps its calm golden warmth season after season.',
-    notes: [
-      'Weighted solid brass finished with a soft sheen',
-      'Secured cleanly through the strap for lasting strength',
-      'Easy to wipe bright with a dry cloth in coastal air',
+      'Every finished pair carries our stitched black woven uppercase NOVEQ heel label and ships inside our rigid matte black box printed with @noveqthebrand and noveq.com.ng on the side.',
+    details: [
+      'Stitched black woven uppercase NOVEQ label inside every heel',
+      'Rigid matte black box with @noveqthebrand and noveq.com.ng on the shorter side',
+      'Wrapped cleanly in repeating monogram tissue paper',
     ],
-    provenance: 'Small-Batch Metalwork',
+    imageSrc: '/images/catalog/box/noveq-box-hero.jpg',
+    imageAlt: 'NOVEQ matte black rigid box with IG and TikTok handle @noveqthebrand and noveq.com.ng printed on the shorter side',
+    imageBg: 'bg-[#141210]',
+    imageClass: 'object-cover object-center',
   },
 ];
 
@@ -83,32 +99,34 @@ export function AtelierSpecimenInspector() {
   return (
     <section
       aria-label="Workshop Materials and Craft"
-      className="py-20 sm:py-28 bg-warm-white border-b border-cocoa/15"
+      className="scroll-mt-16 bg-warm-white border-b border-cocoa/14"
     >
-      <div className="max-w-5xl mx-auto px-5 sm:px-8 space-y-12">
-        {/* Centered Heading */}
-        <div className="text-center max-w-xl mx-auto space-y-3">
-          <span className="text-xs uppercase tracking-[0.2em] text-cocoa font-medium block">
-            Inside Drop 001
-          </span>
-          <h2 className="font-editorial text-3xl sm:text-4xl lg:text-[2.75rem] font-normal tracking-[-0.015em] leading-[1.15] text-ink-black text-balance">
-            How Each Pair Is Made
-          </h2>
-          <p className="text-[15px] sm:text-base text-muted-taupe leading-relaxed text-pretty">
-            Four quiet details go into every pair, each cut and finished by hand in our Lagos workshop.
+      {/* Header + Minimal Hairline Tab Strip */}
+      <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 pt-16 sm:pt-20">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8">
+          <div className="space-y-2 max-w-xl">
+            <span className="text-[10px] uppercase tracking-[0.24em] text-cocoa font-medium block">
+              Inside Drop 001
+            </span>
+            <h2 className="font-editorial text-3xl sm:text-4xl lg:text-[2.6rem] font-normal tracking-[-0.015em] leading-[1.12] text-ink-black text-balance">
+              How Each Pair Is Made
+            </h2>
+          </div>
+
+          <p className="text-sm text-muted-taupe max-w-sm leading-relaxed text-pretty">
+            Four tangible details shaped and checked by hand at our Lagos workbench.
           </p>
         </div>
 
-        {/* Hairline Chapter Selector */}
         <div
           role="tablist"
           aria-label="Footwear craft chapters"
-          className="grid grid-cols-2 sm:grid-cols-4 border-b border-cocoa/15"
+          className="grid grid-cols-2 sm:grid-cols-4 border-t border-cocoa/14"
         >
           {CHAPTERS.map((chapter) => {
             const isActive = chapter.id === activeId;
             return (
-                <button
+              <button
                 key={chapter.id}
                 role="tab"
                 id={`tab-${chapter.id}`}
@@ -116,10 +134,10 @@ export function AtelierSpecimenInspector() {
                 aria-controls={`panel-${chapter.id}`}
                 type="button"
                 onClick={() => setActiveId(chapter.id)}
-                className={`press-tactile relative py-4 px-3 text-center transition-[color,opacity,transform] duration-[180ms] ease-[cubic-bezier(0.23,1,0.32,1)] focus-dark cursor-pointer ${
+                className={`relative py-4 px-2 text-left sm:text-center transition-[color,opacity] duration-[180ms] ease-[cubic-bezier(0.23,1,0.32,1)] cursor-pointer focus:outline-none focus-visible:underline focus-visible:underline-offset-8 ${
                   isActive
                     ? 'text-ink-black font-medium'
-                    : 'text-muted-taupe hover:text-espresso'
+                    : 'text-muted-taupe hover:text-ink-black'
                 }`}
               >
                 <span className="font-editorial text-lg sm:text-xl tracking-normal block">
@@ -127,7 +145,7 @@ export function AtelierSpecimenInspector() {
                 </span>
                 <span
                   aria-hidden="true"
-                  className={`absolute bottom-0 inset-x-4 h-[1.5px] bg-ink-black transition-[opacity,transform] duration-[220ms] ease-[cubic-bezier(0.23,1,0.32,1)] ${
+                  className={`absolute bottom-0 inset-x-0 h-[1.5px] bg-ink-black transition-[opacity,transform] duration-[220ms] ease-[cubic-bezier(0.23,1,0.32,1)] ${
                     isActive ? 'opacity-100 scale-x-100' : 'opacity-0 scale-x-0'
                   }`}
                 />
@@ -135,55 +153,59 @@ export function AtelierSpecimenInspector() {
             );
           })}
         </div>
+      </div>
 
-        {/* Hairline Editorial Spread */}
+      {/* Full-Bleed Edge-to-Edge 50/50 Photo & Story Split */}
+      <div
+        id={`panel-${activeChapter.id}`}
+        role="tabpanel"
+        aria-labelledby={`tab-${activeChapter.id}`}
+        className="w-full grid grid-cols-1 lg:grid-cols-2 items-stretch border-t border-cocoa/14"
+      >
         <div
-          id={`panel-${activeChapter.id}`}
-          role="tabpanel"
-          aria-labelledby={`tab-${activeChapter.id}`}
-          className="pt-2 transition-opacity duration-[200ms] ease-[cubic-bezier(0.23,1,0.32,1)]"
+          className={`relative w-full h-96 sm:h-[480px] lg:h-[660px] ${activeChapter.imageBg} overflow-hidden rounded-none`}
         >
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-start">
-            {/* Left Column: Material Story */}
-            <div className="md:col-span-7 space-y-4">
-              <p className="text-xs uppercase tracking-[0.18em] text-cocoa font-medium">
-                {activeChapter.provenance}
-              </p>
+          <Image
+            src={activeChapter.imageSrc}
+            alt={activeChapter.imageAlt}
+            fill
+            sizes="(max-width: 1024px) 100vw, 50vw"
+            style={
+              activeChapter.id === 'packaging'
+                ? { objectFit: 'cover', objectPosition: 'center 42%' }
+                : activeChapter.id === 'comfort'
+                ? { objectFit: 'contain', objectPosition: 'center' }
+                : { objectFit: 'cover', objectPosition: 'center' }
+            }
+            className={activeChapter.imageClass}
+          />
+        </div>
 
-              <h3 className="font-editorial text-2xl sm:text-3xl font-normal tracking-[-0.01em] text-ink-black leading-snug">
-                {activeChapter.title}
-              </h3>
+        <div className="px-6 sm:px-12 lg:px-16 xl:px-24 py-12 lg:py-0 flex flex-col justify-center bg-warm-white">
+          <div className="max-w-lg space-y-5">
+            <p className="text-[10px] uppercase tracking-[0.24em] text-cocoa font-medium">
+              {activeChapter.provenance}
+            </p>
 
-              <p className="font-editorial italic text-lg sm:text-xl text-espresso/90 leading-relaxed">
-                {activeChapter.headline}
-              </p>
+            <h3 className="font-editorial text-2xl sm:text-3xl lg:text-[2.35rem] font-normal tracking-[-0.015em] text-ink-black leading-[1.14]">
+              {activeChapter.title}
+            </h3>
 
-              <p className="text-[15px] sm:text-base text-ink-black/80 leading-[1.65]">
-                {activeChapter.description}
-              </p>
-            </div>
+            <p className="font-editorial italic text-lg sm:text-xl text-espresso/90 leading-relaxed">
+              {activeChapter.headline}
+            </p>
 
-            {/* Right Column: Double-Bezel Workbench Ledger */}
-            <div className="md:col-span-5 p-1.5 rounded-[24px] bg-bone/80 border border-cocoa/12">
-              <div className="bg-warm-white border border-cocoa/10 rounded-[18px] p-6 space-y-4">
-                <div className="flex items-center justify-between border-b border-cocoa/12 pb-3">
-                  <span className="text-xs font-medium text-espresso">
-                    At the Bench
-                  </span>
-                  <span className="text-xs font-mono text-muted-taupe">
-                    Drop 001
-                  </span>
-                </div>
+            <p className="text-[15px] text-muted-taupe leading-[1.7] text-pretty">
+              {activeChapter.description}
+            </p>
 
-                <ul className="divide-y divide-cocoa/10 text-sm text-ink-black/85">
-                  {activeChapter.notes.map((note, idx) => (
-                    <li key={idx} className="py-3 first:pt-1 last:pb-1 leading-relaxed">
-                      {note}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
+            <ul className="pt-2 border-t border-cocoa/14 divide-y divide-cocoa/12 text-sm text-ink-black/85">
+              {activeChapter.details.map((note, idx) => (
+                <li key={idx} className="py-3 first:pt-3 last:pb-0 leading-relaxed">
+                  {note}
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </div>

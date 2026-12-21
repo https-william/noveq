@@ -42,16 +42,16 @@ export function FooterNewsletter() {
 
   if (submitted) {
     return (
-      <div className="p-3 bg-espresso/70 border border-cocoa/30 rounded-xl flex items-center gap-2 text-xs text-warm-white">
-        <Check className="w-3.5 h-3.5 text-cocoa shrink-0" />
-        <span>You&apos;re on the list — check your inbox for a confirmation from NOVEQ.</span>
+      <div className="p-3 bg-transparent border border-warm-white/25 rounded-none flex items-center gap-2 text-xs text-[var(--noveq-ivory)]">
+        <Check className="w-3.5 h-3.5 text-[var(--noveq-brass)] shrink-0" />
+        <span>You&apos;re on the list. Check your inbox for a confirmation from NOVEQ.</span>
       </div>
     );
   }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-2">
-      <div className="flex gap-1.5">
+      <div className="flex border border-warm-white/25 focus-within:border-[var(--noveq-ivory)] transition-colors rounded-none">
         <input
           type="email"
           required
@@ -59,18 +59,18 @@ export function FooterNewsletter() {
           onChange={(e) => setEmail(e.target.value)}
           placeholder="Enter your email"
           aria-label="Email for release updates"
-          className="flex-1 min-w-0 px-3.5 py-2 bg-espresso/60 border border-cocoa/30 text-warm-white placeholder:text-muted-taupe-on-dark text-xs focus:outline-none focus:border-warm-white/70 rounded-full min-h-[42px]"
+          className="flex-1 min-w-0 px-3.5 py-2.5 bg-transparent text-[var(--noveq-ivory)] placeholder:text-muted-taupe-on-dark/80 text-xs focus:outline-none rounded-none min-h-[42px]"
         />
         <button
           type="submit"
           disabled={loading}
-          className="px-3.5 py-2 bg-warm-white text-ink-black hover:bg-bone text-[11px] uppercase tracking-wider font-semibold rounded-full transition-[background-color,transform] duration-[180ms] ease-[cubic-bezier(0.23,1,0.32,1)] shrink-0 shadow-apple-sm active:scale-[0.97] min-h-[38px] min-w-[38px] flex items-center justify-center disabled:opacity-50"
+          className="px-4 py-2.5 bg-[var(--noveq-ivory)] text-ink-black hover:bg-[var(--noveq-sand)] text-[11px] uppercase tracking-wider font-medium rounded-none transition-colors duration-[180ms] shrink-0 min-h-[42px] min-w-[44px] flex items-center justify-center disabled:opacity-50 cursor-pointer focus-dark"
           aria-label="Submit email"
         >
           {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ArrowRight className="w-3.5 h-3.5" />}
         </button>
       </div>
-      {error && <p className="text-[11px] text-oxblood">{error}</p>}
+      {error && <p className="text-[11px] text-[var(--noveq-brass)]">{error}</p>}
     </form>
   );
 }

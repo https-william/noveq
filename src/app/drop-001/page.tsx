@@ -5,9 +5,9 @@ import { getStorefrontProductsAsync } from '@/lib/productStore';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Drop 001 - noveq collection | NOVEQ',
+  title: 'Collection | Handcrafted Leather Slippers for Women, Men & Couples',
   description:
-    'The inaugural release of contemporary women’s leather pams, handcrafted in Nigeria.',
+    'Handcrafted Nigerian leather slippers for women, men, and couples, made in Lagos.',
   alternates: {
     canonical: '/shop',
   },

@@ -313,7 +313,7 @@ function PaymentContent() {
             <div className="space-y-3">
               <Link
                 href="/checkout"
-                className="w-full py-3.5 px-6 bg-ink-black text-warm-white text-xs uppercase tracking-[0.2em] font-semibold hover:bg-espresso transition-all duration-300 rounded-full focus-dark min-h-[48px] shadow-apple-md hover:shadow-apple-lg active:scale-[0.98] flex items-center justify-center gap-2"
+                className="w-full py-3.5 px-6 bg-ink-black text-warm-white text-xs uppercase tracking-[0.2em] font-semibold hover:bg-espresso transition-[background-color,color,border-color,transform,opacity] duration-300 rounded-full focus-dark min-h-[48px] shadow-apple-md hover:shadow-apple-lg active:scale-[0.98] flex items-center justify-center gap-2"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Return to Checkout & Retry</span>

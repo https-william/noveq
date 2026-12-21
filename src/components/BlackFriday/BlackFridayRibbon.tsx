@@ -9,7 +9,7 @@ import { downloadBlackFridayCalendarInvite } from '@/config/blackFriday';
 const DISMISS_STORAGE_KEY = 'nvq_seasonal_note_dismissed';
 
 export function BlackFridayRibbon() {
-  const { phase, isLive, isPreview } = useBlackFriday();
+  const { mounted, phase, isLive, isPreview } = useBlackFriday();
   const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
@@ -22,7 +22,7 @@ export function BlackFridayRibbon() {
     }
   }, []);
 
-  if ((phase === 'ended' && !isPreview) || dismissed) {
+  if (!mounted || (phase === 'ended' && !isPreview) || dismissed) {
     return null;
   }
 

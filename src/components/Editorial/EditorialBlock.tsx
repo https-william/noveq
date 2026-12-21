@@ -62,7 +62,7 @@ export function EditorialBlock({
           >
             <figure className="space-y-2.5">
               <div
-                className={`relative ${aspectClass} w-full bg-bone border border-cocoa/20 rounded-2xl overflow-hidden shadow-apple-md group`}
+                className={`relative ${aspectClass} w-full bg-bone rounded-none overflow-hidden group`}
               >
                 <Image
                   src={image.src}
@@ -104,9 +104,9 @@ export function EditorialBlock({
           </h2>
 
           {accentQuote && (
-            <blockquote className="border-l-2 border-cocoa/40 pl-4 py-1">
-              <p className="font-serif text-xl sm:text-2xl text-espresso italic font-normal leading-snug">
-                “{accentQuote}”
+            <blockquote className="border-l border-cocoa/40 pl-4 py-1">
+              <p className="font-editorial text-xl sm:text-2xl text-espresso italic font-normal leading-snug">
+                &ldquo;{accentQuote}&rdquo;
               </p>
             </blockquote>
           )}
@@ -128,7 +128,7 @@ export function EditorialBlock({
               {cta.variant === 'button' ? (
                 <Link
                   href={cta.href}
-                  className="inline-flex items-center gap-2 px-6 py-3.5 bg-ink-black text-warm-white text-xs uppercase tracking-[0.18em] font-semibold hover:bg-espresso transition-[background-color,transform,box-shadow] duration-[200ms] ease-[cubic-bezier(0.23,1,0.32,1)] rounded-full focus-dark min-h-[46px] shadow-apple-sm hover:shadow-apple-md active:scale-[0.98]"
+                  className="inline-flex items-center gap-2 px-7 py-3.5 bg-ink-black text-[var(--noveq-ivory)] text-[11px] uppercase tracking-[0.2em] font-medium hover:bg-espresso transition-colors duration-[180ms] rounded-none min-h-[48px]"
                 >
                   <span>{cta.text}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -136,7 +136,7 @@ export function EditorialBlock({
               ) : (
                 <Link
                   href={cta.href}
-                  className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] font-semibold text-espresso hover:text-ink-black underline underline-offset-4 focus-dark min-h-[44px]"
+                  className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] font-medium text-ink-black border-b border-cocoa/45 hover:border-ink-black pb-1 min-h-[40px]"
                 >
                   <span>{cta.text}</span>
                   <ArrowRight className="w-3.5 h-3.5" />

@@ -9,7 +9,7 @@
 export const BRAND_TOKENS = {
   colors: {
     // Primary dark background, nav, footer
-    inkBlack: '#0A0A0A',
+    inkBlack: '#111111',
     // Deep brand brown, overlays, secondary surfaces
     espresso: '#2A1B15',
     // Supportive brown, borders, select accents
@@ -18,22 +18,22 @@ export const BRAND_TOKENS = {
     bone: '#F4F1EA',
     // Clean surfaces / text on dark
     warmWhite: '#FAF8F4',
-    // Secondary text on light surfaces (Calibrated to #665B53 for 5.8:1 contrast on bone)
-    mutedTaupe: '#665B53',
-    // Secondary text on dark surfaces (Calibrated to #C7BCB3 for 9.2:1 contrast on ink-black)
-    mutedTaupeOnDark: '#C7BCB3',
+    // Secondary text on light surfaces (Calibrated to #544942 for WCAG AA contrast on bone)
+    mutedTaupe: '#544942',
+    // Secondary text on dark surfaces (Calibrated to #D0C6BD for high contrast on ink-black)
+    mutedTaupeOnDark: '#D0C6BD',
     // OPTIONAL editorial/product accent ONLY - use sparingly, never as primary UI
     oxblood: '#5A2028',
   },
   typography: {
     primaryFont: 'var(--font-inter)',
-    accentFont: 'var(--font-instrument-serif)',
+    accentFont: 'var(--font-editorial)',
   },
   radii: {
-    xs: '2px',
-    sm: '4px',
-    md: '6px',
-    lg: '8px',
+    xs: '0px',
+    sm: '2px',
+    md: '2px',
+    lg: '4px',
   },
   motion: {
     smallUi: '200ms ease',

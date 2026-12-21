@@ -56,23 +56,18 @@ export default function BagPage() {
   );
 
   return (
-    <div className="py-10 sm:py-16 lg:py-20 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="py-10 sm:py-16 lg:py-20 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
       {/* Header */}
-      <div className="pb-6 border-b border-cocoa/20 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <span className="text-xs uppercase tracking-[0.2em] text-cocoa font-medium block mb-1.5">
-            Drop 001 · Lagos Studio
-          </span>
-          <h1 className="font-editorial text-3xl sm:text-4xl lg:text-[2.75rem] font-normal tracking-[-0.015em] text-ink-black leading-tight">
-            Your Bag ({totalItems})
-          </h1>
-        </div>
+      <div className="pb-6 border-b border-ink-black/12 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <h1 className="font-editorial text-3xl sm:text-4xl lg:text-[2.75rem] font-normal tracking-[-0.015em] text-ink-black leading-tight">
+          Your bag ({totalItems})
+        </h1>
         <Link
           href="/shop"
-          className="text-xs uppercase tracking-[0.16em] text-cocoa hover:text-ink-black underline underline-offset-4 inline-flex items-center gap-1.5 py-1.5 self-start sm:self-auto"
+          className="text-xs text-muted-taupe hover:text-ink-black underline underline-offset-4 inline-flex items-center gap-1.5 py-1.5 self-start sm:self-auto"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Continue Shopping</span>
+          <span>Continue shopping</span>
         </Link>
       </div>
 
@@ -120,24 +115,24 @@ export default function BagPage() {
 
       {/* Cart Content */}
       {cartItems.length === 0 ? (
-        <div className="py-16 sm:py-20 text-center space-y-5 bg-warm-white border border-cocoa/20 rounded-2xl p-6 sm:p-10 mt-8 shadow-xs">
-          <div className="w-16 h-16 mx-auto rounded-full bg-bone border border-cocoa/25 flex items-center justify-center text-muted-taupe">
+        <div className="py-16 sm:py-20 text-center space-y-5 bg-warm-white border border-ink-black/12 rounded-none p-6 sm:p-10 mt-8">
+          <div className="w-14 h-14 mx-auto bg-bone border border-ink-black/12 flex items-center justify-center text-muted-taupe">
             <ShoppingBag className="w-6 h-6 stroke-[1.3]" />
           </div>
           <div className="space-y-2">
             <h2 className="font-editorial text-2xl sm:text-3xl font-normal text-ink-black">
               Your bag is empty
             </h2>
-            <p className="text-xs sm:text-sm text-muted-taupe max-w-md mx-auto leading-relaxed">
-              The Weave Slide Pam is handcrafted to order across EU 34–44 in soft natural leather, with tracked nationwide delivery.
+            <p className="text-sm text-muted-taupe max-w-md mx-auto leading-relaxed">
+              Explore handcrafted Nigerian leather slippers for women, men, and couples, delivered nationwide in 7 business days.
             </p>
           </div>
           <div className="pt-2">
             <Link
               href="/shop"
-              className="inline-flex items-center gap-2 px-7 py-3.5 bg-ink-black text-warm-white text-xs uppercase tracking-[0.18em] font-semibold rounded-full hover:bg-espresso transition-[background-color,transform] duration-[180ms] ease-[cubic-bezier(0.23,1,0.32,1)] focus-dark min-h-[48px] shadow-apple-sm active:scale-[0.98]"
+              className="press-tactile inline-flex items-center gap-2 px-7 py-3.5 bg-ink-black text-bone text-sm font-medium rounded-none hover:bg-espresso transition-[background-color,transform] duration-[180ms] min-h-[48px]"
             >
-              <span>Explore Drop 001</span>
+              <span>Shop collection</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -146,7 +141,7 @@ export default function BagPage() {
         <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
           {/* Item List */}
           <div className="lg:col-span-7 xl:col-span-8 space-y-4">
-            <div className="bg-warm-white border border-cocoa/20 rounded-2xl divide-y divide-cocoa/15 shadow-xs overflow-hidden">
+            <div className="bg-warm-white border border-ink-black/12 rounded-none divide-y divide-ink-black/10 overflow-hidden">
               {cartItems.map((item) => {
                 const matchedColour = item.product.colours?.find(
                   (c) => c.name === (item.selectedColour || item.product.colour)
@@ -165,12 +160,13 @@ export default function BagPage() {
                   >
                     <Link
                       href={`/shop/${item.product.slug}`}
-                      className="relative w-22 h-28 sm:w-28 sm:h-32 bg-bone border border-cocoa/20 rounded-xl shrink-0 overflow-hidden"
+                      className="relative w-22 h-28 sm:w-28 sm:h-32 bg-bone border border-ink-black/10 rounded-none shrink-0 overflow-hidden"
                     >
                       <Image
                         src={thumbSrc}
                         alt={item.product.name}
                         fill
+                        unoptimized={thumbSrc.includes('/images/catalog/')}
                         sizes="(max-width: 640px) 88px, 112px"
                         className={thumbSrc.endsWith('.svg') ? 'object-contain p-2' : 'object-cover'}
                       />
@@ -218,7 +214,7 @@ export default function BagPage() {
                       )}
 
                       <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
-                        <div className="inline-flex items-center border border-cocoa/30 rounded-full bg-bone/60 overflow-hidden">
+                        <div className="inline-flex items-center border border-ink-black/20 rounded-none bg-bone/60 overflow-hidden">
                           <button
                             type="button"
                             onClick={() =>
@@ -265,53 +261,50 @@ export default function BagPage() {
             </div>
 
             {/* Craft & Delivery Assurance */}
-            <div className="p-4 sm:p-5 bg-bone/70 border border-cocoa/15 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-espresso">
+            <div className="p-4 sm:p-5 bg-bone border border-ink-black/12 rounded-none flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-ink-black/80">
               <div className="flex items-center gap-2.5">
-                <Sparkles className="w-4 h-4 text-cocoa shrink-0" aria-hidden="true" />
-                <span>Handcrafted in Lagos and dispatched with tracked 7-day nationwide delivery.</span>
+                <Sparkles className="w-4 h-4 text-ink-black/70 shrink-0" aria-hidden="true" />
+                <span>Handcrafted in Lagos with tracked 7-day nationwide delivery.</span>
               </div>
-              <Link href="/care" className="text-cocoa hover:text-ink-black underline underline-offset-4 shrink-0 font-medium">
-                Care Guide
+              <Link href="/care" className="text-ink-black hover:opacity-70 underline underline-offset-4 shrink-0 font-medium">
+                Care guide
               </Link>
             </div>
           </div>
 
           {/* Order Summary Sidebar */}
-          <div className="lg:col-span-5 xl:col-span-4 bg-warm-white border border-cocoa/20 rounded-2xl p-6 space-y-5 shadow-xs lg:sticky lg:top-28">
-            <div className="border-b border-cocoa/15 pb-3.5">
-              <span className="text-[10px] uppercase tracking-[0.2em] text-cocoa font-medium block mb-1">
-                Lagos Studio
-              </span>
+          <div className="lg:col-span-5 xl:col-span-4 bg-warm-white border border-ink-black/12 rounded-none p-6 space-y-5 lg:sticky lg:top-24">
+            <div className="border-b border-ink-black/12 pb-3.5">
               <h2 className="font-editorial text-2xl font-normal text-ink-black">
-                Order Summary
+                Order summary
               </h2>
             </div>
 
             <div className="space-y-3 text-xs">
               <div className="flex justify-between text-muted-taupe">
-                <span>{isLive ? 'Pairs Regular Total' : 'Items Subtotal'}</span>
-                <span className="font-semibold text-ink-black tabular-nums">{formattedSubtotal}</span>
+                <span>{isLive ? 'Regular total' : 'Subtotal'}</span>
+                <span className="font-medium text-ink-black tabular-nums">{formattedSubtotal}</span>
               </div>
 
               {isLive && (
-                <div className="flex justify-between text-cocoa font-medium">
+                <div className="flex justify-between text-oxblood font-medium">
                   <span>
-                    Black Friday Edit (25% Off Pairs){isPreview ? ' · Preview' : ''}
+                    Black Friday (25% off){isPreview ? ' Preview' : ''}
                   </span>
                   <span className="tabular-nums">-₦{discountAmount.toLocaleString()}</span>
                 </div>
               )}
 
               <div className="flex justify-between text-muted-taupe">
-                <span>Delivery{isLive ? ' (Standard Rate · Excluded)' : ''}</span>
-                <span className="text-cocoa font-medium">Calculated at checkout</span>
+                <span>Delivery</span>
+                <span className="text-ink-black/80 font-medium">Calculated at checkout</span>
               </div>
 
-              <div className="pt-3.5 border-t border-cocoa/15 flex justify-between items-baseline text-sm">
-                <span className="font-semibold text-ink-black uppercase tracking-[0.14em] text-xs">
-                  Estimated Pairs Total
+              <div className="pt-3.5 border-t border-ink-black/12 flex justify-between items-baseline text-sm">
+                <span className="font-medium text-ink-black">
+                  Estimated total
                 </span>
-                <span className="text-xl font-semibold text-ink-black tabular-nums">
+                <span className="text-xl font-medium text-ink-black tabular-nums">
                   ₦{(isLive ? finalSubtotal : subtotal).toLocaleString()}
                 </span>
               </div>
@@ -322,9 +315,9 @@ export default function BagPage() {
                 <button
                   type="button"
                   disabled
-                  className="w-full flex items-center justify-center py-4 px-6 bg-bone text-muted-taupe border border-cocoa/25 text-xs uppercase tracking-[0.18em] font-semibold rounded-full min-h-[50px] cursor-not-allowed"
+                  className="w-full flex items-center justify-center py-4 px-6 bg-bone text-muted-taupe border border-ink-black/15 text-sm font-medium rounded-none min-h-[50px] cursor-not-allowed"
                 >
-                  Remove Restocking Pair Above
+                  Remove restocking pair above
                 </button>
               ) : (
                 <Link
@@ -336,22 +329,22 @@ export default function BagPage() {
                       items_count: totalItems,
                     });
                   }}
-                  className="w-full flex items-center justify-center gap-2 py-4 px-6 bg-ink-black text-warm-white text-xs uppercase tracking-[0.2em] font-semibold hover:bg-espresso transition-[background-color,transform,box-shadow] duration-[200ms] ease-[cubic-bezier(0.23,1,0.32,1)] rounded-full focus-dark min-h-[50px] shadow-apple-md hover:shadow-apple-lg active:scale-[0.98]"
+                  className="press-tactile w-full flex items-center justify-center gap-2 py-4 px-6 bg-ink-black text-bone text-sm font-medium hover:bg-espresso transition-[background-color,transform] duration-[180ms] rounded-none min-h-[50px]"
                 >
-                  <span>Proceed to Checkout</span>
+                  <span>Proceed to checkout</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               )}
             </div>
 
-            <div className="pt-2 border-t border-cocoa/10 space-y-2 text-[11px] text-muted-taupe">
+            <div className="pt-2 border-t border-ink-black/10 space-y-2 text-xs text-muted-taupe">
               <div className="flex items-center gap-2">
-                <Truck className="w-3.5 h-3.5 text-cocoa shrink-0" aria-hidden="true" />
-                <span>5 days benchcraft + 2 days tracked courier delivery.</span>
+                <Truck className="w-3.5 h-3.5 text-ink-black/70 shrink-0" aria-hidden="true" />
+                <span>5 days craft plus 2 days tracked courier delivery.</span>
               </div>
               <div className="flex items-center gap-2">
-                <ShieldCheck className="w-3.5 h-3.5 text-cocoa shrink-0" aria-hidden="true" />
-                <span>Paystack secure checkout · Individually checked in Lagos.</span>
+                <ShieldCheck className="w-3.5 h-3.5 text-ink-black/70 shrink-0" aria-hidden="true" />
+                <span>Paystack secure checkout.</span>
               </div>
             </div>
           </div>

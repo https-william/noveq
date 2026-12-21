@@ -19,6 +19,13 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  async redirects() {
+    return [
+      { source: '/shop/the-bow-slide-pam', destination: '/shop/the-bow-thong-flat', permanent: false },
+      { source: '/shop/the-ring-slide-pam', destination: '/shop/the-burgundy-cutout-flat', permanent: false },
+      { source: '/shop/the-twist-slide-pam', destination: '/shop/the-twist-thong-platform', permanent: false },
+    ];
+  },
   async rewrites() {
     return [
       { source: '/collection', destination: '/shop' },

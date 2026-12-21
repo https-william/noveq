@@ -1206,7 +1206,22 @@ export default function AdminDashboardPage() {
   const syncOverall = syncReport?.overall ?? (loadError ? 'degraded' : 'healthy');
 
   return (
-    <div className="min-h-screen bg-[var(--surface-canvas)] text-[var(--ink-primary)]">
+    <div
+      style={
+        {
+          '--surface-canvas': '#EEF0F3',
+          '--surface-elevated': '#FFFFFF',
+          '--surface-raised': '#F7F8FA',
+          '--surface-sunken': '#F3F4F6',
+          '--surface-hover': 'rgba(17, 17, 16, 0.055)',
+          '--surface-active': 'rgba(17, 17, 16, 0.09)',
+          '--surface-glass': 'rgba(238, 240, 243, 0.88)',
+          '--hairline': 'rgba(17, 17, 16, 0.14)',
+          '--hairline-strong': 'rgba(17, 17, 16, 0.24)',
+        } as React.CSSProperties
+      }
+      className="min-h-screen bg-[var(--surface-canvas)] text-[var(--ink-primary)]"
+    >
       {/* Sculpted Toast Stack */}
       {toasts.length > 0 && (
         <div
@@ -1255,30 +1270,30 @@ export default function AdminDashboardPage() {
         </div>
       )}
 
-      {/* Frosted Studio Top Rail */}
+      {/* Precision Frosted Top Rail */}
       <header className="sticky top-0 z-[var(--z-nav)] backdrop-blur-md bg-[var(--surface-glass)] border-b border-[var(--hairline)]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="font-editorial text-xl tracking-tight text-[var(--ink-primary)]">
+            <span className="font-editorial text-xl tracking-[0.12em] uppercase text-[var(--ink-primary)]">
               NOVEQ
             </span>
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium text-[var(--ink-secondary)] bg-[var(--surface-elevated)] border border-[var(--hairline)]">
+            <span className="inline-flex items-center px-2 py-0.5 rounded-[6px] text-[11px] font-medium text-[var(--ink-muted)] bg-white border border-[var(--hairline)]">
               Studio
             </span>
 
-            {/* Live Sync Health Pill (Static semantic indicator) */}
+            {/* Live Sync Health Indicator */}
             <button
               type="button"
               onClick={() => {
                 setIsSyncPanelOpen((prev) => !prev);
                 if (!syncReport) fetchSyncDiagnostics();
               }}
-              className={`press-tactile hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border cursor-pointer transition-[background-color,border-color,transform] duration-[150ms] ${
+              className={`press-tactile hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] text-[11px] font-medium border cursor-pointer transition-[background-color,border-color,transform] duration-[140ms] ${
                 syncOverall === 'healthy'
-                  ? 'bg-emerald-50/90 text-emerald-900 border-emerald-200/90 hover:bg-emerald-100/70'
+                  ? 'bg-emerald-50 text-emerald-900 border-emerald-200 hover:bg-emerald-100/70'
                   : syncOverall === 'degraded'
-                  ? 'bg-amber-50/90 text-amber-950 border-amber-200/90 hover:bg-amber-100/70'
-                  : 'bg-red-50/90 text-red-900 border-red-200/90 hover:bg-red-100/70'
+                  ? 'bg-amber-50 text-amber-950 border-amber-200 hover:bg-amber-100/70'
+                  : 'bg-red-50 text-red-900 border-red-200 hover:bg-red-100/70'
               }`}
               title="Inspect cloud and Google Sheets sync status"
             >
@@ -1376,7 +1391,7 @@ export default function AdminDashboardPage() {
               Store &amp; Order Command
             </h1>
             <p className="text-xs text-[var(--ink-muted)] mt-1 text-pretty">
-              Authoritative cloud operations for Drop 001 orders, EU 34 to 44 inventory, waitlists, Google Sheets, and Telegram.
+              Authoritative cloud operations for NOVEQ orders, Flats / Platforms / Men / Couples inventory, waitlists, Google Sheets, and Telegram.
             </p>
           </div>
           <div className="text-[11px] font-mono text-[var(--ink-muted)] tabular-nums">
@@ -1418,149 +1433,141 @@ export default function AdminDashboardPage() {
           />
         )}
 
-        {/* Unified 4-Tile Interpreted KPI Bento (Double-Bezel Framing) */}
+        {/* Single-Layer Flat Precision KPI Grid (Zero Double-Bezel Toy Chrome) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
           {/* Tile 1: Gross Sales */}
-          <div className="p-1 rounded-[22px] bg-[var(--surface-sunken)] border border-[var(--hairline)]">
-            <div className="h-full p-4.5 bg-[var(--surface-elevated)] border border-[var(--hairline)] rounded-[18px] space-y-1.5">
-              <div className="flex items-center justify-between text-xs text-[var(--ink-muted)] font-medium">
-                <span>Gross Sales</span>
-                <TrendingUp className="w-3.5 h-3.5 text-emerald-700" />
-              </div>
-              <div className="text-2xl font-medium font-mono tracking-tight tabular-nums text-[var(--ink-primary)]">
-                ₦{metrics.totalRevenue.toLocaleString()}
-              </div>
-              <p className="text-[11px] text-[var(--ink-muted)] tabular-nums">
-                {totalPairsSold} pairs sold · Avg ₦{avgOrderValue.toLocaleString()}
-              </p>
+          <div className="p-5 bg-white border border-[var(--hairline)] rounded-[12px] shadow-[0_1px_2px_rgba(17,17,16,0.04)] space-y-2">
+            <div className="flex items-center justify-between text-xs text-[var(--ink-muted)] font-medium">
+              <span>Gross Sales</span>
+              <TrendingUp className="w-3.5 h-3.5 text-emerald-700" />
             </div>
+            <div className="text-2xl font-semibold font-mono tracking-tight tabular-nums text-[var(--ink-primary)]">
+              ₦{metrics.totalRevenue.toLocaleString()}
+            </div>
+            <p className="text-xs text-[var(--ink-muted)] tabular-nums">
+              {totalPairsSold} pairs sold (Avg ₦{avgOrderValue.toLocaleString()})
+            </p>
           </div>
 
           {/* Tile 2: Orders & Fulfillment */}
-          <div className="p-1 rounded-[22px] bg-[var(--surface-sunken)] border border-[var(--hairline)]">
-            <div className="h-full p-4.5 bg-[var(--surface-elevated)] border border-[var(--hairline)] rounded-[18px] space-y-1.5">
-              <div className="flex items-center justify-between text-xs text-[var(--ink-muted)] font-medium">
-                <span>Fulfillment Queue</span>
-                <ShoppingBag className="w-3.5 h-3.5 text-[var(--ink-secondary)]" />
-              </div>
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="text-2xl font-medium font-mono tracking-tight tabular-nums text-[var(--ink-primary)]">
-                  {orders.length}
-                </span>
-                <span
-                  className={`text-[11px] font-medium ${
-                    activeInProgress === 0
-                      ? 'text-[var(--severity-low)]'
-                      : 'text-[var(--severity-medium)]'
-                  }`}
-                >
-                  {activeInProgress === 0
-                    ? 'All clear'
-                    : `${activeInProgress} active`}
-                </span>
-              </div>
-              <p className="text-[11px] text-[var(--ink-muted)] tabular-nums">
-                {statusCounts.delivered} delivered · {statusCounts.paid} awaiting studio
-              </p>
+          <div className="p-5 bg-white border border-[var(--hairline)] rounded-[12px] shadow-[0_1px_2px_rgba(17,17,16,0.04)] space-y-2">
+            <div className="flex items-center justify-between text-xs text-[var(--ink-muted)] font-medium">
+              <span>Fulfillment Queue</span>
+              <ShoppingBag className="w-3.5 h-3.5 text-[var(--ink-secondary)]" />
             </div>
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="text-2xl font-semibold font-mono tracking-tight tabular-nums text-[var(--ink-primary)]">
+                {orders.length}
+              </span>
+              <span
+                className={`text-xs font-medium ${
+                  activeInProgress === 0
+                    ? 'text-[var(--severity-low)]'
+                    : 'text-[var(--severity-medium)]'
+                }`}
+              >
+                {activeInProgress === 0
+                  ? 'All clear'
+                  : `${activeInProgress} active`}
+              </span>
+            </div>
+            <p className="text-xs text-[var(--ink-muted)] tabular-nums">
+              {statusCounts.delivered} delivered, {statusCounts.paid} awaiting studio
+            </p>
           </div>
 
           {/* Tile 3: Catalog Availability */}
-          <div className="p-1 rounded-[22px] bg-[var(--surface-sunken)] border border-[var(--hairline)]">
-            <div className="h-full p-4.5 bg-[var(--surface-elevated)] border border-[var(--hairline)] rounded-[18px] space-y-1.5">
-              <div className="flex items-center justify-between text-xs text-[var(--ink-muted)] font-medium">
-                <span>Catalog Availability</span>
-                <Package className="w-3.5 h-3.5 text-[var(--ink-muted)]" />
-              </div>
-              <div className="text-2xl font-medium font-mono tracking-tight tabular-nums text-[var(--ink-primary)]">
-                {openStylesCount}{' '}
-                <span className="text-sm font-normal text-[var(--ink-muted)]">
-                  / {products.length} open
-                </span>
-              </div>
-              <div className="flex items-center justify-between text-[11px] text-[var(--ink-muted)]">
-                <span className="tabular-nums">
-                  {restockingStylesCount} restocking
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('products')}
-                  className="text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] font-medium underline underline-offset-2 cursor-pointer"
-                >
-                  Manage stock
-                </button>
-              </div>
+          <div className="p-5 bg-white border border-[var(--hairline)] rounded-[12px] shadow-[0_1px_2px_rgba(17,17,16,0.04)] space-y-2">
+            <div className="flex items-center justify-between text-xs text-[var(--ink-muted)] font-medium">
+              <span>Catalog</span>
+              <Package className="w-3.5 h-3.5 text-[var(--ink-muted)]" />
+            </div>
+            <div className="text-2xl font-semibold font-mono tracking-tight tabular-nums text-[var(--ink-primary)]">
+              {openStylesCount}{' '}
+              <span className="text-sm font-normal text-[var(--ink-muted)]">
+                / {products.length} open
+              </span>
+            </div>
+            <div className="flex items-center justify-between text-xs text-[var(--ink-muted)]">
+              <span className="tabular-nums">
+                {restockingStylesCount} restocking
+              </span>
+              <button
+                type="button"
+                onClick={() => setActiveTab('products')}
+                className="text-[var(--ink-primary)] hover:opacity-70 font-medium underline underline-offset-2 cursor-pointer"
+              >
+                Manage
+              </button>
             </div>
           </div>
 
-          {/* Tile 4: Studio Sync & Waitlist Health (Signature Live Tile) */}
-          <div className="p-1 rounded-[22px] bg-[var(--surface-sunken)] border border-[var(--hairline)]">
-            <div className="h-full p-4.5 bg-[var(--surface-elevated)] border border-[var(--hairline)] rounded-[18px] flex flex-col justify-between space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-medium text-[var(--ink-muted)]">
-                  Cloud Sync &amp; Audience
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsSyncPanelOpen((prev) => !prev);
-                    if (!syncReport) fetchSyncDiagnostics();
-                  }}
-                  className={`text-[11px] font-medium underline underline-offset-2 cursor-pointer ${
-                    syncOverall === 'healthy'
-                      ? 'text-[var(--severity-low)]'
-                      : 'text-[var(--severity-medium)]'
-                  }`}
-                >
-                  {syncOverall === 'healthy' ? 'Synced' : 'Inspect'}
-                </button>
-              </div>
+          {/* Tile 4: Sync & Audience */}
+          <div className="p-5 bg-white border border-[var(--hairline)] rounded-[12px] shadow-[0_1px_2px_rgba(17,17,16,0.04)] flex flex-col justify-between space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-[var(--ink-muted)]">
+                Audience
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsSyncPanelOpen((prev) => !prev);
+                  if (!syncReport) fetchSyncDiagnostics();
+                }}
+                className={`text-xs font-medium underline underline-offset-2 cursor-pointer ${
+                  syncOverall === 'healthy'
+                    ? 'text-[var(--severity-low)]'
+                    : 'text-[var(--severity-medium)]'
+                }`}
+              >
+                {syncOverall === 'healthy' ? 'Synced' : 'Inspect'}
+              </button>
+            </div>
 
-              <div className="flex items-baseline justify-between gap-2">
-                <div className="font-mono text-2xl font-medium tabular-nums text-[var(--ink-primary)]">
-                  {subscribers.length}
-                </div>
-                <span className="text-[11px] font-mono text-[var(--ink-faint)] tabular-nums">
-                  {formatRelativeSyncTime(lastSyncedAt)}
-                </span>
+            <div className="flex items-baseline justify-between gap-2">
+              <div className="font-mono text-2xl font-semibold tabular-nums text-[var(--ink-primary)]">
+                {subscribers.length}
               </div>
+              <span className="text-xs text-[var(--ink-faint)] tabular-nums">
+                {formatRelativeSyncTime(lastSyncedAt)}
+              </span>
+            </div>
 
-              <div className="flex items-center gap-2 pt-0.5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSubscriberSegment('restock');
-                    setActiveTab('subscribers');
-                  }}
-                  className="press-tactile flex-1 px-2.5 py-1.5 rounded-lg bg-[var(--surface-sunken)] hover:bg-[var(--surface-hover)] border border-[var(--hairline)] text-[11px] text-[var(--ink-primary)] text-left transition-colors cursor-pointer tabular-nums"
-                >
-                  <span className="font-mono font-medium text-[var(--ink-secondary)]">
-                    {restockCount}
-                  </span>{' '}
-                  Restock
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSubscriberSegment('nov27');
-                    setActiveTab('subscribers');
-                  }}
-                  className="press-tactile flex-1 px-2.5 py-1.5 rounded-lg bg-[var(--surface-sunken)] hover:bg-[var(--surface-hover)] border border-[var(--hairline)] text-[11px] text-[var(--ink-primary)] text-left transition-colors cursor-pointer tabular-nums"
-                >
-                  <span className="font-mono font-medium text-[var(--ink-secondary)]">
-                    {nov27Count}
-                  </span>{' '}
-                  Campaign
-                </button>
-              </div>
+            <div className="flex items-center gap-3 text-xs text-[var(--ink-muted)] pt-0.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setSubscriberSegment('restock');
+                  setActiveTab('subscribers');
+                }}
+                className="hover:text-[var(--ink-primary)] cursor-pointer tabular-nums"
+              >
+                <span className="font-mono font-medium text-[var(--ink-primary)]">
+                  {restockCount}
+                </span>{' '}
+                restock
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setSubscriberSegment('nov27');
+                  setActiveTab('subscribers');
+                }}
+                className="hover:text-[var(--ink-primary)] cursor-pointer tabular-nums"
+              >
+                <span className="font-mono font-medium text-[var(--ink-primary)]">
+                  {nov27Count}
+                </span>{' '}
+                campaign
+              </button>
             </div>
           </div>
         </div>
 
-        {/* Segmented Tab Dock (Alpha-Layered Sunken Track + Scroll-Aware Edge Fade) */}
+        {/* Clean Underline Section Navigation */}
         <nav
           aria-label="Studio sections"
-          className="flex items-center gap-1 p-1.5 bg-[var(--surface-sunken)] border border-[var(--hairline)] rounded-2xl scroll-fade-x"
+          className="flex items-center gap-6 border-b border-[var(--hairline)] scroll-fade-x"
         >
           {[
             {
@@ -1606,10 +1613,10 @@ export default function AdminDashboardPage() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`press-tactile inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-xl transition-[background-color,color,transform] duration-[140ms] ease-[cubic-bezier(0.23,1,0.32,1)] whitespace-nowrap min-h-[38px] cursor-pointer ${
+                className={`press-tactile inline-flex items-center gap-1.5 pb-3 pt-1 text-xs font-medium border-b-2 transition-[color,border-color] duration-[140ms] ease-[cubic-bezier(0.23,1,0.32,1)] whitespace-nowrap min-h-[40px] cursor-pointer -mb-px ${
                   isActive
-                    ? 'bg-[var(--ink-primary)] text-[var(--surface-elevated)]'
-                    : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-raised)]'
+                    ? 'text-[var(--ink-primary)] border-[var(--ink-primary)]'
+                    : 'text-[var(--ink-muted)] border-transparent hover:text-[var(--ink-primary)]'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />

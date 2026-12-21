@@ -1,66 +1,48 @@
 import { StoryBlock } from '@/types/content';
 
 /**
- * NOVEQ Brand Story Narrative
- * Flow: Origin -> Design Philosophy -> Craft Context -> Drop 001
- * Grounded photography & plain language without AI diagrams or filler jargon.
+ * NOVEQ Brand Story Narrative — Women, Men & Couples
+ * Focused on craft, comfort, and Lagos shoemaking (zero cardboard-box obsession).
  */
 export const STORY_BLOCKS: StoryBlock[] = [
   {
     id: 'origin-problem',
     eyebrow: 'Origin',
-    heading: 'Why start with the pam?',
+    heading: 'Why start with the leather slipper?',
     body: [
-      'In Nigeria and across West Africa, the leather pam is part of daily life — an effortless slip-on worn from morning errands to relaxed evenings. Yet too often the choice felt split: throwaway plastic slides that wear out in months, or overly ornate sandals weighed down by heavy metal.',
-      'We set out to make an everyday leather pam with quiet confidence. Footwear shaped around clean lines, soft natural leather, and steady walking comfort.',
+      'Across Nigeria and West Africa, the leather slip-on is worn every single day by women and men alike, from morning errands to relaxed evenings. Yet the options too often felt split between throwaway synthetic slides and loud footwear weighed down by heavy metal.',
+      'We set out to make everyday leather slippers with quiet confidence: clean lines, supple Nigerian leather, and steady walking comfort.',
     ],
-    accentQuote: 'Footwear already central to everyday life, reimagined with quiet restraint.',
+    accentQuote: 'Everyday footwear for women, men, and couples, pared back to what lasts.',
     image: '/images/editorial/campaign-model.jpg',
-    altText: 'Woman seated in natural linen wearing handcrafted NOVEQ leather pams in warm light',
-    caption: 'Quiet confidence for effortless, all-day movement',
+    altText: 'Editorial portrait wearing handcrafted NOVEQ leather footwear in warm Lagos daylight',
+    caption: 'Designed for effortless, all-day movement',
     imagePosition: 'right',
   },
   {
     id: 'design-philosophy',
-    eyebrow: 'Design Philosophy',
-    heading: 'Same purpose. A new perspective.',
+    eyebrow: 'Philosophy',
+    heading: 'Nothing loud. Only line, balance, and soft natural grain.',
     body: [
-      'Everything begins with how the shoe sits against bare skin. We left out stiff buckles, loud logos, and shiny plastic linings. Instead, we focus on softly shaped straps, gently cushioned soles wrapped in real leather, and silhouettes that pair seamlessly with linen, denim, or native wear.',
-      'Every millimeter is measured against one simple question: how does it feel on your foot after four hours of walking?',
+      'Everything begins with how the slipper rests against bare skin. We left out stiff buckles, glossy plastic linings, and loud branding. Instead, we focus on softly shaped straps and cushioned soles wrapped in real leather.',
+      'Whether flat, elevated on a platform, cut wider for men, or matched as a couples set, every millimeter serves real comfort.',
     ],
-    accentQuote: 'Pared back to line, balance, and soft natural grain.',
-    image: '/images/models/the-weave-hero-model.jpg',
-    altText: 'Close-up of NOVEQ The Weave hand-braided black leather pam worn barefoot in sunlight',
-    caption: 'Hand-braided soft leather straps on a cushioned square-toe footbed',
+    image: '/images/catalog/couples/hero-burgundy-staged.jpg',
+    altText: 'NOVEQ staggered burgundy collection showing matched women and men leather pairs',
+    caption: 'Stitched black woven NOVEQ label on every footbed',
     imagePosition: 'left',
   },
   {
     id: 'craft-context',
-    eyebrow: 'Craft Context',
-    heading: 'Handcrafted in Nigeria. Small batches by design.',
+    eyebrow: 'Craft',
+    heading: 'Handcrafted in Lagos. Built to last.',
     body: [
-      'Every NOVEQ pair is shaped side-by-side with experienced shoemakers in Lagos. We skip factory conveyor belts and hurried glue-line assemblies so every hide, strap edge, and sole stitch receives hands-on care.',
-      'Crafting in focused small runs gives our workshop partners the time to trim sharp leather edges smooth and inspect every pair one by one before it leaves the studio.',
+      'Every NOVEQ pair is shaped side-by-side with experienced shoemakers in Lagos. We skip hurried factory glue-lines so every hide, strap edge, and stitched woven heel label receives hands-on care.',
+      'Small-batch production gives our workshop partners the time to trim edges smooth and inspect every pair individually before dispatch.',
     ],
     image: '/images/editorial/artisan-workshop.jpg',
     altText: 'Experienced Nigerian shoemaker hand-stitching a NOVEQ leather strap at the Lagos workbench',
-    caption: 'At the bench in Lagos: hand-cut straps, careful stitching, and natural beeswax edge smoothing',
+    caption: 'Hand-cut straps, careful stitching, and smooth edge finishing in Lagos',
     imagePosition: 'right',
-  },
-  {
-    id: 'call-to-shop',
-    eyebrow: 'Drop 001',
-    heading: 'Crafted to move.',
-    body: [
-      'Drop 001 introduces NOVEQ through signature handcrafted silhouettes — made to order across EU 34 to EU 44 in soft Nigerian leather.',
-      'Each pair is finished, inspected by hand at our Lagos studio, and dispatched tracked across Nigeria.',
-    ],
-    image: '/images/brand/unboxing-suite-full.jpg',
-    altText: 'NOVEQ Drop 001 studio preparation in Lagos',
-    caption: 'Prepared for years of wear: hand-inspected in Lagos and delivered nationwide',
-    imagePosition: 'left',
-    ctaText: 'Shop The Weave',
-    ctaHref: '/shop/the-weave-slide-pam',
-    ctaVariant: 'button',
   },
 ];

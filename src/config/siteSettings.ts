@@ -23,9 +23,9 @@ export const SITE_SETTINGS: SiteSettings = {
     phone: process.env.NEXT_PUBLIC_SUPPORT_PHONE || '2349038555997',
     displayPhone: process.env.NEXT_PUBLIC_SUPPORT_DISPLAY_PHONE || '+234 903 855 5997',
     operatingHours: 'Monday - Saturday: 9:00 AM - 6:00 PM WAT',
-    supportPrompt: 'Hello NOVEQ team, I have an inquiry regarding Drop 001 footwear.',
-    directOrderPrompt: 'Hello NOVEQ team, I would like to order a pair of Drop 001 leather pams.',
-    conciergePrompt: 'Hello NOVEQ team, I would like to order a pair of Drop 001 leather pams.',
+    supportPrompt: 'Hello NOVEQ team, I have an inquiry regarding your footwear collection.',
+    directOrderPrompt: 'Hello NOVEQ team, I would like to order a pair of NOVEQ leather slippers.',
+    conciergePrompt: 'Hello NOVEQ team, I would like to order a pair of NOVEQ leather slippers.',
     isPendingClientConfirmation: false,
   },
 
@@ -39,7 +39,7 @@ export const SITE_SETTINGS: SiteSettings = {
 
   announcement: {
     enabled: true,
-    text: 'DROP 001 IS LIVE - LIMITED RUN OF LEATHER PAMS',
+    text: 'NOVEQ COLLECTION IS LIVE · FLATS, PLATFORMS, MEN & COUPLES',
     linkText: 'Discover',
     linkHref: '/shop',
     dismissible: true,
@@ -47,23 +47,20 @@ export const SITE_SETTINGS: SiteSettings = {
 
   seo: {
     baseUrl: process.env.NEXT_PUBLIC_SITE_URL || 'https://www.noveq.com.ng',
-    defaultTitle: "NOVEQ | Nigerian Female Leather Pams & Handcrafted Footwear",
+    defaultTitle: 'NOVEQ | Handcrafted Leather Slippers for Women, Men & Couples',
     titleTemplate: '%s | NOVEQ',
     defaultDescription:
-      'Contemporary Nigerian female leather pams handcrafted in Lagos from soft natural leather. Built for effortless daily movement and nationwide delivery.',
+      'Contemporary Nigerian leather slippers handcrafted in Lagos for women, men, and couples. Flats, platforms, men’s slides, and matching couples sets.',
     keywords: [
-      'Nigerian female leather pams',
-      'female leather pams in Nigeria',
-      'ladies leather pams Lagos',
-      'women leather pams Nigeria',
+      'Nigerian leather slippers',
+      'handcrafted slippers Lagos',
+      'women leather flats Nigeria',
+      'men leather slides Lagos',
+      'platform slides Nigeria',
+      'couples matching slippers Nigeria',
       'NOVEQ',
       'NOVEQ Footwear',
-      'handcrafted female leather slippers',
       'artisan leather slides Nigeria',
-      'Drop 001',
-      'The Ring Slide Pam',
-      'The Twist Slide Pam',
-      'The Weave Slide Pam',
       'contemporary Nigerian footwear',
     ],
   },
@@ -86,7 +83,7 @@ export const SITE_SETTINGS: SiteSettings = {
     pressMentions: [],
     customerProofEnabled: false, // OFF for launch; activates when verified customer reviews arrive
     customerProofPlaceholderText:
-      'Drop 001 is on its way to its first owners. Tag @noveqthebrand to be featured.',
+      'NOVEQ pairs are on their way to their first owners. Tag @noveqthebrand to be featured.',
   },
 
   // Launch sequence & campaign state (Config-driven toggle: 'live' | 'pre-launch' | 'reveal' | 'sold-out')

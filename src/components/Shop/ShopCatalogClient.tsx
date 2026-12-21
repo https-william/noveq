@@ -2,11 +2,12 @@
 
 import { useState, useMemo, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import Link from 'next/link';
 import ProductCard from '@/components/Product/ProductCard';
 import { MaisonCharmLoader } from '@/components/ui/MaisonCharmLoader';
 import { DROP_001_PRODUCTS } from '@/data/products';
 import { Product } from '@/types/commerce';
-import { SlidersHorizontal, RotateCcw, X, CalendarPlus } from 'lucide-react';
+import { SlidersHorizontal, RotateCcw, X, CalendarPlus, ArrowRight } from 'lucide-react';
 import { useBlackFriday } from '@/hooks/useBlackFriday';
 import { downloadBlackFridayCalendarInvite } from '@/config/blackFriday';
 
@@ -32,7 +33,7 @@ function ShopCatalogInner({
   const [products, setProducts] = useState<Product[]>(
     initialProducts && initialProducts.length > 0 ? initialProducts : DROP_001_PRODUCTS
   );
-  const { phase, isLive, isPreview } = useBlackFriday();
+  const { mounted, phase, isLive, isPreview } = useBlackFriday();
 
   useEffect(() => {
     fetch('/api/products')
@@ -45,11 +46,15 @@ function ShopCatalogInner({
       .catch(() => {});
   }, []);
 
-  const [selectedSize, setSelectedSize] = useState<string>('all');
+  const [selectedCategory, setSelectedCategory] = useState<string>(
+    searchParams?.get('category') || 'all'
+  );
+  const [selectedSize, setSelectedSize] = useState<string>(
+    searchParams?.get('size') || 'all'
+  );
   const [selectedColour, setSelectedColour] = useState<string>('all');
   const [onlyAvailable, setOnlyAvailable] = useState<boolean>(false);
 
-  // Extract unique filter options from catalog (ordered numerically EU 34 -> EU 44)
   const sizes = useMemo(() => {
     const set = new Set<string>();
     products.forEach((p) => p.sizes.forEach((s) => set.add(s.size)));
@@ -61,11 +66,17 @@ function ShopCatalogInner({
   }, [products]);
 
   const colours = useMemo(() => {
-    const list = products.map((p) => p.colour);
-    return Array.from(new Set(list));
+    const set = new Set<string>();
+    products.forEach((p) => {
+      if (p.colours?.length) {
+        p.colours.forEach((c) => set.add(c.name));
+      } else {
+        set.add(p.colour);
+      }
+    });
+    return Array.from(set);
   }, [products]);
 
-  // Filter products based strictly on active filters and URL search query
   const filteredProducts = useMemo(() => {
     const qLower = urlQuery.toLowerCase();
     return products.filter((product) => {
@@ -84,13 +95,17 @@ function ShopCatalogInner({
         if (!haystack.includes(qLower)) return false;
       }
 
-      // Availability filter
       if (onlyAvailable && product.stock <= 0) return false;
 
-      // Colour filter
-      if (selectedColour !== 'all' && product.colour !== selectedColour) return false;
+      if (selectedCategory !== 'all' && product.category !== selectedCategory) return false;
 
-      // Size filter
+      if (selectedColour !== 'all') {
+        const hasColour =
+          product.colour === selectedColour ||
+          (product.colours?.some((c) => c.name === selectedColour) ?? false);
+        if (!hasColour) return false;
+      }
+
       if (selectedSize !== 'all') {
         const hasSize = product.sizes.some(
           (s) => s.size === selectedSize && (!onlyAvailable || s.available)
@@ -100,12 +115,17 @@ function ShopCatalogInner({
 
       return true;
     });
-  }, [products, urlQuery, selectedSize, selectedColour, onlyAvailable]);
+  }, [products, urlQuery, selectedCategory, selectedSize, selectedColour, onlyAvailable]);
 
   const hasActiveFilters =
-    Boolean(urlQuery) || selectedSize !== 'all' || selectedColour !== 'all' || onlyAvailable;
+    Boolean(urlQuery) ||
+    selectedCategory !== 'all' ||
+    selectedSize !== 'all' ||
+    selectedColour !== 'all' ||
+    onlyAvailable;
 
   const resetFilters = () => {
+    setSelectedCategory('all');
     setSelectedSize('all');
     setSelectedColour('all');
     setOnlyAvailable(false);
@@ -114,285 +134,295 @@ function ShopCatalogInner({
     }
   };
 
+  const count = filteredProducts.length;
+  const totalCount = products.length;
+
   return (
-    <div className="py-12 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      {/* Dedicated Event Destination Banner for /drop-001 */}
-      {isDropCampaign ? (
-        <div className="pb-10 border-b border-cocoa/20 space-y-6">
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-espresso border border-cocoa/40 rounded-full text-[11px] uppercase tracking-[0.2em] text-muted-taupe-on-dark">
-            <span className="font-semibold text-warm-white">OFFICIAL LAUNCH DESTINATION</span>
-            <span className="w-1 h-1 rounded-full bg-muted-taupe-on-dark" />
-            <span>DROP 001</span>
-          </div>
-
-          <h1 className="font-rayleigh text-4xl sm:text-6xl font-normal tracking-tight text-ink-black leading-tight">
-            The Drop 001 Collection
+    <div className="bg-bone text-ink-black">
+      {/* Header Band (Clean Gallery Framing, Zero Eyebrows, Zero Middots) */}
+      <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 pt-8 sm:pt-10 pb-6 border-b border-ink-black/12">
+        <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
+          <h1 className="font-editorial text-3xl sm:text-4xl lg:text-[2.75rem] font-normal tracking-[-0.02em] text-ink-black leading-[1.1]">
+            {title || 'Handcrafted Leather Slippers'}
           </h1>
-
-          <p className="font-serif text-2xl sm:text-3xl text-espresso italic font-normal">
-            “Crafted to move.”
-          </p>
-
-          <p className="text-sm sm:text-base text-ink-black/85 max-w-2xl leading-relaxed">
-            The inaugural release from NOVEQ: contemporary women’s leather pams handcrafted in Nigeria. Available for immediate allocation below.
-          </p>
-
-          <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-muted-taupe pt-2">
-            <span>Handcrafted in Nigeria</span>
-            <span>•</span>
-            <span>Soft Nigerian Leather</span>
-            <span>•</span>
-            <span>Checked by Hand</span>
-            <span>•</span>
-            <span className="font-semibold text-cocoa">The Weave Open Now</span>
-          </div>
-        </div>
-      ) : (
-        /* Header & Collection Intro (Strictly ONE sentence max, single H1) */
-        <div className="pb-8 border-b border-cocoa/15">
-          <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
-            <span className="text-xs uppercase tracking-[0.2em] text-cocoa font-medium">
-              {eyebrow || 'Launch Catalog · Nigerian Female Leather Pams'}
-            </span>
-            <span className="text-xs uppercase tracking-[0.14em] text-muted-taupe tabular-nums">
-              {filteredProducts.length} of {DROP_001_PRODUCTS.length} Styles
-            </span>
-          </div>
-
-          <h1 className="font-editorial text-3xl sm:text-5xl font-normal tracking-[-0.015em] text-ink-black mt-3 leading-[1.12]">
-            {title || 'The Drop 001 Collection'}
-          </h1>
-
-          {/* ONE SENTENCE MAX COLLECTION INTRO */}
-          <p className="mt-3 text-[15px] sm:text-base text-ink-black/80 font-normal max-w-2xl leading-relaxed">
-            {intro || 'Handcrafted in Lagos, Nigeria from soft natural leather. Everyday women’s leather pams built for easy movement, personal comfort, and tracked nationwide delivery within 7 business days.'}
-          </p>
-        </div>
-      )}
-
-      {/* Quiet Seasonal Edit Notice */}
-      {(phase !== 'ended' || isPreview) && (
-        <div className="mt-6 px-5 py-3.5 bg-warm-white border border-cocoa/12 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
-            <span className="font-medium text-ink-black">
-              {isLive ? 'Black Friday Edit · Closes 8:00 PM WAT' : 'Friday, November 27 · Black Friday Edit'}
-            </span>
-            {isPreview && (
-              <span className="px-2 py-0.5 rounded-full bg-bone border border-cocoa/15 text-cocoa text-[10px] font-medium">
-                Preview
-              </span>
-            )}
-            <span className="text-muted-taupe">
-              {isLive
-                ? '25% off all pairs applies automatically until 8:00 PM WAT; courier delivery rates stay standard.'
-                : '25% off all pairs on Nov 27 until 8:00 PM WAT; standard delivery rates apply.'}
-            </span>
-          </div>
-          {!isLive && (
-            <button
-              type="button"
-              onClick={downloadBlackFridayCalendarInvite}
-              className="press-tactile inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-bone hover:bg-ink-black hover:text-warm-white border border-cocoa/15 text-[11px] font-medium text-ink-black transition-[background-color,color,transform] duration-[180ms] ease-[cubic-bezier(0.23,1,0.32,1)] shrink-0 cursor-pointer"
-            >
-              <CalendarPlus className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Save Date</span>
-            </button>
-          )}
-        </div>
-      )}
-
-      {/* Launch Filter Toolbar (Size, Colour, Availability ONLY) */}
-      <div className="py-6 border-b border-cocoa/15 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-xs">
-          <span className="inline-flex items-center gap-1.5 uppercase tracking-[0.16em] text-muted-taupe font-semibold mr-1">
-            <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Filter</span>
+          <span className="text-xs text-muted-taupe tabular-nums">
+            {count} of {totalCount} {totalCount === 1 ? 'style' : 'styles'}
           </span>
-
-          {/* Size Filter */}
-          <div className="relative">
-            <label htmlFor="filter-size" className="sr-only">
-              Filter by size
-            </label>
-            <select
-              id="filter-size"
-              value={selectedSize}
-              onChange={(e) => setSelectedSize(e.target.value)}
-              className="px-3.5 py-2 bg-warm-white border border-cocoa/30 text-ink-black rounded-full text-xs focus:outline-none focus:border-ink-black shadow-xs transition-colors cursor-pointer"
-            >
-              <option value="all">All Sizes</option>
-              {sizes.map((sz) => (
-                <option key={sz} value={sz}>
-                  {sz}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Colour Filter */}
-          <div className="relative">
-            <label htmlFor="filter-colour" className="sr-only">
-              Filter by colour
-            </label>
-            <select
-              id="filter-colour"
-              value={selectedColour}
-              onChange={(e) => setSelectedColour(e.target.value)}
-              className="px-3.5 py-2 bg-warm-white border border-cocoa/30 text-ink-black rounded-full text-xs focus:outline-none focus:border-ink-black shadow-xs transition-colors cursor-pointer"
-            >
-              <option value="all">All Colours</option>
-              {colours.map((col) => (
-                <option key={col} value={col}>
-                  {col}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Availability Toggle */}
-          <label className="inline-flex items-center gap-2 cursor-pointer select-none py-1.5 px-3.5 bg-warm-white border border-cocoa/30 rounded-full hover:border-cocoa/60 shadow-xs transition-colors">
-            <input
-              type="checkbox"
-              checked={onlyAvailable}
-              onChange={(e) => setOnlyAvailable(e.target.checked)}
-              className="w-3.5 h-3.5 accent-espresso rounded-sm"
-            />
-            <span className="text-xs uppercase tracking-wider text-ink-black">In Stock</span>
-          </label>
-
-          {/* Active search query chip */}
-          {urlQuery && (
-            <button
-              type="button"
-              onClick={() => router.replace('/shop', { scroll: false })}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-espresso text-warm-white rounded-full text-xs focus-dark"
-            >
-              <span>Search: &ldquo;{urlQuery}&rdquo;</span>
-              <X className="w-3 h-3" aria-hidden="true" />
-            </button>
-          )}
-
-          {/* Reset Filters button when active */}
-          {hasActiveFilters && (
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="inline-flex items-center gap-1.5 text-xs uppercase tracking-wider text-cocoa hover:text-ink-black underline underline-offset-4 py-2 px-1"
-            >
-              <RotateCcw className="w-3 h-3" />
-              <span>Reset</span>
-            </button>
-          )}
         </div>
 
-        <div className="text-xs text-muted-taupe tracking-wider">
-          Leather pams, refined for everyday wear.
+        <p className="mt-2 text-sm text-muted-taupe font-normal max-w-2xl leading-relaxed text-pretty">
+          {intro ||
+            'Handcrafted Nigerian leather slippers for women, men, and couples, finished with our stitched uppercase NOVEQ woven heel label.'}
+        </p>
+
+        {/* Clean Category Switcher */}
+        <div
+          role="tablist"
+          aria-label="Filter by slipper category"
+          className="scroll-fade-x mt-6 flex items-center gap-6 border-t border-ink-black/10 pt-4 whitespace-nowrap"
+        >
+          {[
+            { id: 'all', label: 'All styles' },
+            { id: 'flats', label: 'Flats' },
+            { id: 'platforms', label: 'Platforms' },
+            { id: 'men', label: 'Men' },
+            { id: 'couples', label: 'Couples' },
+          ].map((cat) => {
+            const active = selectedCategory === cat.id;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setSelectedCategory(cat.id)}
+                className={`pb-2 text-sm transition-[color,border-color] duration-[160ms] cursor-pointer border-b-2 tabular-nums min-h-[40px] ${
+                  active
+                    ? 'text-ink-black border-ink-black font-medium'
+                    : 'text-muted-taupe border-transparent hover:text-ink-black'
+                }`}
+              >
+                {cat.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Quiet Seasonal Notice (Strictly gated by mounted + live window) */}
+        {mounted && (phase !== 'ended' || isPreview) && (
+          <div className="mt-6 px-5 py-3.5 bg-warm-white border border-cocoa/14 rounded-none flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
+              <span className="font-medium text-ink-black">
+                {isLive
+                  ? 'Black Friday Edit · Closes 8:00 PM WAT'
+                  : 'Friday, November 27 · Black Friday Edit'}
+              </span>
+              {isPreview && (
+                <span className="px-2 py-0.5 bg-bone border border-cocoa/20 text-cocoa text-[10px] uppercase tracking-[0.14em] font-medium">
+                  Preview
+                </span>
+              )}
+              <span className="text-muted-taupe">
+                {isLive
+                  ? '25% off all pairs applies automatically until 8:00 PM WAT; standard courier rates apply.'
+                  : '25% off all pairs on Nov 27 until 8:00 PM WAT; standard courier rates apply.'}
+              </span>
+            </div>
+            {!isLive && (
+              <button
+                type="button"
+                onClick={downloadBlackFridayCalendarInvite}
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-bone hover:bg-ink-black hover:text-[var(--noveq-ivory)] border border-cocoa/20 text-[10px] uppercase tracking-[0.18em] font-medium text-ink-black transition-[background-color,color] duration-[180ms] shrink-0 cursor-pointer"
+              >
+                <CalendarPlus className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Save Date</span>
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Sharp 0px Filter Bar (VCA-style restrained hairline strip) */}
+      <div className="border-b border-cocoa/14 bg-bone">
+        <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 py-3 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-[10px] uppercase tracking-[0.2em]">
+            <span className="inline-flex items-center gap-2 text-muted-taupe font-medium">
+              <SlidersHorizontal className="w-3.5 h-3.5 stroke-[1.5]" aria-hidden="true" />
+              <span>Filter</span>
+            </span>
+
+            <div>
+              <label htmlFor="filter-size" className="sr-only">
+                Filter by size
+              </label>
+              <select
+                id="filter-size"
+                value={selectedSize}
+                onChange={(e) => setSelectedSize(e.target.value)}
+                className="py-1.5 pr-6 pl-2 bg-transparent border-b border-cocoa/30 text-ink-black text-[11px] uppercase tracking-[0.16em] rounded-none focus:outline-none focus:border-ink-black transition-colors cursor-pointer"
+              >
+                <option value="all">All Sizes</option>
+                {sizes.map((sz) => (
+                  <option key={sz} value={sz}>
+                    {sz}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label htmlFor="filter-colour" className="sr-only">
+                Filter by colour
+              </label>
+              <select
+                id="filter-colour"
+                value={selectedColour}
+                onChange={(e) => setSelectedColour(e.target.value)}
+                className="py-1.5 pr-6 pl-2 bg-transparent border-b border-cocoa/30 text-ink-black text-[11px] uppercase tracking-[0.16em] rounded-none focus:outline-none focus:border-ink-black transition-colors cursor-pointer"
+              >
+                <option value="all">All Colours</option>
+                {colours.map((col) => (
+                  <option key={col} value={col}>
+                    {col}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <label className="inline-flex items-center gap-2 cursor-pointer select-none py-1.5 text-ink-black/85 hover:text-ink-black transition-colors">
+              <input
+                type="checkbox"
+                checked={onlyAvailable}
+                onChange={(e) => setOnlyAvailable(e.target.checked)}
+                className="w-3.5 h-3.5 accent-espresso rounded-none"
+              />
+              <span>In Stock</span>
+            </label>
+
+            {urlQuery && (
+              <button
+                type="button"
+                onClick={() => router.replace('/shop', { scroll: false })}
+                className="inline-flex items-center gap-1.5 px-3 py-1 bg-warm-white border border-cocoa/25 text-ink-black text-[10px] uppercase tracking-[0.16em] cursor-pointer"
+              >
+                <span>&ldquo;{urlQuery}&rdquo;</span>
+                <X className="w-3 h-3" aria-hidden="true" />
+              </button>
+            )}
+
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.18em] text-cocoa hover:text-ink-black border-b border-cocoa/40 pb-0.5 cursor-pointer"
+              >
+                <RotateCcw className="w-3 h-3" aria-hidden="true" />
+                <span>Reset</span>
+              </button>
+            )}
+          </div>
+
+          <span className="text-[10px] uppercase tracking-[0.2em] text-muted-taupe">
+            Handcrafted in Lagos · All Genders · EU 34 to EU 46
+          </span>
         </div>
       </div>
 
-      {/* Product Catalog Grid */}
-      <div className="pt-8 sm:pt-12">
+      {/* Gap-Free Symmetric Hairline-Divided Catalog Grid */}
+      <div className="border-b border-cocoa/14">
         {filteredProducts.length === 0 ? (
-          <div className="py-16 sm:py-24 text-center space-y-4 bg-warm-white border border-cocoa/15 rounded-xl p-8">
-            <p className="text-base text-ink-black font-semibold">
-              No leather pams match your selected filters.
+          <div className="max-w-2xl mx-auto py-20 px-6 text-center space-y-5">
+            <p className="font-editorial text-2xl text-ink-black font-normal">
+              No slippers match your current selection.
             </p>
-            <p className="text-sm text-muted-taupe">
-              Try adjusting your search, size, or colour criteria. Drop 001 is a small 10-pair initial run.
+            <p className="text-sm text-muted-taupe leading-relaxed">
+              Try clearing a filter to browse the complete NOVEQ collection.
             </p>
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-ink-black text-warm-white text-xs uppercase tracking-[0.16em] font-medium rounded-full shadow-apple-sm active:scale-[0.97] transition-[background-color,transform] duration-[180ms] ease-[cubic-bezier(0.23,1,0.32,1)]"
+              className="inline-flex items-center justify-center px-7 py-3 bg-ink-black text-[var(--noveq-ivory)] text-[11px] uppercase tracking-[0.2em] font-medium hover:bg-espresso rounded-none transition-colors cursor-pointer"
             >
-              View Full Collection
+              View All Silhouettes
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 lg:gap-12">
+          <div
+            className={`max-w-[1440px] mx-auto grid grid-cols-1 ${
+              count === 1
+                ? 'md:grid-cols-1 max-w-2xl'
+                : count === 2
+                ? 'md:grid-cols-2 md:divide-x md:divide-cocoa/14'
+                : 'sm:grid-cols-2 lg:grid-cols-3'
+            }`}
+          >
             {filteredProducts.map((product, idx) => (
-              <ProductCard
-                key={product.slug}
-                product={product}
-                priority={idx < 2}
-              />
+              <div key={product.slug} className="px-6 sm:px-8 lg:px-10 pt-8 pb-8 border-b border-cocoa/14">
+                <ProductCard product={product} priority={idx < 3} />
+              </div>
             ))}
           </div>
         )}
       </div>
 
-      {/* Collection Assurance Banner */}
-      <div className="mt-16 sm:mt-20 p-8 sm:p-10 bg-espresso text-warm-white rounded-xl border border-cocoa/25 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-        <div>
-          <span className="text-xs uppercase tracking-[0.2em] text-muted-taupe-on-dark block mb-1.5">
-            Lagos Benchcraft Assurance
-          </span>
-          <h2 className="font-editorial text-2xl sm:text-3xl text-warm-white font-normal leading-snug">
-            Ten Pairs Initial Inventory · Handcrafted in Lagos
-          </h2>
-          <p className="text-sm text-muted-taupe-on-dark max-w-xl mt-2 leading-relaxed">
-            Every pair of NOVEQ female leather pams is cut from soft Nigerian leather, finished gently with natural wax, and checked pair by pair before tracked nationwide dispatch.
-          </p>
-        </div>
+      {/* Calm Tonal Benchcraft Band (Zero dark island inside cream page) */}
+      <div className="bg-warm-white border-b border-cocoa/14">
+        <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 py-12 sm:py-16 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div className="space-y-2 max-w-xl">
+            <span className="text-[10px] uppercase tracking-[0.24em] text-cocoa font-medium block">
+              Lagos Benchcraft Assurance
+            </span>
+            <h2 className="font-editorial text-2xl sm:text-3xl text-ink-black font-normal leading-snug">
+              Small-batch leather, checked by hand.
+            </h2>
+            <p className="text-sm text-muted-taupe leading-relaxed">
+              Every pair is cut from soft Nigerian leather, finished gently with natural wax, and delivered nationwide within 7 business days.
+            </p>
+          </div>
 
-        <div className="text-xs uppercase tracking-[0.2em] text-warm-white/90 font-medium whitespace-nowrap">
-          noveq / crafted to move.
+          <Link
+            href="/story"
+            className="group inline-flex items-center gap-2 pb-1 text-[11px] uppercase tracking-[0.22em] font-medium text-ink-black border-b border-ink-black/60 hover:border-ink-black transition-[color,border-color] duration-[180ms] whitespace-nowrap"
+          >
+            <span>Read Our Story</span>
+            <ArrowRight className="w-3.5 h-3.5 transition-transform duration-[200ms] group-hover:translate-x-1" aria-hidden="true" />
+          </Link>
         </div>
       </div>
 
-      {/* ── AEO / GEO High-Intent Knowledge Section (FAQ & Answers) ── */}
-      <div className="mt-16 pt-12 border-t border-cocoa/15">
-        <div className="max-w-3xl space-y-6">
-          <div>
-            <span className="text-xs uppercase tracking-[0.2em] text-cocoa font-medium block mb-1.5">
-              Workshop Notes · Nigerian Female Leather Pams
+      {/* Calm 2-Column Hairline FAQ Index */}
+      <div className="bg-bone">
+        <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 py-16 sm:py-20 space-y-10">
+          <div className="max-w-xl space-y-2">
+            <span className="text-[10px] uppercase tracking-[0.24em] text-cocoa font-medium block">
+              Client Guide
             </span>
             <h2 className="font-editorial text-2xl sm:text-3xl font-normal tracking-[-0.01em] text-ink-black">
               Frequently Asked Questions
             </h2>
           </div>
 
-          <div className="divide-y divide-cocoa/15 text-xs text-ink-black/85 leading-relaxed">
-            <div className="py-4 space-y-1">
-              <h3 className="font-semibold text-sm text-ink-black">
-                What are Nigerian female leather pams?
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-8 pt-8 border-t border-cocoa/14 text-sm leading-relaxed">
+            <div className="space-y-2">
+              <h3 className="font-editorial text-lg text-ink-black font-normal">
+                What categories does NOVEQ carry?
               </h3>
               <p className="text-muted-taupe">
-                In Nigeria, "pams" are classic slip-on leather shoes worn for everyday ease and comfort. NOVEQ refines traditional Nigerian female leather pams with clean modern straps, soft natural leather, and cushioned soles suited to casual and dressed-up outfits alike.
+                We craft four core silhouettes for women, men, and couples: Flat Slippers, Platform Slides, Men&apos;s Slides, and matched Couples Sets.
               </p>
             </div>
 
-            <div className="py-4 space-y-1">
-              <h3 className="font-semibold text-sm text-ink-black">
-                Where are NOVEQ female leather pams made?
+            <div className="space-y-2">
+              <h3 className="font-editorial text-lg text-ink-black font-normal">
+                Where are NOVEQ pairs made?
               </h3>
               <p className="text-muted-taupe">
-                Every pair of NOVEQ footwear is handmade by skilled shoemakers in Lagos, Nigeria. We skip factory conveyor belts so each strap and sole edge is shaped, cushioned, and checked by hand.
+                Every pair is handmade by skilled shoemakers in Lagos, Nigeria. We skip factory conveyor belts so each strap and sole edge is shaped, cushioned, and inspected pair by pair.
               </p>
             </div>
 
-            <div className="py-4 space-y-1">
-              <h3 className="font-semibold text-sm text-ink-black">
-                How do I order and how fast is nationwide delivery in Nigeria?
+            <div className="space-y-2">
+              <h3 className="font-editorial text-lg text-ink-black font-normal">
+                How fast is nationwide delivery?
               </h3>
               <p className="text-muted-taupe">
-                You can order directly online through our secure Paystack checkout. Each pair is made to order: hand-finishing takes 5 business days, followed by 2 business days for tracked courier delivery. You will receive your order within 7 business days nationwide across Lagos, Abuja, Port Harcourt, and all Nigerian states.
+                Orders placed via secure Paystack checkout enter 5 business days of benchcraft followed by 2 business days of tracked courier delivery (7 business days nationwide).
               </p>
             </div>
 
-            <div className="py-4 space-y-1">
-              <h3 className="font-semibold text-sm text-ink-black">
-                What sizes are available in Drop 001?
+            <div className="space-y-2">
+              <h3 className="font-editorial text-lg text-ink-black font-normal">
+                What sizes are available?
               </h3>
               <p className="text-muted-taupe">
-                Drop 001 is made to order across worldwide women&apos;s sizing from EU 34 to EU 44 (UK 1.5–10 / US 4–12). Our soft natural leather gently relaxes after 2–3 wears to contour comfortably to your foot width.
+                Women&apos;s and unisex styles are made to order in EU 34 to EU 44; men&apos;s slides run EU 40 to EU 46. Soft natural leather relaxes gently after 2 to 3 wears.
               </p>
             </div>
           </div>
         </div>
       </div>
 
-      {/* FAQPage Structured Data for Google AI Overviews and Rich Snippets */}
+      {/* FAQPage Structured Data */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -402,18 +432,18 @@ function ShopCatalogInner({
             mainEntity: [
               {
                 '@type': 'Question',
-                name: 'What are Nigerian female leather pams?',
+                name: 'What categories does NOVEQ carry?',
                 acceptedAnswer: {
                   '@type': 'Answer',
-                  text: 'In Nigeria, pams are classic slip-on leather shoes known for everyday ease and comfort. NOVEQ refines traditional Nigerian female leather pams with clean modern straps, soft natural leather, and cushioned soles suited to casual and dressed-up outfits alike.',
+                  text: 'NOVEQ crafts Flat Slippers (₦22,000), Platform Slides (₦25,000), Men’s Slides (₦27,000), and matching Couples Sets (₦45,000) in handcrafted Nigerian leather.',
                 },
               },
               {
                 '@type': 'Question',
-                name: 'Where are NOVEQ female leather pams made?',
+                name: 'Where are NOVEQ leather slippers made?',
                 acceptedAnswer: {
                   '@type': 'Answer',
-                  text: 'Every pair of NOVEQ footwear is handmade by skilled shoemakers in Lagos, Nigeria, with hands-on leather cutting, strap shaping, and smooth edge finishing per pair.',
+                  text: 'Every pair of NOVEQ footwear is handmade by skilled shoemakers in Lagos, Nigeria, with hands-on leather cutting, strap shaping, and our stitched uppercase NOVEQ woven heel label.',
                 },
               },
               {
@@ -426,10 +456,10 @@ function ShopCatalogInner({
               },
               {
                 '@type': 'Question',
-                name: 'What sizes are available in Drop 001?',
+                name: 'What sizes are available?',
                 acceptedAnswer: {
                   '@type': 'Answer',
-                  text: "Drop 001 is made to order across worldwide women's sizing from EU 34 to EU 44 (UK 1.5-10 / US 4-12). Our soft natural leather relaxes gently after 2-3 wears to contour comfortably to your foot width.",
+                  text: 'Women’s and unisex styles run EU 34 to EU 44; men’s slides run EU 40 to EU 46. Soft natural leather relaxes gently after 2 to 3 wears to contour comfortably to your foot width.',
                 },
               },
             ],

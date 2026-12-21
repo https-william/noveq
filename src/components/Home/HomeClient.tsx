@@ -1,395 +1,368 @@
 'use client';
 
-import { useState, useMemo, useEffect, Suspense } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
-import { ArrowRight } from 'lucide-react';
-import ProductCard from '@/components/Product/ProductCard';
-import { AtelierSpecimenInspector } from '@/components/Atelier/AtelierSpecimenInspector';
-import { SocialProofSection } from '@/components/SocialProof/SocialProofSection';
-import { ScrollReveal } from '@/components/Editorial/ScrollReveal';
-import { BlackFridayEditorialSection } from '@/components/BlackFriday/BlackFridayEditorialSection';
-import { DROP_001_PRODUCTS } from '@/data/products';
+import { useRouter } from 'next/navigation';
+import { ArrowRight, SlidersHorizontal } from 'lucide-react';
 import { Product } from '@/types/commerce';
-import { SITE_SETTINGS } from '@/config/siteSettings';
-import { CampaignState } from '@/types/content';
+import { BlackFridayEditorialSection } from '@/components/BlackFriday/BlackFridayEditorialSection';
+import {
+  ScrollProgressHairline,
+  HorizontalShowroomShelf,
+  StickyMagazineStack,
+} from '@/components/Home/LookbookScrollMotion';
 
 interface HomeClientProps {
   initialProducts?: Product[];
 }
 
+const LOOKBOOK_CATEGORIES = [
+  {
+    key: 'flats',
+    label: 'Flats',
+    price: '₦22k',
+    sizes: 'EU 34 to 44',
+    summary: 'Soft Nigerian leather flats shaped for effortless everyday walking.',
+    primaryImage: '/images/catalog/flats/flat-colourblock-green-cream.jpg',
+    primaryAlt: 'NOVEQ colourblock leather flat slides',
+    secondaryImage: '/images/catalog/flats/flat-brown-bow-sample.jpg',
+    secondaryAlt: 'NOVEQ espresso bow thong flat slide',
+    href: '/shop?category=flats',
+  },
+  {
+    key: 'platforms',
+    label: 'Platforms',
+    price: '₦25k',
+    sizes: 'EU 34 to 44',
+    summary: 'Rich leather straps over a cushioned 30mm sole.',
+    primaryImage: '/images/catalog/platforms/platform-espresso-thong.jpg',
+    primaryAlt: 'NOVEQ dark espresso leather thong platform slides',
+    secondaryImage: '/images/catalog/platforms/platform-cognac-wide-band.jpg',
+    secondaryAlt: 'NOVEQ cognac wide-band platform slides',
+    href: '/shop?category=platforms',
+  },
+  {
+    key: 'men',
+    label: 'Men',
+    price: '₦27k',
+    sizes: 'EU 40 to 46',
+    summary: 'Structured leather and suede slides with wider proportions.',
+    primaryImage: '/images/catalog/men/men-black-suede-h.jpg',
+    primaryAlt: 'NOVEQ men black leather H-strap slides with ivory footbed',
+    secondaryImage: '/images/catalog/men/men-black-grey-strap.jpg',
+    secondaryAlt: 'NOVEQ men slate and black suede band slide',
+    href: '/shop?category=men',
+  },
+  {
+    key: 'couples',
+    label: 'Couples',
+    price: '₦45k',
+    sizes: 'Her 34 to 44, His 40 to 46',
+    summary: 'Two matched leather pairs together. Pick both sizes on the product page.',
+    primaryImage: '/images/catalog/couples/hero-burgundy-staged.jpg',
+    primaryAlt: 'NOVEQ burgundy leather couples set with matched women pair and men pair',
+    secondaryImage: '/images/catalog/couples/couples-burgundy-h.jpg',
+    secondaryAlt: 'NOVEQ burgundy couples set with all four matching slides',
+    href: '/shop?category=couples',
+  },
+];
+
+const HERO_SLIDES = [
+  {
+    key: 'women',
+    label: 'Women',
+    src: '/images/catalog/flats/flat-colourblock-green-cream.jpg',
+    alt: 'NOVEQ colourblock women leather flat slides on seamless studio paper',
+    ctaLabel: 'Shop flats',
+    ctaHref: '/shop?category=flats',
+  },
+  {
+    key: 'men',
+    label: 'Men',
+    src: '/images/catalog/men/men-black-suede-h.jpg',
+    alt: 'NOVEQ black H-strap men leather slides with ivory cushioned footbeds',
+    ctaLabel: "Shop men's",
+    ctaHref: '/shop?category=men',
+  },
+  {
+    key: 'couples',
+    label: 'Couples',
+    src: '/images/catalog/couples/hero-burgundy-staged.jpg',
+    alt: 'NOVEQ staggered burgundy collection showing a matched women pair in foreground, matched men pair behind, and a quiet corner of the matte black box',
+    ctaLabel: 'Shop couples',
+    ctaHref: '/shop?category=couples',
+  },
+] as const;
+
+const QUICK_SIZES: Record<string, string[]> = {
+  flats: ['EU 36', 'EU 37', 'EU 38', 'EU 39', 'EU 40', 'EU 41', 'EU 42', 'EU 43', 'EU 44'],
+  platforms: ['EU 36', 'EU 37', 'EU 38', 'EU 39', 'EU 40', 'EU 41', 'EU 42', 'EU 43', 'EU 44'],
+  men: ['EU 40', 'EU 41', 'EU 42', 'EU 43', 'EU 44', 'EU 45', 'EU 46'],
+  couples: ['All sizes'],
+};
+
 function HomeClientInner({ initialProducts }: HomeClientProps) {
-  const [products, setProducts] = useState<Product[]>(
-    initialProducts && initialProducts.length > 0 ? initialProducts : DROP_001_PRODUCTS
-  );
-  const [isConstrainedNetwork, setIsConstrainedNetwork] = useState(false);
-  const [shouldPlayMobileVideo, setShouldPlayMobileVideo] = useState(false);
-  const [isVideoReady, setIsVideoReady] = useState(false);
+  const router = useRouter();
+  const totalStyles = initialProducts?.length || 11;
+  const [heroAudience, setHeroAudience] = useState<'women' | 'men' | 'couples'>('couples');
+  const [heroPaused, setHeroPaused] = useState(false);
+  const [quickPickOpen, setQuickPickOpen] = useState(false);
+  const [pickCategory, setPickCategory] = useState<'flats' | 'platforms' | 'men' | 'couples'>('flats');
+  const [pickSize, setPickSize] = useState<string>('');
+  const activeHero = HERO_SLIDES.find((s) => s.key === heroAudience) || HERO_SLIDES[2];
 
   useEffect(() => {
-    const slowNet = document.documentElement.dataset.nvqSlowNet === '1';
-    setIsConstrainedNetwork(slowNet);
+    if (heroPaused || typeof window === 'undefined') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    const reducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const portraitViewport =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(max-width: 767px)').matches;
+    const order: Array<'couples' | 'women' | 'men'> = ['couples', 'women', 'men'];
+    const timer = window.setInterval(() => {
+      if (document.hidden) return;
+      setHeroAudience((prev) => order[(order.indexOf(prev) + 1) % order.length]);
+    }, 6000);
 
-    // Only stream the 720x1280 portrait campaign film on mobile portrait viewports
-    // where its native resolution stays crisp (~2x display width) without widescreen upscaling blur.
-    setShouldPlayMobileVideo(!slowNet && !reducedMotion && portraitViewport);
-  }, []);
+    return () => window.clearInterval(timer);
+  }, [heroPaused, heroAudience]);
 
-  useEffect(() => {
-    fetch('/api/products')
-      .then((r) => r.json())
-      .then((data) => {
-        if (data?.success && Array.isArray(data.products) && data.products.length > 0) {
-          setProducts(data.products);
-        }
-      })
-      .catch(() => {});
-  }, []);
-
-  const searchParams = useSearchParams();
-
-  // Dynamic campaign state: URL query param (?state=pre-launch | sold-out | reveal | live)
-  const campaignState: CampaignState = useMemo(() => {
-    const queryState = searchParams?.get('state');
-    if (
-      queryState === 'pre-launch' ||
-      queryState === 'sold-out' ||
-      queryState === 'reveal' ||
-      queryState === 'live'
-    ) {
-      return queryState as CampaignState;
+  const handleQuickPick = (e: React.FormEvent) => {
+    e.preventDefault();
+    const params = new URLSearchParams();
+    params.set('category', pickCategory);
+    if (pickSize && pickSize !== 'All sizes') {
+      params.set('size', pickSize);
     }
-    return (SITE_SETTINGS.campaign?.state as CampaignState) || 'live';
-  }, [searchParams]);
+    router.push(`/shop?${params.toString()}`);
+  };
 
   return (
-    <div className="flex flex-col min-h-[100dvh]">
-      {/* ── 1. HERO SECTION (FULL-BLEED MAISON CAMPAIGN CANVAS) ── */}
-      <section className="relative bg-ink-black text-warm-white border-b border-warm-white/10 overflow-hidden min-h-[82svh] sm:min-h-[80svh] lg:min-h-[86svh] flex items-end">
-        {/* Full-Bleed Campaign Film / Photoshoot Backdrop */}
-        <div className="absolute inset-0 z-0 select-none pointer-events-none">
-          {/* Crisp viewport-matched high-resolution still backdrop (renders immediately on every network speed) */}
-          <Image
-            src="/images/hero/landing-hero-desktop.jpg"
-            alt="NOVEQ contemporary handcrafted leather footwear in warm Lagos studio daylight"
-            fill
-            priority
-            quality={90}
-            sizes="100vw"
-            className="hidden md:block object-cover object-[center_42%]"
-          />
-          <Image
-            src="/images/hero/landing-hero-mobile.jpg"
-            alt="NOVEQ contemporary handcrafted leather footwear in movement"
-            fill
-            priority
-            quality={90}
-            sizes="100vw"
-            className="block md:hidden object-cover object-[50%_58%]"
-          />
+    <div className="bg-bone text-ink-black">
+      <ScrollProgressHairline />
 
-          {/* Native 9:16 campaign film on fast mobile portrait viewports (fades in only once decoded cleanly) */}
-          {shouldPlayMobileVideo && !isConstrainedNetwork && (
-            <video
-              autoPlay
-              loop
-              muted
-              playsInline
-              preload="auto"
-              onCanPlay={() => setIsVideoReady(true)}
-              aria-label="NOVEQ contemporary handcrafted leather footwear in movement"
-              className={`md:hidden absolute inset-0 w-full h-full object-cover object-[50%_62%] block [transform:translateZ(0)] transition-opacity duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] ${
-                isVideoReady ? 'opacity-100' : 'opacity-0'
-              }`}
-            >
-              <source src="/videos/landing-hero-video.mp4" type="video/mp4" />
-            </video>
-          )}
-
-          {/* Calibrated Espresso Scrims: clear photography above, high-contrast legibility behind lockup */}
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-ink-black/88 via-ink-black/32 to-ink-black/15"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-radial from-transparent via-transparent to-ink-black/35"
-          />
-        </div>
-
-        {/* Poised Centered Maison Lockup */}
-        <div className="relative z-10 w-full max-w-5xl mx-auto px-5 sm:px-8 pb-12 sm:pb-16 lg:pb-20 pt-28 text-center">
-          <div className="space-y-4 sm:space-y-5">
-            {/* Subtle Architectural Eyebrow */}
-            <p className="text-xs uppercase tracking-[0.22em] text-warm-white/85 font-medium">
-              {campaignState === 'pre-launch' && 'Pre-Launch Preview · Drop 001'}
-              {campaignState === 'sold-out' && 'Drop 001 · Allocation Complete'}
-              {campaignState === 'reveal' && 'Drop 001 · Private Preview'}
-              {campaignState === 'live' && 'Drop 001 · Handcrafted in Lagos'}
-            </p>
-
-            {/* Editorial Display Headline */}
-            <h1 className="font-rayleigh text-4xl sm:text-6xl lg:text-7xl font-normal tracking-tight text-warm-white leading-[1.06] text-balance">
-              {campaignState === 'pre-launch' && 'The first release is almost here.'}
-              {campaignState === 'sold-out' && 'Ten pairs claimed.'}
-              {campaignState === 'reveal' && 'A quiet debut.'}
-              {campaignState === 'live' && 'Crafted to move.'}
+      {/* ── HERO: CALM SILK CROSS-FADE + LIVE PROGRESS UNDERLINE ── */}
+      <section
+        onMouseEnter={() => setHeroPaused(true)}
+        onMouseLeave={() => setHeroPaused(false)}
+        onFocusCapture={() => setHeroPaused(true)}
+        onBlurCapture={() => setHeroPaused(false)}
+        className="relative min-h-[100svh] pt-16 flex flex-col justify-between bg-bone border-b border-ink-black/10 overflow-x-clip"
+      >
+        <div className="max-w-[1440px] w-full mx-auto flex-1 grid grid-cols-1 lg:grid-cols-12 items-stretch">
+          {/* Left Narrative Column */}
+          <div className="lg:col-span-5 px-6 sm:px-10 lg:px-14 py-10 sm:py-16 flex flex-col justify-center gap-5">
+            <h1 className="font-editorial text-5xl sm:text-6xl lg:text-[4.5rem] font-normal tracking-[-0.025em] leading-[1.02] text-ink-black text-balance">
+              Crafted to move.
             </h1>
-
-            {/* Restrained Poetic Subheading */}
-            <p className="text-[15px] sm:text-base text-warm-white/90 max-w-lg mx-auto font-normal leading-relaxed">
-              {campaignState === 'pre-launch' &&
-                'Drop 001 enters final artisan finishing in Lagos. Ten pairs of contemporary leather footwear, made for everyday movement.'}
-              {campaignState === 'sold-out' &&
-                'All ten pairs of Drop 001 have been allocated. Join the private register for early access to Drop 002.'}
-              {campaignState === 'reveal' &&
-                'Explore the silhouettes, hand-shaped straps, and soft Nigerian leather ahead of opening day.'}
-              {campaignState === 'live' &&
-                'Contemporary leather footwear, thoughtfully made for everyday movement.'}
+            <p className="text-base sm:text-lg text-muted-taupe leading-relaxed max-w-[34ch] text-pretty">
+              Handcrafted Nigerian leather slippers for women, men, and couples.
             </p>
-
-            {/* Primary CTA + Quiet Secondary Link */}
-            <div className="pt-2 sm:pt-3 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-7">
-              {campaignState === 'live' && (
-                <>
-                  <Link
-                    href="/shop"
-                    className="group press-tactile inline-flex items-center gap-3.5 pl-6 pr-2 py-2 bg-warm-white text-ink-black text-xs font-medium hover:bg-bone transition-[background-color,transform,box-shadow] duration-[200ms] ease-[cubic-bezier(0.23,1,0.32,1)] rounded-full focus-dark min-h-[46px] shadow-apple-md hover:shadow-apple-lg"
-                  >
-                    <span>Discover Drop 001</span>
-                    <span className="w-8 h-8 rounded-full bg-ink-black text-warm-white flex items-center justify-center transition-transform duration-[220ms] ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:translate-x-0.5">
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </span>
-                  </Link>
-                  <Link
-                    href="/story"
-                    className="inline-flex items-center justify-center py-2 text-[11px] uppercase tracking-[0.22em] font-medium text-warm-white/85 hover:text-warm-white underline underline-offset-8 decoration-warm-white/40 hover:decoration-warm-white transition-[color,text-decoration-color,transform] duration-[180ms] ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] focus-dark"
-                  >
-                    <span>Read Our Story</span>
-                  </Link>
-                </>
-              )}
-
-              {campaignState === 'pre-launch' && (
-                <>
-                  <a
-                    href="#launch-access"
-                    className="group inline-flex items-center gap-3 px-8 py-3.5 bg-warm-white text-ink-black text-[11px] uppercase tracking-[0.22em] font-semibold hover:bg-bone transition-[background-color,transform,box-shadow] duration-[200ms] ease-[cubic-bezier(0.23,1,0.32,1)] rounded-full focus-dark min-h-[46px] shadow-apple-md active:scale-[0.97]"
-                  >
-                    <span>Join Launch List</span>
-                    <ArrowRight className="w-3.5 h-3.5 transition-transform duration-[200ms] ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-0.5" />
-                  </a>
-                  <Link
-                    href="/story"
-                    className="inline-flex items-center justify-center py-2 text-[11px] uppercase tracking-[0.22em] font-medium text-warm-white/85 hover:text-warm-white underline underline-offset-8 decoration-warm-white/40 hover:decoration-warm-white transition-[color,text-decoration-color] duration-[180ms] focus-dark"
-                  >
-                    <span>Read Our Story</span>
-                  </Link>
-                </>
-              )}
-
-              {campaignState === 'sold-out' && (
-                <>
-                  <a
-                    href="#launch-access"
-                    className="group inline-flex items-center gap-3 px-8 py-3.5 bg-warm-white text-ink-black text-[11px] uppercase tracking-[0.22em] font-semibold hover:bg-bone transition-[background-color,transform,box-shadow] duration-[200ms] ease-[cubic-bezier(0.23,1,0.32,1)] rounded-full focus-dark min-h-[46px] shadow-apple-md active:scale-[0.97]"
-                  >
-                    <span>Join Drop 002 Waitlist</span>
-                    <ArrowRight className="w-3.5 h-3.5 transition-transform duration-[200ms] ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-0.5" />
-                  </a>
-                  <Link
-                    href="/drop-001"
-                    className="inline-flex items-center justify-center py-2 text-[11px] uppercase tracking-[0.22em] font-medium text-warm-white/85 hover:text-warm-white underline underline-offset-8 decoration-warm-white/40 hover:decoration-warm-white transition-[color,text-decoration-color] duration-[180ms] focus-dark"
-                  >
-                    <span>View Drop 001 Archive</span>
-                  </Link>
-                </>
-              )}
-
-              {campaignState === 'reveal' && (
-                <>
-                  <a
-                    href="#drop-001-grid"
-                    className="group inline-flex items-center gap-3 px-8 py-3.5 bg-warm-white text-ink-black text-[11px] uppercase tracking-[0.22em] font-semibold hover:bg-bone transition-[background-color,transform,box-shadow] duration-[200ms] ease-[cubic-bezier(0.23,1,0.32,1)] rounded-full focus-dark min-h-[46px] shadow-apple-md active:scale-[0.97]"
-                  >
-                    <span>Preview Designs</span>
-                    <ArrowRight className="w-3.5 h-3.5 transition-transform duration-[200ms] ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-0.5" />
-                  </a>
-                  <a
-                    href="#launch-access"
-                    className="inline-flex items-center justify-center py-2 text-[11px] uppercase tracking-[0.22em] font-medium text-warm-white/85 hover:text-warm-white underline underline-offset-8 decoration-warm-white/40 hover:decoration-warm-white transition-[color,text-decoration-color] duration-[180ms] focus-dark"
-                  >
-                    <span>Get Private Access</span>
-                  </a>
-                </>
-              )}
-            </div>
-
-            {campaignState === 'pre-launch' && (
-              <p className="pt-2 text-[11px] uppercase tracking-[0.22em] text-warm-white/65">
-                Release: {SITE_SETTINGS.campaign?.preLaunchDateText || 'October 2026'}
-              </p>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* ── 2. FEATURED NOVEQ COLLECTION (SERENE MAISON GALLERY) ── */}
-      <section id="drop-001-grid" className="py-16 sm:py-24 bg-bone border-b border-cocoa/15">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-12 sm:mb-16 space-y-4">
-            <span className="text-xs uppercase tracking-[0.22em] text-cocoa font-medium block">
-              Drop 001 · Lagos Atelier
-            </span>
-            <h2 className="font-editorial text-3xl sm:text-4xl lg:text-[2.75rem] font-normal tracking-[-0.015em] leading-[1.15] text-ink-black text-balance">
-              The Foundational Silhouettes
-            </h2>
-            <p className="text-[15px] sm:text-base text-muted-taupe max-w-xl mx-auto leading-relaxed text-pretty">
-              Ten pairs per silhouette cut from soft natural leather, shaped with cushioned arch support and smooth, rounded edges.
-            </p>
-            <div className="pt-1">
+            <div className="flex flex-wrap items-center gap-4 pt-2">
+              <Link
+                href={activeHero.ctaHref}
+                className="press-tactile inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-ink-black text-bone text-sm font-medium rounded-none hover:bg-espresso transition-colors duration-[180ms] min-h-[48px] whitespace-nowrap overflow-hidden"
+              >
+                <span key={activeHero.ctaLabel} className="inline-block transition-[opacity,transform] duration-300">
+                  {activeHero.ctaLabel}
+                </span>
+                <ArrowRight className="w-4 h-4 stroke-[1.5]" aria-hidden="true" />
+              </Link>
               <Link
                 href="/shop"
-                className="group inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] font-semibold text-espresso hover:text-ink-black underline underline-offset-8 decoration-cocoa/40 hover:decoration-ink-black transition-[color,text-decoration-color] duration-[180ms] focus-dark py-2"
+                className="inline-flex items-center py-2 text-sm font-medium text-ink-black border-b border-ink-black/45 hover:border-ink-black transition-colors duration-[180ms] min-h-[44px] whitespace-nowrap"
               >
-                <span>View Full Catalog</span>
-                <ArrowRight className="w-3.5 h-3.5 transition-transform duration-[200ms] ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-1" />
+                All styles
               </Link>
             </div>
+
+            {/* Quiet 3-option underline switcher with live progress hairline */}
+            <div
+              role="tablist"
+              aria-label="Preview collection line"
+              className="flex items-center gap-6 pt-3"
+            >
+              {HERO_SLIDES.map((slide) => {
+                const isActive = slide.key === heroAudience;
+                return (
+                  <button
+                    key={slide.key}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setHeroAudience(slide.key)}
+                    className="relative pb-2 text-sm transition-colors duration-[180ms] cursor-pointer min-h-[36px] text-left"
+                  >
+                    <span className={isActive ? 'text-ink-black font-medium' : 'text-muted-taupe hover:text-ink-black'}>
+                      {slide.label}
+                    </span>
+                    <span className="absolute bottom-0 inset-x-0 h-[1.5px] bg-ink-black/15" aria-hidden="true">
+                      {isActive && (
+                        <span
+                          key={`${slide.key}-${heroPaused ? 'paused' : 'play'}`}
+                          className={`block h-full w-full bg-ink-black ${heroPaused ? '' : 'hero-tab-progress'}`}
+                        />
+                      )}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 lg:gap-12">
-            {products.map((product, idx) => (
-              <ProductCard key={product.slug} product={product} priority={idx === 0} />
-            ))}
+          {/* Right Full-Bleed Calm Silk Cross-Fade Studio Hero */}
+          <div className="lg:col-span-7 relative min-h-[380px] sm:min-h-[480px] lg:min-h-0 bg-bone overflow-hidden">
+            {HERO_SLIDES.map((slide) => {
+              const isActive = slide.key === heroAudience;
+              return (
+                <div
+                  key={slide.key}
+                  aria-hidden={!isActive}
+                  className={`absolute inset-0 transition-opacity duration-[750ms] ease-[cubic-bezier(0.23,1,0.32,1)] ${
+                    isActive ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
+                  }`}
+                >
+                  <Image
+                    src={slide.src}
+                    alt={slide.alt}
+                    fill
+                    priority={slide.key === 'couples'}
+                    quality={90}
+                    unoptimized
+                    sizes="(max-width: 1024px) 100vw, 58vw"
+                    className={`object-cover object-center transition-transform duration-[950ms] ease-[cubic-bezier(0.23,1,0.32,1)] ${
+                      isActive ? 'scale-100' : 'scale-[1.025]'
+                    }`}
+                  />
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* ── 3. RESTRAINED EDITORIAL ACCENT PHRASE INTERLUDE ── */}
-      <ScrollReveal className="py-20 sm:py-28 bg-warm-white border-b border-cocoa/15 text-center">
-        <div className="max-w-3xl mx-auto px-5 sm:px-8 space-y-5">
-          <blockquote className="font-serif text-3xl sm:text-5xl lg:text-6xl text-espresso font-normal italic tracking-tight leading-tight text-balance">
-            “Same purpose. A new perspective.”
-          </blockquote>
-          <p className="text-[15px] sm:text-base text-muted-taupe max-w-lg mx-auto leading-relaxed text-pretty">
-            We began with a staple familiar to every Nigerian wardrobe: the everyday leather slip-on. We asked what happens when you craft that familiar shape with quiet restraint and soft, lasting leather.
-          </p>
+      {/* ── MOBILE COMPACT 2×2 CATEGORY INDEX (Stops endless image scrolling!) ── */}
+      <section className="lg:hidden bg-bone border-b border-ink-black/10 px-4 py-10 space-y-6">
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 className="font-editorial text-2xl font-normal text-ink-black">
+            Shop by category
+          </h2>
+          <Link href="/shop" className="text-xs font-medium text-muted-taupe border-b border-ink-black/25 pb-0.5">
+            All {totalStyles} styles
+          </Link>
         </div>
-      </ScrollReveal>
 
-      {/* ── 4. SAVOIR-FAIRE MATERIAL INDEX ── */}
-      <AtelierSpecimenInspector />
-
-      {/* ── 5. BRAND STORY MINI-EDITORIAL BLOCK ── */}
-      <section className="py-16 sm:py-24 bg-bone border-b border-cocoa/15">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 items-center">
-            <div className="md:col-span-5 order-2 md:order-1">
-              <div className="relative aspect-[4/3] md:aspect-[4/5] bg-warm-white border border-cocoa/20 rounded-xl overflow-hidden shadow-apple-md group">
+        <div className="grid grid-cols-2 gap-3.5">
+          {LOOKBOOK_CATEGORIES.map((cat) => (
+            <Link
+              key={cat.key}
+              href={cat.href}
+              className="group block space-y-2"
+            >
+              <div className="relative aspect-[4/5] w-full bg-warm-white overflow-hidden">
                 <Image
-                  src="/images/editorial/artisan-workshop.jpg"
-                  alt="NOVEQ artisan partner in Lagos hand-cutting and shaping soft leather pams at his workbench"
+                  src={cat.primaryImage}
+                  alt={cat.primaryAlt}
                   fill
-                  sizes="(max-width: 768px) 100vw, 42vw"
-                  className="object-cover hover-image-zoom"
+                  unoptimized
+                  sizes="50vw"
+                  className="object-cover object-center"
                 />
               </div>
-            </div>
-
-            <div className="md:col-span-7 order-1 md:order-2 space-y-5 sm:space-y-6">
-              <span className="text-xs uppercase tracking-[0.2em] text-cocoa font-medium block">
-                Lagos Workshop
-              </span>
-              <h2 className="font-editorial text-3xl sm:text-4xl lg:text-[2.75rem] font-normal tracking-[-0.015em] text-ink-black leading-[1.15] text-balance">
-                Made by hand in Nigeria. Built for everyday movement.
-              </h2>
-              <div className="space-y-4 text-[15px] sm:text-base text-ink-black/85 leading-[1.65] max-w-xl text-pretty">
-                <p>
-                  Every pair of NOVEQ footwear is shaped side-by-side with experienced shoemakers in Lagos. We skip factory conveyor lines so every cut and stitch gets real attention.
-                </p>
-                <p>
-                  We choose thick, supple Nigerian leather, shape each strap by hand, and cushion every footbed for easy walking from sunny streets to smooth marble floors.
-                </p>
+              <div className="flex items-baseline justify-between gap-2 px-0.5">
+                <span className="font-editorial text-xl text-ink-black leading-none">
+                  {cat.label}
+                </span>
+                <span className="text-[11px] text-muted-taupe">
+                  {cat.sizes}
+                </span>
               </div>
-              <div className="pt-1">
-                <Link
-                  href="/story"
-                  className="group inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] font-semibold text-cocoa hover:text-ink-black underline underline-offset-8 decoration-cocoa/40 hover:decoration-ink-black transition-[color,text-decoration-color] duration-[180ms] focus-dark py-2"
-                >
-                  <span>Read our origin story</span>
-                  <ArrowRight className="w-3.5 h-3.5 transition-transform duration-[200ms] ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-1" />
-                </Link>
-              </div>
-            </div>
-          </div>
+            </Link>
+          ))}
         </div>
       </section>
 
-      {/* ── 6. SOCIAL PROOF ARCHITECTURE ── */}
-      <SocialProofSection />
+      {/* ── TIER 3: SCROLL-DRIVEN HORIZONTAL SHOWROOM SHELF (Desktop lg:) ── */}
+      <HorizontalShowroomShelf items={LOOKBOOK_CATEGORIES} />
 
-      {/* ── 7. NOTES ON CRAFT (HAIRLINE EDITORIAL INDEX) ── */}
-      <section className="py-20 sm:py-28 bg-bone border-b border-cocoa/15">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-          <div className="text-center max-w-2xl mx-auto space-y-3">
-            <span className="text-xs uppercase tracking-[0.2em] text-cocoa font-medium block">
-              Maison Guide
-            </span>
-            <h2 className="font-editorial text-3xl sm:text-4xl font-normal tracking-[-0.015em] text-ink-black leading-[1.18]">
-              Nigerian Female Leather Pams &amp; Craft
+      {/* ── TIER 2: STICKY MAGAZINE CARD STACK (Desktop lg:) ── */}
+      <StickyMagazineStack items={LOOKBOOK_CATEGORIES} />
+
+      {/* ── QUIET CLOSING BAND (Focused on craft & delivery, not cardboard boxes) ── */}
+      <section className="relative z-10 bg-ink-black text-bone">
+        <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 py-14 sm:py-20 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <div className="space-y-2 max-w-xl">
+            <h2 className="font-editorial text-3xl sm:text-4xl font-normal tracking-[-0.02em] leading-[1.12] text-bone text-balance">
+              Made in Lagos. Delivered nationwide in 7 business days.
             </h2>
-            <p className="text-[15px] sm:text-base text-muted-taupe leading-relaxed">
-              NOVEQ is a contemporary Nigerian footwear maison based in Lagos, refining the slip-on leather pam into serene, architectural silhouettes.
+            <p className="text-sm text-muted-taupe-on-dark leading-relaxed">
+              Women, men, and matching couples sets cut from soft natural leather.
             </p>
           </div>
+          <div className="flex flex-wrap items-center gap-5 shrink-0">
+            <Link
+              href="/shop"
+              className="press-tactile inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-bone text-ink-black text-sm font-medium rounded-none hover:bg-warm-white transition-colors duration-[180ms] min-h-[48px] whitespace-nowrap"
+            >
+              <span>Shop all {totalStyles} styles</span>
+              <ArrowRight className="w-4 h-4 stroke-[1.5]" aria-hidden="true" />
+            </Link>
+            <Link
+              href="/story"
+              className="inline-flex items-center py-2 text-sm text-bone/90 border-b border-bone/45 hover:border-bone transition-colors min-h-[44px] whitespace-nowrap"
+            >
+              Our story
+            </Link>
+          </div>
+        </div>
+      </section>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-12 gap-y-8 border-t border-b border-cocoa/15 py-10 text-ink-black/85">
-            <div className="space-y-2">
-              <h3 className="font-editorial text-lg sm:text-xl text-ink-black font-normal leading-snug">
-                What is a Nigerian female leather pam?
+      {/* ── SEASONAL NOTE (renders only when scheduled) ── */}
+      <BlackFridayEditorialSection />
+
+      {/* ── PLAIN-ENGLISH FAQ ── */}
+      <section className="relative z-10 bg-bone border-t border-ink-black/10">
+        <div className="max-w-5xl mx-auto px-6 sm:px-10 py-14 sm:py-20 space-y-8">
+          <h2 className="font-editorial text-2xl sm:text-4xl font-normal tracking-[-0.015em] text-ink-black leading-[1.15]">
+            Common questions
+          </h2>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-12 gap-y-7 border-t border-ink-black/12 pt-8">
+            <div className="space-y-1.5">
+              <h3 className="font-editorial text-xl text-ink-black font-normal">
+                What styles do you make?
               </h3>
               <p className="text-sm text-muted-taupe leading-relaxed">
-                In Nigeria, &ldquo;pams&rdquo; are classic slip-on leather shoes worn for effortless everyday comfort. NOVEQ refines the shape with soft natural leather, cushioned arch support, and smooth, rounded strap edges.
+                Flat Slippers, Platform Slides, Men&apos;s Slides, and matched Couples Sets, handcrafted from soft Nigerian leather.
               </p>
             </div>
-            <div className="space-y-2">
-              <h3 className="font-editorial text-lg sm:text-xl text-ink-black font-normal leading-snug">
-                Where are NOVEQ shoes made?
+            <div className="space-y-1.5">
+              <h3 className="font-editorial text-xl text-ink-black font-normal">
+                How does Couples sizing work?
               </h3>
               <p className="text-sm text-muted-taupe leading-relaxed">
-                Every pair is shaped by hand in Lagos, Nigeria by skilled local shoemakers, cut, cushioned, and smoothly sealed pair by pair.
+                Every Couples Set includes two pairs. Pick both Her size (EU 34 to 44) and His size (EU 40 to 46) right on the product page.
               </p>
             </div>
-            <div className="space-y-2">
-              <h3 className="font-editorial text-lg sm:text-xl text-ink-black font-normal leading-snug">
-                How do I order and when will my pair arrive?
+            <div className="space-y-1.5">
+              <h3 className="font-editorial text-xl text-ink-black font-normal">
+                Where are they made?
               </h3>
               <p className="text-sm text-muted-taupe leading-relaxed">
-                Orders are placed directly online via secure Paystack checkout or bank transfer. Each pair is made in 5 business days plus 2 business days tracked courier delivery nationwide (7 business days total).
+                Cut, stitched, and finished by hand in Lagos, Nigeria using soft natural leather.
               </p>
             </div>
-            <div className="space-y-2">
-              <h3 className="font-editorial text-lg sm:text-xl text-ink-black font-normal leading-snug">
-                How do NOVEQ female pams fit?
+            <div className="space-y-1.5">
+              <h3 className="font-editorial text-xl text-ink-black font-normal">
+                How fast is delivery?
               </h3>
               <p className="text-sm text-muted-taupe leading-relaxed">
-                Our pairs are made to order across worldwide women&apos;s sizing from EU 34 to EU 44 (UK 1.5–10 / US 4–12). The natural leather softens gently after 2–3 wears to contour comfortably to your foot width.
+                5 business days of workshop craft plus 2 business days tracked courier delivery nationwide (7 business days total).
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* FAQPage Schema for Google AI Overviews and Search Snippets */}
+      {/* FAQPage JSON-LD */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -399,18 +372,18 @@ function HomeClientInner({ initialProducts }: HomeClientProps) {
             mainEntity: [
               {
                 '@type': 'Question',
-                name: 'What is NOVEQ?',
+                name: 'What categories and prices does NOVEQ offer?',
                 acceptedAnswer: {
                   '@type': 'Answer',
-                  text: "NOVEQ is a contemporary Nigerian footwear brand based in Lagos, Nigeria, specializing in handcrafted women's leather pams and everyday slip-on leather slides.",
+                  text: 'Flat Slippers are ₦22,000, Platform Slides are ₦25,000, Men’s Slides are ₦27,000, and matching Couples Sets are ₦45,000.',
                 },
               },
               {
                 '@type': 'Question',
-                name: 'What is a Nigerian female leather pam?',
+                name: 'How does Couples sizing work?',
                 acceptedAnswer: {
                   '@type': 'Answer',
-                  text: 'In Nigeria, pams are classic slip-on leather shoes known for everyday ease and comfort. NOVEQ refines traditional Nigerian female leather pams with clean modern straps, soft natural leather, and cushioned soles.',
+                  text: 'Every Couples Set includes two pairs. Pick both Her size (EU 34 to 44) and His size (EU 40 to 46) on the product page.',
                 },
               },
               {
@@ -418,15 +391,7 @@ function HomeClientInner({ initialProducts }: HomeClientProps) {
                 name: 'Where are NOVEQ shoes handcrafted?',
                 acceptedAnswer: {
                   '@type': 'Answer',
-                  text: 'Every pair of NOVEQ footwear is made by hand in Lagos, Nigeria with skilled local shoemakers, undergoing individual leather cutting, strap shaping, and smooth edge finishing.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'How do I order and how fast is delivery across Nigeria?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Orders are placed directly online with secure Paystack checkout. Hand-finishing takes 5 business days, followed by 2 business days for tracked courier delivery across Nigeria (7 business days total).',
+                  text: 'Every pair is handcrafted in Lagos, Nigeria with soft natural leather and our stitched uppercase NOVEQ woven heel label.',
                 },
               },
             ],
@@ -434,47 +399,86 @@ function HomeClientInner({ initialProducts }: HomeClientProps) {
         }}
       />
 
-      {/* ── SEASONAL NOTE · NOVEMBER 27 ── */}
-      <BlackFridayEditorialSection />
+      {/* ── WHISPER-QUIET FLOATING SIZE PICKER (Zero full-width black bar) ── */}
+      <div className="fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-[var(--z-dropdown)] pb-[env(safe-area-inset-bottom)]">
+        {!quickPickOpen ? (
+          <button
+            type="button"
+            onClick={() => setQuickPickOpen(true)}
+            aria-expanded="false"
+            aria-label="Open quick size finder"
+            className="press-tactile inline-flex items-center gap-2 px-4 py-2.5 bg-warm-white/92 backdrop-blur-md text-ink-black border border-ink-black/14 shadow-[0_8px_28px_rgba(17,17,16,0.08)] rounded-full text-xs font-medium hover:border-ink-black/30 transition-[border-color,background-color,transform] duration-[160ms] cursor-pointer min-h-[40px]"
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5 stroke-[1.5]" aria-hidden="true" />
+            <span>Quick pick</span>
+          </button>
+        ) : (
+          <form
+            onSubmit={handleQuickPick}
+            aria-label="Quick filter by category and size"
+            className="flex flex-wrap sm:flex-nowrap items-center gap-2 p-2 pl-3 bg-warm-white/95 backdrop-blur-md text-ink-black border border-ink-black/16 shadow-[0_12px_36px_rgba(17,17,16,0.12)] rounded-2xl max-w-[calc(100vw-2.5rem)]"
+          >
+            <label htmlFor="quick-pick-category" className="sr-only">
+              Choose category
+            </label>
+            <select
+              id="quick-pick-category"
+              value={pickCategory}
+              onChange={(e) => {
+                const next = e.target.value as 'flats' | 'platforms' | 'men' | 'couples';
+                setPickCategory(next);
+                setPickSize('');
+              }}
+              className="min-h-[38px] px-2.5 bg-bone text-ink-black border border-ink-black/14 rounded-lg text-xs whitespace-nowrap focus:outline-none focus:border-ink-black cursor-pointer"
+            >
+              <option value="flats">Flats</option>
+              <option value="platforms">Platforms</option>
+              <option value="men">Men</option>
+              <option value="couples">Couples</option>
+            </select>
 
-      {/* ── 8. CLOSING EDITORIAL INVITATION ── */}
-      <section className="py-20 sm:py-28 bg-warm-white text-ink-black border-b border-cocoa/15 text-center">
-        <div className="max-w-xl mx-auto px-5 sm:px-6 space-y-5">
-          <span className="text-xs uppercase tracking-[0.2em] text-cocoa font-medium block">
-            Lagos Studio
-          </span>
-          <h2 className="font-editorial text-3xl sm:text-4xl lg:text-[2.75rem] font-normal tracking-[-0.015em] text-ink-black leading-[1.14] text-balance">
-            Ten Pairs. Handcrafted for Everyday Movement.
-          </h2>
-          <p className="text-[15px] sm:text-base text-muted-taupe max-w-md mx-auto leading-relaxed text-pretty">
-            Drop 001 is made in small batches of ten pairs per design so every strap is shaped, softened, and checked by hand. Delivered nationwide within 7 business days.
-          </p>
-          <div className="pt-3 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6">
-            <Link
-              href="/shop"
-              className="group press-tactile inline-flex items-center gap-3.5 pl-6 pr-2 py-2 bg-ink-black text-warm-white text-xs font-medium hover:bg-espresso transition-[background-color,transform,box-shadow] duration-[200ms] ease-[cubic-bezier(0.23,1,0.32,1)] rounded-full focus-dark min-h-[46px] shadow-apple-md hover:shadow-apple-lg"
+            <label htmlFor="quick-pick-size" className="sr-only">
+              Choose size
+            </label>
+            <select
+              id="quick-pick-size"
+              value={pickSize}
+              onChange={(e) => setPickSize(e.target.value)}
+              className="min-h-[38px] px-2.5 bg-bone text-ink-black border border-ink-black/14 rounded-lg text-xs whitespace-nowrap focus:outline-none focus:border-ink-black cursor-pointer"
             >
-              <span>Explore Drop 001</span>
-              <span className="w-8 h-8 rounded-full bg-warm-white text-ink-black flex items-center justify-center transition-transform duration-[220ms] ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:translate-x-0.5">
-                <ArrowRight className="w-3.5 h-3.5" />
-              </span>
-            </Link>
-            <Link
-              href="/story"
-              className="inline-flex items-center justify-center py-2 text-xs uppercase tracking-[0.18em] font-medium text-espresso hover:text-ink-black underline underline-offset-8 decoration-cocoa/40 hover:decoration-ink-black transition-[color,text-decoration-color] duration-[180ms] focus-dark"
+              <option value="">Any size</option>
+              {(QUICK_SIZES[pickCategory] || []).map((sz) => (
+                <option key={sz} value={sz}>
+                  {sz}
+                </option>
+              ))}
+            </select>
+
+            <button
+              type="submit"
+              className="press-tactile px-4 min-h-[38px] bg-ink-black text-bone text-xs font-medium rounded-lg hover:bg-espresso transition-colors cursor-pointer whitespace-nowrap"
             >
-              <span>Read Our Story</span>
-            </Link>
-          </div>
-        </div>
-      </section>
+              Show
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setQuickPickOpen(false)}
+              aria-label="Close quick picker"
+              className="min-h-[38px] min-w-[32px] inline-flex items-center justify-center text-muted-taupe hover:text-ink-black text-base leading-none cursor-pointer"
+            >
+              ×
+            </button>
+          </form>
+        )}
+      </div>
     </div>
   );
 }
 
 export default function HomeClient({ initialProducts }: HomeClientProps = {}) {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-ink-black" />}>
+    <Suspense fallback={<div className="min-h-[100svh] bg-bone" />}>
       <HomeClientInner initialProducts={initialProducts} />
     </Suspense>
   );

@@ -106,7 +106,7 @@ export async function POST(req: NextRequest) {
             `• <code>/poll Question | Option A | Option B</code> — Post a vote\n` +
             `• <code>/orders</code> — Check active orders &amp; queue\n` +
             `• <code>/stats</code> — Live sales, pairs &amp; waitlists\n` +
-            `• <code>/stock twist restocking</code> or <code>/stock twist open</code>\n` +
+            `• <code>/stock bow restocking</code> or <code>/stock couples open</code>\n` +
             `• <code>/email addr@mail.com | Subject | Message</code>\n` +
             `• <code>/addsub email@mail.com [source]</code> / <code>/removesub email</code>\n` +
             `• <code>/invite</code> — Generate a group invite link\n` +
@@ -210,7 +210,7 @@ export async function POST(req: NextRequest) {
         if (tokens.length < 2) {
           await replyToSender(
             sourceChatId,
-            'Format: <code>/stock twist open</code> or <code>/stock ring restocking</code>',
+            'Format: <code>/stock bow open</code> or <code>/stock couples restocking</code>',
             msg.message_id
           );
           break;

@@ -116,7 +116,7 @@ export default function CareGuidePage() {
                   {chapter.summary}
                 </p>
 
-                <ul className="bg-warm-white border border-cocoa/15 rounded-xl p-5 sm:p-6 divide-y divide-cocoa/10 text-sm text-espresso/90">
+                <ul className="bg-warm-white border border-cocoa/14 rounded-none p-5 sm:p-6 divide-y divide-cocoa/12 text-sm text-espresso/90">
                   {chapter.steps.map((step, idx) => (
                     <li key={idx} className="py-3 first:pt-0.5 last:pb-0.5 leading-relaxed">
                       {step}
@@ -133,14 +133,14 @@ export default function CareGuidePage() {
       <section className="py-14 sm:py-20 bg-warm-white border-b border-cocoa/15">
         <div className="max-w-4xl mx-auto px-5 sm:px-8 grid grid-cols-1 sm:grid-cols-2 gap-8 sm:gap-12">
           <div className="space-y-3">
-            <span className="text-xs uppercase tracking-[0.2em] text-cocoa font-medium block">
-              Brass Hardware
+            <span className="text-[10px] uppercase tracking-[0.22em] text-cocoa font-medium block">
+              Hardware Care
             </span>
             <h3 className="font-editorial text-2xl font-normal text-ink-black">
-              On The Ring Silhouette
+              Metallic Accents &amp; Charms
             </h3>
             <p className="text-sm sm:text-[15px] text-muted-taupe leading-relaxed">
-              Our hardware is solid brass rather than painted metal, so the colour will never peel away. Wipe the ring gently with a dry glasses-style cloth after wear if coastal air leaves faint finger marks.
+              Wipe brass and gold-toned strap hardware gently with a soft dry cloth after wear so coastal air or fingerprints never dull the satin sheen.
             </p>
           </div>
 
@@ -176,15 +176,15 @@ export default function CareGuidePage() {
               href={conciergeUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-espresso text-warm-white text-xs uppercase tracking-[0.18em] font-semibold hover:bg-ink-black transition-all duration-200 rounded-full focus-dark min-h-[48px] shadow-apple-sm active:scale-[0.97]"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-ink-black text-[var(--noveq-ivory)] text-[11px] uppercase tracking-[0.2em] font-medium hover:bg-espresso transition-colors duration-[180ms] rounded-none min-h-[48px]"
             >
-              <MessageCircle className="w-4 h-4" />
+              <MessageCircle className="w-4 h-4 stroke-[1.5]" />
               <span>Consult Lagos Studio</span>
             </a>
 
             <Link
               href="/shop"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-warm-white border border-cocoa/35 text-ink-black text-xs uppercase tracking-[0.18em] font-semibold hover:border-ink-black transition-all duration-200 rounded-full focus-dark min-h-[48px] active:scale-[0.97]"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-warm-white border border-cocoa/30 text-ink-black text-[11px] uppercase tracking-[0.2em] font-medium hover:border-ink-black transition-colors duration-[180ms] rounded-none min-h-[48px]"
             >
               <span>Explore Drop 001</span>
               <ArrowRight className="w-4 h-4" />

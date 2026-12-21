@@ -4,44 +4,45 @@
   /* ==========================================================================
      NOVEQ EDITORIAL LUXURY DESIGN TOKENS
      ========================================================================== */
-  --noveq-black: #111111;       /* Tacit, Organic Matte Charcoal */
-  --noveq-charcoal: #1c1c1c;    /* Mid-tone For Surface Elements, Subtle Borders */
-  --noveq-ivory: #f4f3ef;       /* Soft, Non-reflective Warm Ivory For Brand Mark/copy */
-  --noveq-sand: #cecbbe;        /* Muted Sand For Secondary Metadata/borders */
-  --noveq-brass: #b89b72;       /* Champagne Brass Accents & Progress Hairline */
-  --noveq-depth-shadow: rgba(0, 0, 0, 0.4);
+  --noveq-black: #111110;       /* True Matte Box Black matching NOVEQ physical box */
+  --noveq-charcoal: #1c1c1a;    /* Mid-tone Charcoal For Box-Anchored Surfaces */
+  --noveq-ivory: #f7f6f3;       /* Warm-White Gallery Paper */
+  --noveq-sand: #cfccc2;        /* Muted Stone For Subtle Borders */
+  --noveq-brass: #8f522b;       /* Cognac Leather Accent */
+  --noveq-depth-shadow: rgba(17, 17, 16, 0.35);
 
-  /* Legacy calibrated tokens preserved for seamless compatibility */
-  --ink-black: #111111;
+  /* Calibrated semantic palette anchored to physical box + leather hides */
+  --ink-black: #111110;
   --espresso: #2A1B15;
   --cocoa: #5B4033;
-  --bone: #F4F1EA;
-  --warm-white: #FAF8F4;
-  --muted-taupe: #544942;
-  --muted-taupe-on-dark: #D0C6BD;
+  --cognac: #8F522B;
+  --bone: #F7F6F3;
+  --warm-white: #FCFBF9;
+  --muted-taupe: #524B45;
+  --muted-taupe-on-dark: #D4CEC6;
   --oxblood: #5A2028;
 
-  /* Global defaults: Quiet, warm bone canvas */
+  /* Global defaults: Crisp warm-white gallery paper */
   --background: var(--bone);
   --foreground: var(--noveq-black);
 
   /* ==========================================================================
      ARISHE STUDIO SEMANTIC TOKENS (Alpha Layering, Named z-index, Severity)
      ========================================================================== */
-  --surface-canvas: #F4F1EA;
-  --surface-elevated: #FAF8F4;
-  --surface-raised: rgba(250, 248, 244, 0.72);
-  --surface-sunken: rgba(42, 27, 21, 0.045);
-  --surface-hover: rgba(42, 27, 21, 0.075);
-  --surface-active: rgba(42, 27, 21, 0.12);
-  --surface-glass: rgba(244, 241, 234, 0.84);
+  --surface-canvas: #F7F6F3;
+  --surface-elevated: #FCFBF9;
+  --surface-raised: rgba(252, 251, 249, 0.78);
+  --surface-sunken: rgba(17, 17, 16, 0.04);
+  --surface-hover: rgba(17, 17, 16, 0.065);
+  --surface-active: rgba(17, 17, 16, 0.11);
+  --surface-glass: rgba(247, 246, 243, 0.96);
 
-  --ink-primary: #141210;
+  --ink-primary: #111110;
   --ink-secondary: #2A1B15;
-  --ink-muted: #5C5048;
-  --ink-faint: #84776E;
-  --hairline: rgba(91, 64, 51, 0.13);
-  --hairline-strong: rgba(91, 64, 51, 0.24);
+  --ink-muted: #524B45;
+  --ink-faint: #787068;
+  --hairline: rgba(17, 17, 16, 0.12);
+  --hairline-strong: rgba(17, 17, 16, 0.24);
 
   /* Named semantic z-index ladder */
   --z-nav: 30;
@@ -185,15 +186,15 @@
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  min-height: 38px;
-  padding: 0.45rem 0.9rem;
-  border-radius: 9999px;
+  min-height: 36px;
+  padding: 0.42rem 0.85rem;
+  border-radius: 9px;
   border: 1px solid transparent;
   font-size: 0.75rem;
   font-weight: 500;
   line-height: 1.2;
   cursor: pointer;
-  transition: transform 150ms var(--ease-out), background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), color 160ms var(--ease-out);
+  transition: transform 140ms var(--ease-out), background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), color 140ms var(--ease-out);
 }
 .studio-btn:active:not(:disabled) {
   transform: scale(0.97);
@@ -234,6 +235,56 @@
 }
 .studio-btn--danger:hover:not(:disabled) {
   background-color: rgba(90, 32, 40, 0.08);
+}
+
+/* Handwritten NOVEQ Signature Stroke Animation */
+@keyframes nvqSigDrawOnce {
+  0% {
+    stroke-dashoffset: var(--nvq-len);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes nvqSigDrawLoop {
+  0% {
+    stroke-dashoffset: var(--nvq-len);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  65% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  88% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+.nvq-sig-stroke-once {
+  animation-name: nvqSigDrawOnce;
+  animation-timing-function: cubic-bezier(0.25, 0.1, 0.25, 1);
+  animation-fill-mode: forwards;
+}
+
+.nvq-sig-stroke-loop {
+  animation-name: nvqSigDrawLoop;
+  animation-timing-function: cubic-bezier(0.25, 0.1, 0.25, 1);
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
 }
 
 /* Signature NOVEQ Twisting Leather Ribbon Motion (Van Cleef-inspired minimalism) */
@@ -307,6 +358,27 @@ html[data-nvq-arrival="exiting"] #nvq-arrival-curtain .nvq-curtain-emblem {
   animation: nvqNavProgress 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
+@keyframes heroTabProgress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.hero-tab-progress {
+  transform-origin: left center;
+  animation: heroTabProgress 6s linear forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-tab-progress {
+    animation: none !important;
+    transform: scaleX(1);
+  }
+}
+
 /* Gate hover zoom strictly to true pointer devices so iPad/mobile taps never stick */
 .hover-image-zoom {
   transition: transform 550ms var(--ease-out);
@@ -318,7 +390,7 @@ html[data-nvq-arrival="exiting"] #nvq-arrival-curtain .nvq-curtain-emblem {
   }
 }
 
-/* Global body styling */
+/* Global body styling + Mobile-Native platform layer */
 html {
   background-color: var(--bone);
   color: var(--ink-black);
@@ -328,14 +400,44 @@ html {
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
   overflow-x: clip;
 }
 
 body {
   min-height: 100dvh;
   overflow-x: clip;
+  overscroll-behavior: none;
   display: flex;
   flex-direction: column;
+}
+
+/* Native touch ergonomics (Emil Kowalski / mobile-native) */
+button,
+a,
+[role="button"],
+[role="tab"],
+[role="radio"] {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Prevent iOS Safari input auto-zoom on coarse pointers without disabling zoom */
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
+.sheet-scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 /* Prevent browser scroll-anchoring from locking onto persistent Footer when main swaps routes */
@@ -390,6 +492,13 @@ textarea:focus-visible {
   .animate-ribbon-sheen {
     animation: none !important;
     transform: none;
+  }
+
+  .nvq-sig-stroke-once,
+  .nvq-sig-stroke-loop {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+    opacity: 1 !important;
   }
 
   #nvq-arrival-curtain {

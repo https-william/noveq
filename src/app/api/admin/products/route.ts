@@ -57,7 +57,9 @@ export async function POST(req: NextRequest) {
     const {
       name,
       slug: customSlug,
-      collection = 'Drop 001',
+      collection = 'NOVEQ Collection',
+      category = 'flats',
+      gender = 'women',
       price,
       compare_at_price,
       colour,
@@ -112,6 +114,8 @@ export async function POST(req: NextRequest) {
       name: name.trim(),
       slug,
       collection,
+      category,
+      gender,
       price: Number(price),
       compare_at_price: compare_at_price ? Number(compare_at_price) : undefined,
       currency: 'NGN',
@@ -129,7 +133,7 @@ export async function POST(req: NextRequest) {
           ? images
           : [
               {
-                src: '/images/products/the-ring-burgundy.jpg',
+                src: '/images/catalog/flats/flat-colourblock-green-cream.jpg',
                 alt: `NOVEQ ${name}`,
                 viewType: 'hero',
               },
@@ -147,7 +151,9 @@ export async function POST(req: NextRequest) {
       hidden: Boolean(hidden),
       restocking: Boolean(restocking),
       fit_notes:
-        'True to standard European sizing across EU 34 to EU 44. Soft leather gently relaxes to fit your foot width after 2 to 3 wears.',
+        gender === 'men'
+          ? 'True to standard European men’s sizing across EU 40 to EU 46. Soft leather gently relaxes to fit your foot width after 2 to 3 wears.'
+          : 'True to standard European sizing across EU 34 to EU 44. Soft leather gently relaxes to fit your foot width after 2 to 3 wears.',
       shipping_notes:
         'Crafted to order in 5 business days, followed by 2 business days for delivery. Delivered within 7 business days nationwide.',
     };

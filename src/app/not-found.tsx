@@ -24,7 +24,7 @@ export default function NotFound() {
         </p>
 
         <p className="text-xs sm:text-sm text-muted-taupe leading-relaxed">
-          The link you followed may have moved or expired, but Drop 001 is waiting. Don&apos;t let a dead-end interrupt your stride.
+          The link you followed may have moved or expired, but our latest collection is waiting. Don&apos;t let a dead-end interrupt your stride.
         </p>
       </div>
 
@@ -32,20 +32,20 @@ export default function NotFound() {
       <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
         <Link
           href="/shop"
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-ink-black text-warm-white text-xs uppercase tracking-[0.2em] font-semibold hover:bg-espresso transition-all duration-300 rounded-full focus-dark min-h-[48px] shadow-apple-md hover:shadow-apple-lg active:scale-[0.98]"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-ink-black text-warm-white text-xs uppercase tracking-[0.2em] font-semibold hover:bg-espresso transition-[background-color,color,border-color,transform,opacity] duration-300 rounded-full focus-dark min-h-[48px] shadow-apple-md hover:shadow-apple-lg active:scale-[0.98]"
         >
-          <span>Explore Drop 001</span>
+          <span>Explore Collection</span>
           <ArrowRight className="w-4 h-4" />
         </Link>
         <Link
           href="/story"
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 border border-cocoa/30 text-ink-black text-xs uppercase tracking-[0.18em] font-semibold hover:bg-bone transition-all duration-300 rounded-full focus-dark min-h-[48px] active:scale-[0.98]"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 border border-cocoa/30 text-ink-black text-xs uppercase tracking-[0.18em] font-semibold hover:bg-bone transition-[background-color,color,border-color,transform,opacity] duration-300 rounded-full focus-dark min-h-[48px] active:scale-[0.98]"
         >
           <span>Read Our Story</span>
         </Link>
       </div>
 
-      {/* Featured Drop 001 Pair Snapshot */}
+      {/* Featured Collection Pair Snapshot */}
       {featuredProduct && (
         <div className="pt-8 border-t border-cocoa/20 max-w-lg mx-auto">
           <span className="text-[11px] uppercase tracking-widest text-cocoa font-medium block mb-3">

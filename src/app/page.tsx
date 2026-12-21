@@ -5,16 +5,16 @@ import { getStorefrontProductsAsync } from '@/lib/productStore';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: "NOVEQ | Contemporary Women's Leather Pams - Crafted to Move",
+  title: 'NOVEQ | Handcrafted Leather Slippers for Women, Men & Couples',
   description:
-    'Contemporary Nigerian female leather pams handcrafted in Lagos from soft natural leather. Discover Drop 001, built for effortless movement and refined style.',
+    'Contemporary Nigerian leather slippers handcrafted in Lagos for women, men, and couples. Shop flats, platforms, men’s slides, and matching couples sets.',
   alternates: {
     canonical: '/',
   },
   openGraph: {
-    title: "NOVEQ | Contemporary Women's Leather Pams - Crafted to Move",
+    title: 'NOVEQ | Handcrafted Leather Slippers for Women, Men & Couples',
     description:
-      'Contemporary Nigerian female leather pams handcrafted in Lagos from soft natural leather. Discover Drop 001, built for effortless movement and refined style.',
+      'Contemporary Nigerian leather slippers handcrafted in Lagos for women, men, and couples. Shop flats, platforms, men’s slides, and matching couples sets.',
     url: 'https://www.noveq.com.ng',
     siteName: 'NOVEQ',
     type: 'website',
@@ -23,15 +23,15 @@ export const metadata: Metadata = {
         url: 'https://www.noveq.com.ng/images/hero/landing-hero-photoshoot.jpg',
         width: 1152,
         height: 2048,
-        alt: 'NOVEQ Contemporary Handcrafted Leather Footwear - Drop 001',
+        alt: 'NOVEQ Handcrafted Leather Footwear for Women, Men & Couples',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: "NOVEQ | Contemporary Women's Leather Pams - Crafted to Move",
+    title: 'NOVEQ | Handcrafted Leather Slippers for Women, Men & Couples',
     description:
-      'Contemporary Nigerian female leather pams handcrafted in Lagos from soft natural leather. Discover Drop 001, built for effortless movement and refined style.',
+      'Contemporary Nigerian leather slippers handcrafted in Lagos for women, men, and couples. Shop flats, platforms, men’s slides, and matching couples sets.',
     images: ['https://www.noveq.com.ng/images/hero/landing-hero-photoshoot.jpg'],
   },
 };

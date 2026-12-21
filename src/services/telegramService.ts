@@ -1,7 +1,7 @@
 import { Order } from '@/types/commerce';
 
 const DEFAULT_BOT_TOKEN = '8764223051:AAGuANrd324aIoKLh8cosQXu_UWBc5zWgDk';
-const DEFAULT_CHAT_ID = '-5565319867';
+const DEFAULT_CHAT_ID = '-1004355729894';
 const GOOGLE_SHEET_URL =
   'https://docs.google.com/spreadsheets/d/1ZLbOPcCztTgtxmKmWLW_BB_utKxS7-DpePflxXerA1I/edit?gid=79417387#gid=79417387';
 
@@ -24,14 +24,34 @@ export function getTelegramBotConfig() {
 export async function callTelegramApi<T = unknown>(
   method: string,
   payload?: Record<string, unknown>
-): Promise<{ ok: boolean; result?: T; description?: string; error_code?: number }> {
+): Promise<{ ok: boolean; result?: T; description?: string; error_code?: number; parameters?: { migrate_to_chat_id?: number } }> {
   const { token } = getTelegramBotConfig();
   const res = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload || {}),
   });
-  return res.json();
+  const json = await res.json();
+
+  // Auto-retry once if Telegram upgraded a legacy group chat to a supergroup ID.
+  if (
+    !json?.ok &&
+    json?.parameters?.migrate_to_chat_id &&
+    payload &&
+    'chat_id' in payload
+  ) {
+    const retryRes = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        ...payload,
+        chat_id: String(json.parameters.migrate_to_chat_id),
+      }),
+    });
+    return retryRes.json();
+  }
+
+  return json;
 }
 
 export interface TelegramChatAdmin {
@@ -493,7 +513,7 @@ ${itemsList}
 • <b>Delivery Fee:</b> ₦${order.deliveryFee.toLocaleString()} (Paid Online)
 • <b>Payment:</b> Paystack Instant Settlement
 ━━━━━━━━━━━━━━━━━━
-<i>Drop 001 inventory updated automatically.</i>
+<i>NOVEQ inventory updated automatically.</i>
 `.trim();
 
   const inlineKeyboard = {

@@ -45,12 +45,12 @@ export default function PoliciesPage() {
       </div>
 
       {/* Quick Navigation Anchor Bar */}
-      <nav aria-label="Policy sections" className="py-5 border-b border-cocoa/12 flex flex-wrap gap-2 text-xs">
+      <nav aria-label="Policy sections" className="py-5 border-b border-cocoa/14 flex flex-wrap gap-3 text-[11px] uppercase tracking-[0.16em]">
         {policies.map((policy) => (
           <a
             key={policy.id}
             href={`#${policy.id}`}
-            className="press-tactile px-4 py-2 bg-warm-white border border-cocoa/15 text-ink-black font-medium rounded-full hover:border-ink-black transition-[border-color,transform] duration-[180ms] ease-[cubic-bezier(0.23,1,0.32,1)]"
+            className="px-4 py-2 bg-warm-white border border-cocoa/20 text-ink-black font-medium rounded-none hover:border-ink-black transition-[border-color] duration-[180ms]"
           >
             {policy.title}
           </a>
@@ -67,7 +67,7 @@ export default function PoliciesPage() {
           >
             {/* Left Sticky Policy Metadata */}
             <div className="md:col-span-4 space-y-2.5 md:sticky md:top-24 md:self-start">
-              <span className="inline-block px-2.5 py-0.5 bg-warm-white border border-cocoa/15 font-mono text-[10px] text-cocoa font-medium rounded-full">
+              <span className="inline-block px-2.5 py-0.5 bg-warm-white border border-cocoa/14 text-[10px] uppercase tracking-[0.18em] text-cocoa font-medium rounded-none tabular-nums">
                 {policy.version}
               </span>
               <h2 className="font-editorial text-2xl sm:text-3xl font-normal tracking-tight text-ink-black">
@@ -102,23 +102,23 @@ export default function PoliciesPage() {
         ))}
       </div>
 
-      {/* Support Route Callout */}
-      <div className="mt-8 p-7 sm:p-9 bg-[#111111] text-[#f4f3ef] rounded-2xl border border-[#b89b72]/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+      {/* Support Route Callout (Calm tonal warm-white surface, zero raw hex dark island) */}
+      <div className="mt-8 p-7 sm:p-9 bg-warm-white text-ink-black rounded-none border border-cocoa/14 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
         <div className="space-y-1">
-          <span className="text-[11px] uppercase tracking-[0.2em] text-[#b89b72] block font-medium">
+          <span className="text-[10px] uppercase tracking-[0.22em] text-cocoa block font-medium">
             Customer Care
           </span>
-          <h3 className="font-editorial text-2xl font-normal text-[#f4f3ef]">
+          <h3 className="font-editorial text-2xl font-normal text-ink-black">
             Questions about fit, care, or delivery?
           </h3>
-          <p className="text-xs text-[#cecbbe]/85 max-w-md">
+          <p className="text-sm text-muted-taupe max-w-md">
             Our Lagos studio team assists directly with EU sizing confirmations and dispatch updates.
           </p>
         </div>
 
         <Link
           href="/contact"
-          className="press-tactile inline-flex items-center gap-2 px-6 py-3 bg-[#f4f3ef] text-[#111111] text-xs font-medium rounded-full hover:bg-[#b89b72] transition-[background-color,transform] duration-[180ms] ease-[cubic-bezier(0.23,1,0.32,1)] shrink-0"
+          className="inline-flex items-center gap-2 px-7 py-3.5 bg-ink-black text-[var(--noveq-ivory)] text-[11px] uppercase tracking-[0.2em] font-medium rounded-none hover:bg-espresso transition-colors duration-[180ms] shrink-0 min-h-[48px]"
         >
           <span>Contact Studio</span>
           <ArrowRight className="w-3.5 h-3.5" />

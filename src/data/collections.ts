@@ -9,14 +9,14 @@ import { DROP_001_PRODUCTS } from '@/data/products';
  */
 export const NOVEQ_COLLECTIONS: Collection[] = [
   {
-    name: 'Drop 001',
+    name: 'NOVEQ Collection',
     slug: 'drop-001',
-    title: 'Drop 001 - noveq collection',
-    short_intro: 'An initial release of contemporary women’s leather pams, handcrafted in Nigeria.',
-    hero_image: '/images/products/the-ring-warm-cognac.jpg',
+    title: 'NOVEQ Collection',
+    short_intro: 'Handcrafted Nigerian leather slippers for women, men, and couples.',
+    hero_image: '/images/catalog/couples/hero-burgundy-staged.jpg',
     products: DROP_001_PRODUCTS,
     editorial_copy:
-      'NOVEQ introduces contemporary leather footwear through Drop 001, crafted with soft natural leather, smooth rounded edges, and signature strap silhouettes.',
+      'NOVEQ crafts contemporary leather footwear in Lagos for women, men, and couples, spanning flat slides, platforms, men’s slides, and matched couples sets.',
     publish_date: '2026-09-25',
     publish_status: 'published',
   },

@@ -16,7 +16,7 @@ export const POLICIES: Record<string, Policy> = {
     effectiveDate: 'September 25, 2026',
     isDraft: false,
     summary:
-      'Drop 001 dispatch timeframes, tracked regional courier logistics, and fee structures across Nigeria.',
+      'Order dispatch timeframes, tracked regional courier logistics, and fee structures across Nigeria.',
     sections: [
       {
         heading: 'Manufacturing & Delivery Timelines',
@@ -57,9 +57,9 @@ export const POLICIES: Record<string, Policy> = {
           'Unworn footwear in pristine, original condition may be returned or exchanged within 7 days of delivery. The leather must show no creasing, sole scuffs, or footprint impressions.',
       },
       {
-        heading: 'Limited Inventory Allocation',
+        heading: 'Made-to-Order Size Exchanges',
         content:
-          'Because Drop 001 is produced in a limited initial run of 10 pairs, direct size exchanges are strictly subject to remaining available stock. If the requested size is exhausted, clients may choose between an artisan re-order queue or a full refund.',
+          'Direct size exchanges are subject to current stock availability. If your requested size is not immediately ready, you can join our next workshop batch or choose a full refund.',
         isPendingClientDecision: false,
       },
       {

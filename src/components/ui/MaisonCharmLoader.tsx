@@ -1,118 +1,143 @@
 'use client';
 
-import React, { useId } from 'react';
+import React from 'react';
 
 interface MaisonLoaderProps {
   size?: 'xs' | 'sm' | 'md' | 'lg';
   tone?: 'dark' | 'light';
   label?: string;
+  loop?: boolean;
   className?: string;
 }
 
 const SIZE_MAP = {
-  xs: { width: 22, height: 14 },
-  sm: { width: 32, height: 20 },
-  md: { width: 54, height: 34 },
-  lg: { width: 84, height: 50 },
+  xs: { width: 42, height: 16, stroke: 3.4 },
+  sm: { width: 64, height: 24, stroke: 2.8 },
+  md: { width: 132, height: 48, stroke: 2.2 },
+  lg: { width: 220, height: 78, stroke: 2.0 },
 } as const;
 
-const UNDER_RIBBON_PATH = 'M 11 24 C 11 9.5, 28 9.5, 40 24 C 52 38.5, 69 38.5, 69 24';
-const OVER_RIBBON_PATH = 'M 69 24 C 69 9.5, 52 9.5, 40 24 C 28 38.5, 11 38.5, 11 24';
-const FULL_LOOP_PATH = `${UNDER_RIBBON_PATH} ${OVER_RIBBON_PATH.replace('M 69 24 ', '')}`;
-const INNER_EDGE_PATH = 'M 65.5 24 C 65.5 13.5, 51.5 13.5, 40 24 C 28.5 34.5, 14.5 34.5, 14.5 24';
+/**
+ * Hand-drawn monoline signature paths for uppercase handwritten "NOVEQ".
+ * Drawn sequentially left-to-right with natural stroke-dashoffset timing.
+ */
+const SIGNATURE_STROKES = [
+  // N — left stem up, diagonal down, right stem up
+  {
+    d: 'M 14 58 C 15 44, 17 27, 21 15 C 24 27, 30 44, 37 56 C 41 42, 45 27, 50 15',
+    length: 148,
+    delay: '0ms',
+    dur: '280ms',
+  },
+  // O — natural single calligraphic loop
+  {
+    d: 'M 77 16 C 63 16, 56 30, 56 43 C 56 54, 63 60, 74 59 C 87 58, 96 45, 95 31 C 94 20, 87 15, 75 16',
+    length: 146,
+    delay: '220ms',
+    dur: '260ms',
+  },
+  // V — sweeping down-stroke and crisp return up-stroke
+  {
+    d: 'M 105 16 C 109 32, 113 47, 117 58 C 124 44, 132 29, 139 15',
+    length: 108,
+    delay: '420ms',
+    dur: '220ms',
+  },
+  // E — spine, top curve, middle bar, base sweep
+  {
+    d: 'M 171 16 C 161 15, 151 16, 145 18 C 144 31, 143 45, 142 57 C 152 58, 162 58, 171 56',
+    length: 112,
+    delay: '590ms',
+    dur: '230ms',
+  },
+  {
+    d: 'M 145 36 C 153 35.5, 161 35, 167 35',
+    length: 34,
+    delay: '720ms',
+    dur: '120ms',
+  },
+  // Q — rounded bowl + signature sweeping tail
+  {
+    d: 'M 202 16 C 188 16, 181 30, 181 43 C 181 54, 188 60, 199 59 C 212 58, 220 45, 219 31 C 218 20, 211 15, 200 16',
+    length: 142,
+    delay: '790ms',
+    dur: '240ms',
+  },
+  {
+    d: 'M 203 48 C 211 55, 220 63, 232 67',
+    length: 44,
+    delay: '960ms',
+    dur: '150ms',
+  },
+] as const;
 
 export function MaisonRibbonLoader({
   size = 'md',
   tone = 'dark',
   label,
+  loop = true,
   className = '',
 }: MaisonLoaderProps) {
-  const rawMaskId = useId();
-  const maskId = `nvq-ribbon-weave-${rawMaskId.replace(/:/g, '')}`;
   const dimensions = SIZE_MAP[size];
   const isLight = tone === 'light';
-  const isCompact = size === 'xs' || size === 'sm';
-
-  const primaryStroke = isLight ? '#FAF8F4' : '#2A1B15';
-  const underStroke = isLight ? '#CECBBE' : '#5B4033';
-  const sheenStroke = isLight ? '#FFFFFF' : '#B89B72';
-  const strokeWidth = size === 'xs' ? 3 : size === 'sm' ? 2.4 : 1.75;
+  const strokeColor = isLight ? '#F7F6F3' : '#111110';
+  const guideColor = isLight ? 'rgba(247,246,243,0.16)' : 'rgba(17,17,16,0.10)';
 
   return (
     <div
       role="status"
       aria-live="polite"
-      aria-label={label || 'Loading'}
+      aria-label={label || 'Loading NOVEQ'}
       className={`inline-flex flex-col items-center justify-center select-none ${className}`}
     >
       <svg
         width={dimensions.width}
         height={dimensions.height}
-        viewBox="0 0 80 48"
+        viewBox="0 0 244 76"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
         className="overflow-visible shrink-0"
       >
-        <defs>
-          <mask id={maskId}>
-            <rect width="80" height="48" fill="white" />
-            <path
-              d="M 45.2 18.4 L 34.8 29.6"
-              stroke="black"
-              strokeWidth={size === 'xs' ? 8 : 6.2}
-              strokeLinecap="round"
-            />
-          </mask>
-        </defs>
-
-        <g className="animate-ribbon-twist">
-          {/* Under-Fold Leather Strand (masked at center weave) */}
+        {/* Whisper-faint ink guide so the form feels anchored from frame 1 */}
+        {SIGNATURE_STROKES.map((s, idx) => (
           <path
-            d={UNDER_RIBBON_PATH}
-            stroke={underStroke}
-            strokeOpacity="0.48"
-            strokeWidth={strokeWidth}
+            key={`guide-${idx}`}
+            d={s.d}
+            stroke={guideColor}
+            strokeWidth={dimensions.stroke}
             strokeLinecap="round"
-            mask={`url(#${maskId})`}
+            strokeLinejoin="round"
           />
+        ))}
 
-          {/* Over-Fold Leather Strand */}
+        {/* Animated handwritten pen strokes */}
+        {SIGNATURE_STROKES.map((s, idx) => (
           <path
-            d={OVER_RIBBON_PATH}
-            stroke={primaryStroke}
-            strokeWidth={strokeWidth}
+            key={`ink-${idx}`}
+            d={s.d}
+            stroke={strokeColor}
+            strokeWidth={dimensions.stroke}
             strokeLinecap="round"
+            strokeLinejoin="round"
+            style={
+              {
+                strokeDasharray: s.length,
+                strokeDashoffset: s.length,
+                '--nvq-len': `${s.length}`,
+                animationDelay: s.delay,
+                animationDuration: s.dur,
+              } as React.CSSProperties
+            }
+            className={loop ? 'nvq-sig-stroke-loop' : 'nvq-sig-stroke-once'}
           />
-
-          {/* Subtle Inner Edge Contour for Supple Calfskin Depth */}
-          {!isCompact && (
-            <path
-              d={INNER_EDGE_PATH}
-              stroke={underStroke}
-              strokeOpacity="0.28"
-              strokeWidth="0.85"
-              strokeLinecap="round"
-            />
-          )}
-
-          {/* Gliding Satin Sheen Along the Twisted Contour */}
-          <path
-            d={FULL_LOOP_PATH}
-            stroke={sheenStroke}
-            strokeOpacity="0.68"
-            strokeWidth={strokeWidth * 0.72}
-            strokeLinecap="round"
-            strokeDasharray="24 124"
-            className="animate-ribbon-sheen"
-          />
-        </g>
+        ))}
       </svg>
 
       {label ? (
         <span
-          className={`mt-3 text-xs uppercase tracking-[0.22em] font-medium ${
-            isLight ? 'text-warm-white/85' : 'text-cocoa'
+          className={`mt-3 text-xs font-normal tracking-wide ${
+            isLight ? 'text-bone/85' : 'text-muted-taupe'
           }`}
         >
           {label}

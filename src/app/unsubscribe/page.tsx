@@ -66,7 +66,7 @@ export default function UnsubscribePage() {
             <div className="pt-4">
               <Link
                 href="/shop"
-                className="inline-flex items-center justify-center px-6 py-3 bg-espresso text-warm-white text-xs uppercase tracking-widest font-semibold rounded-full hover:bg-ink-black shadow-apple-sm transition-all active:scale-[0.98]"
+                className="inline-flex items-center justify-center px-6 py-3 bg-espresso text-warm-white text-xs uppercase tracking-widest font-semibold rounded-full hover:bg-ink-black shadow-apple-sm transition-[background-color,color,border-color,transform,opacity] active:scale-[0.98]"
               >
                 Return to Collection
               </Link>
@@ -113,7 +113,7 @@ export default function UnsubscribePage() {
               <button
                 type="submit"
                 disabled={status === 'loading'}
-                className="w-full py-3.5 bg-ink-black text-warm-white text-xs uppercase tracking-[0.18em] font-semibold hover:bg-espresso transition-colors rounded-full shadow-apple-sm active:scale-[0.98] disabled:opacity-50 min-h-[48px] transition-all"
+                className="w-full py-3.5 bg-ink-black text-warm-white text-xs uppercase tracking-[0.18em] font-semibold hover:bg-espresso transition-colors rounded-full shadow-apple-sm active:scale-[0.98] disabled:opacity-50 min-h-[48px] transition-[background-color,color,border-color,transform,opacity]"
               >
                 {status === 'loading' ? 'Updating...' : 'Unsubscribe from Emails'}
               </button>

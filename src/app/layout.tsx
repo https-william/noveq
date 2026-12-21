@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Inter, Instrument_Serif, Newsreader } from 'next/font/google';
 import localFont from 'next/font/local';
 import './globals.css';
@@ -39,6 +39,17 @@ const rayleighGlamour = localFont({
 import { SITE_SETTINGS } from '@/config/siteSettings';
 import Providers from '@/components/Providers';
 
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  interactiveWidget: 'resizes-content',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#F7F6F3' },
+    { media: '(prefers-color-scheme: dark)', color: '#111110' },
+  ],
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_SETTINGS.seo.baseUrl),
   title: {
@@ -75,7 +86,7 @@ export const metadata: Metadata = {
         url: `${SITE_SETTINGS.seo.baseUrl}/images/hero/landing-hero-photoshoot.jpg`,
         width: 1152,
         height: 2048,
-        alt: 'NOVEQ - Contemporary Nigerian Female Leather Pams',
+        alt: 'NOVEQ - Handcrafted Leather Slippers for Women, Men & Couples',
       },
     ],
   },
@@ -130,9 +141,9 @@ export default function RootLayout({
         },
         image: `${SITE_SETTINGS.seo.baseUrl}/images/hero/landing-hero-photoshoot.jpg`,
         description:
-          "NOVEQ is a contemporary Nigerian footwear brand in Lagos, Nigeria, specializing in handcrafted female leather pams and women's slip-on leather slides.",
+          'NOVEQ is a contemporary Nigerian footwear brand in Lagos, Nigeria, specializing in handcrafted leather slippers, flats, platforms, men’s slides, and matching couples sets.',
         disambiguatingDescription:
-          "Contemporary Nigerian female leather footwear brand founded in Lagos, Nigeria, designing handcrafted slide pams from soft natural leather. Distinct from software templates or musical artists.",
+          'Contemporary Nigerian leather footwear brand founded in Lagos, Nigeria, designing handcrafted slip-on flats, platforms, men’s slides, and couples pairs from soft natural leather.',
         slogan: 'Crafted to move.',
         foundingLocation: {
           '@type': 'Place',
@@ -143,12 +154,12 @@ export default function RootLayout({
           name: 'Nigeria',
         },
         knowsAbout: [
-          'Nigerian Female Leather Pams',
-          'Female Leather Pams in Nigeria',
-          "Women's Leather Footwear",
+          'Nigerian Leather Slippers',
+          'Handcrafted Flat Slides',
+          'Platform Leather Slides',
+          "Men's Leather Slides Lagos",
+          'Couples Matching Slippers Nigeria',
           'Nigerian Leather Craft',
-          'Handcrafted Leather Slides',
-          'Ladies Leather Pams Lagos',
         ],
         sameAs: [
           SITE_SETTINGS.socialLinks.instagram,
@@ -165,15 +176,15 @@ export default function RootLayout({
         url: SITE_SETTINGS.seo.baseUrl,
         logo: `${SITE_SETTINGS.seo.baseUrl}/icon-512.png`,
         slogan: 'Crafted to move.',
-        description: 'Contemporary Nigerian female leather pams handcrafted in Lagos from soft natural leather.',
+        description: 'Contemporary Nigerian leather slippers handcrafted in Lagos for women, men, and couples.',
       },
       {
         '@type': 'WebSite',
         '@id': `${SITE_SETTINGS.seo.baseUrl}/#website`,
         url: SITE_SETTINGS.seo.baseUrl,
-        name: 'NOVEQ | Nigerian Female Leather Pams',
+        name: 'NOVEQ | Handcrafted Leather Slippers',
         description:
-          "Handcrafted female leather pams and contemporary footwear from Lagos, Nigeria.",
+          'Handcrafted leather slippers for women, men, and couples from Lagos, Nigeria.',
         publisher: {
           '@id': `${SITE_SETTINGS.seo.baseUrl}/#organization`,
         },
@@ -204,7 +215,7 @@ export default function RootLayout({
         {/* Lightweight ES5 detection for vintage browsers, network conditions, and first-visit arrival */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){var d=document.documentElement;try{var l=false;if(typeof window.ResizeObserver==='undefined'||typeof window.CSS==='undefined'||!window.CSS.supports||!window.CSS.supports('gap','1rem')){l=true;}if(/iPhone OS (?:9|10|11|12|13)_/i.test(navigator.userAgent)||/OS (?:9|10|11|12|13)_/i.test(navigator.userAgent)){l=true;}if(l){d.className+=' noveq-legacy-device';}var c=navigator.connection||navigator.mozConnection||navigator.webkitConnection;var slow=!!(c&&(c.saveData||c.effectiveType==='2g'||c.effectiveType==='slow-2g'));if(slow){d.setAttribute('data-nvq-slow-net','1');}var bot=/bot|crawl|spider|slurp|lighthouse|pagespeed/i.test(navigator.userAgent||'');var rm=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);var arrived=false;try{arrived=sessionStorage.getItem('nvq_arrived')==='1';}catch(err){}if(!l&&!slow&&!bot&&!rm&&!arrived){d.setAttribute('data-nvq-arrival','pending');}}catch(e){d.className+=' noveq-legacy-device';}})();`,
+            __html: `(function(){var d=document.documentElement;try{var l=false;if(typeof window.ResizeObserver==='undefined'||typeof window.CSS==='undefined'||!window.CSS.supports||!window.CSS.supports('gap','1rem')){l=true;}if(/iPhone OS (?:9|10|11|12|13)_/i.test(navigator.userAgent)||/OS (?:9|10|11|12|13)_/i.test(navigator.userAgent)){l=true;}if(l){d.className+=' noveq-legacy-device';}var c=navigator.connection||navigator.mozConnection||navigator.webkitConnection;var slow=!!(c&&(c.saveData||c.effectiveType==='2g'||c.effectiveType==='slow-2g'));if(slow){d.setAttribute('data-nvq-slow-net','1');}var bot=/bot|crawl|spider|slurp|lighthouse|pagespeed/i.test(navigator.userAgent||'');var rm=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);if(!l&&!slow&&!bot&&!rm){d.setAttribute('data-nvq-arrival','pending');}}catch(e){d.className+=' noveq-legacy-device';}})();`,
           }}
         />
       </head>
