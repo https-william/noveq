@@ -703,11 +703,35 @@ export async function sendSubscriberConfirmationEmail(
 }
 
 /**
+ * Zero-permission HTML/CSS typographic NOVEQ header wordmark for email clients.
+ * Inline <svg> is stripped by Gmail/Outlook/Yahoo, and external <img> triggers
+ * the "Display images" blocker — pure table/text serif renders instantly everywhere.
+ */
+function renderEmailWordmarkHtml(): string {
+  return `
+    <a href="${SITE_URL}" style="text-decoration: none; display: inline-block;">
+      <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+        <tr>
+          <td align="left" style="font-family: Georgia, 'Times New Roman', serif; font-size: 20px; font-weight: 400; line-height: 1; letter-spacing: 0.34em; color: #FAF7F0; text-transform: uppercase; white-space: nowrap;">
+            NOVEQ
+          </td>
+        </tr>
+        <tr>
+          <td align="left" style="padding-top: 8px; line-height: 0; font-size: 0;">
+            <span style="display: inline-block; width: 28px; height: 1px; background-color: #C9A97A;">&nbsp;</span>
+          </td>
+        </tr>
+      </table>
+    </a>
+  `.trim();
+}
+
+/**
  * Drafted Black Friday Campaign Email: "The 24-Hour Edit · November 27"
  * Redesigned via /taste-soft + /clarity + /email-marketing-bible:
  * - Editorial Luxury archetype: warm stone #F3EFE7 outer canvas, matte obsidian #111111 core
  * - Concentric Double-Bezel ("Doppelrand") hardware card + ledger shell (28px outer -> 20px inner)
- * - Logo-only media (noveq-logo.jpg, 17KB, seamless #111111 blend)
+ * - Zero-image typographic NOVEQ header wordmark (never blocked by "Display images" prompts)
  * - Button-in-Button pill CTA with nested trailing icon circle + pill eyebrow badge
  * - Typography: Instrument Serif / Georgia + Plus Jakarta Sans (no Roboto/Arial/Helvetica)
  */
@@ -716,8 +740,6 @@ export function buildBlackFridayCampaignEmail(params: {
   useLocalAssets?: boolean;
 }): { subject: string; previewText: string; html: string } {
   const cleanEmail = params.recipientEmail.trim().toLowerCase();
-  const assetOrigin = params.useLocalAssets ? '' : SITE_URL;
-  const logoSrc = `${assetOrigin}/images/brand/noveq-logo.jpg`;
   const cleanPhone = SITE_SETTINGS.supportContact.phone;
   const unsubscribeUrl = `${SITE_URL}/unsubscribe?email=${encodeURIComponent(cleanEmail)}`;
 
@@ -757,21 +779,13 @@ export function buildBlackFridayCampaignEmail(params: {
               <!-- DOUBLE-BEZEL INNER CORE (Matte Obsidian Plaque, 20px concentric radius, seamless logo blend) -->
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #111111; border: 1px solid #2C2721; border-radius: 20px;">
 
-                <!-- Top Crown: Compact NOVEQ Logo Only (17KB, #111111 match) -->
+                <!-- Top Crown: Zero-Image Typographic NOVEQ Wordmark -->
                 <tr>
                   <td style="padding: 36px 36px 20px 36px;">
                     <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
                       <tr>
                         <td align="left" valign="middle">
-                          <a href="${SITE_URL}" style="text-decoration: none; display: inline-block;">
-                            <img
-                              src="${logoSrc}"
-                              alt="NOVEQ"
-                              width="96"
-                              height="96"
-                              style="display: block; width: 96px; height: 96px; border: 0; border-radius: 14px;"
-                            />
-                          </a>
+                          ${renderEmailWordmarkHtml()}
                         </td>
                         <td align="right" valign="middle">
                           <!-- Microscopic Pill Eyebrow Badge -->
@@ -1014,7 +1028,6 @@ export function buildCustomBrandNoteEmail(params: {
   ctaUrl?: string;
 }): { subject: string; html: string } {
   const cleanEmail = params.recipientEmail.trim().toLowerCase();
-  const logoSrc = `${SITE_URL}/images/brand/noveq-logo.jpg`;
   const cleanPhone = SITE_SETTINGS.supportContact.phone;
   const unsubscribeUrl = `${SITE_URL}/unsubscribe?email=${encodeURIComponent(cleanEmail)}`;
 
@@ -1055,9 +1068,7 @@ export function buildCustomBrandNoteEmail(params: {
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #111111; border: 1px solid #2C2721; border-radius: 20px;">
                 <tr>
                   <td style="padding: 32px 36px 18px 36px;">
-                    <a href="${SITE_URL}" style="text-decoration: none; display: inline-block;">
-                      <img src="${logoSrc}" alt="NOVEQ" width="90" height="90" style="display: block; width: 90px; height: 90px; border: 0; border-radius: 12px;" />
-                    </a>
+                    ${renderEmailWordmarkHtml()}
                   </td>
                 </tr>
                 <tr>
