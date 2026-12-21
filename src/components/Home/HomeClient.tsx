@@ -6,7 +6,6 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, SlidersHorizontal } from 'lucide-react';
 import { Product } from '@/types/commerce';
-import { BlackFridayEditorialSection } from '@/components/BlackFriday/BlackFridayEditorialSection';
 import {
   ScrollProgressHairline,
   HorizontalShowroomShelf,
@@ -277,9 +276,6 @@ function HomeClientInner({ initialProducts }: HomeClientProps) {
           </div>
         </div>
       </section>
-
-      {/* ── SEASONAL NOTE (renders only when scheduled) ── */}
-      <BlackFridayEditorialSection />
 
       {/* ── PLAIN-ENGLISH FAQ ── */}
       <section className="relative z-10 bg-bone border-t border-ink-black/10">

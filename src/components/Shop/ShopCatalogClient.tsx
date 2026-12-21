@@ -7,9 +7,7 @@ import ProductCard from '@/components/Product/ProductCard';
 import { MaisonCharmLoader } from '@/components/ui/MaisonCharmLoader';
 import { DROP_001_PRODUCTS } from '@/data/products';
 import { Product } from '@/types/commerce';
-import { SlidersHorizontal, RotateCcw, X, CalendarPlus, ArrowRight } from 'lucide-react';
-import { useBlackFriday } from '@/hooks/useBlackFriday';
-import { downloadBlackFridayCalendarInvite } from '@/config/blackFriday';
+import { SlidersHorizontal, RotateCcw, X, ArrowRight } from 'lucide-react';
 
 interface ShopCatalogClientProps {
   eyebrow?: string;
@@ -33,7 +31,6 @@ function ShopCatalogInner({
   const [products, setProducts] = useState<Product[]>(
     initialProducts && initialProducts.length > 0 ? initialProducts : DROP_001_PRODUCTS
   );
-  const { mounted, phase, isLive, isPreview } = useBlackFriday();
 
   useEffect(() => {
     fetch('/api/products')
@@ -187,39 +184,6 @@ function ShopCatalogInner({
             );
           })}
         </div>
-
-        {/* Quiet Seasonal Notice (Strictly gated by mounted + live window) */}
-        {mounted && (phase !== 'ended' || isPreview) && (
-          <div className="mt-6 px-5 py-3.5 bg-warm-white border border-cocoa/14 rounded-none flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
-              <span className="font-medium text-ink-black">
-                {isLive
-                  ? 'Black Friday Edit · Closes 8:00 PM WAT'
-                  : 'Friday, November 27 · Black Friday Edit'}
-              </span>
-              {isPreview && (
-                <span className="px-2 py-0.5 bg-bone border border-cocoa/20 text-cocoa text-[10px] uppercase tracking-[0.14em] font-medium">
-                  Preview
-                </span>
-              )}
-              <span className="text-muted-taupe">
-                {isLive
-                  ? '25% off all pairs applies automatically until 8:00 PM WAT; standard courier rates apply.'
-                  : '25% off all pairs on Nov 27 until 8:00 PM WAT; standard courier rates apply.'}
-              </span>
-            </div>
-            {!isLive && (
-              <button
-                type="button"
-                onClick={downloadBlackFridayCalendarInvite}
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-bone hover:bg-ink-black hover:text-[var(--noveq-ivory)] border border-cocoa/20 text-[10px] uppercase tracking-[0.18em] font-medium text-ink-black transition-[background-color,color] duration-[180ms] shrink-0 cursor-pointer"
-              >
-                <CalendarPlus className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Save Date</span>
-              </button>
-            )}
-          </div>
-        )}
       </div>
 
       {/* Sharp 0px Filter Bar (VCA-style restrained hairline strip) */}

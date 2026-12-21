@@ -6,7 +6,6 @@ import Header from '@/components/Header/Header';
 import Footer from '@/components/Footer/Footer';
 import LegacyFallbackBanner from '@/components/LegacyFallbackBanner';
 import { MaisonTransitionShell } from '@/components/ui/MaisonTransitionShell';
-import { BlackFridayRibbon } from '@/components/BlackFriday/BlackFridayRibbon';
 import { StorefrontChrome } from '@/components/Layout/StorefrontChrome';
 
 const inter = Inter({
@@ -239,7 +238,6 @@ export default function RootLayout({
           </a>
 
           <StorefrontChrome
-            ribbon={<BlackFridayRibbon />}
             header={<Header />}
             footer={<Footer />}
           >
