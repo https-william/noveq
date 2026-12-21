@@ -10,6 +10,7 @@ import { BlackFridayEditorialSection } from '@/components/BlackFriday/BlackFrida
 import {
   ScrollProgressHairline,
   HorizontalShowroomShelf,
+  MobileHorizontalShowroom,
   StickyMagazineStack,
 } from '@/components/Home/LookbookScrollMotion';
 
@@ -139,7 +140,7 @@ function HomeClientInner({ initialProducts }: HomeClientProps) {
     <div className="bg-bone text-ink-black">
       <ScrollProgressHairline />
 
-      {/* ── HERO: CALM SILK CROSS-FADE + LIVE PROGRESS UNDERLINE ── */}
+      {/* ── HERO: UNIFIED SIDE-BY-SIDE ON TABLET & DESKTOP, CALM STACK ON PHONE ── */}
       <section
         onMouseEnter={() => setHeroPaused(true)}
         onMouseLeave={() => setHeroPaused(false)}
@@ -147,9 +148,9 @@ function HomeClientInner({ initialProducts }: HomeClientProps) {
         onBlurCapture={() => setHeroPaused(false)}
         className="relative min-h-[100svh] pt-16 flex flex-col justify-between bg-bone border-b border-ink-black/10 overflow-x-clip"
       >
-        <div className="max-w-[1440px] w-full mx-auto flex-1 grid grid-cols-1 lg:grid-cols-12 items-stretch">
+        <div className="max-w-[1440px] w-full mx-auto flex-1 grid grid-cols-1 md:grid-cols-12 items-stretch">
           {/* Left Narrative Column */}
-          <div className="lg:col-span-5 px-6 sm:px-10 lg:px-14 py-10 sm:py-16 flex flex-col justify-center gap-5">
+          <div className="md:col-span-5 px-6 sm:px-8 lg:px-14 py-8 md:py-16 flex flex-col justify-center gap-4 md:gap-5">
             <h1 className="font-editorial text-5xl sm:text-6xl lg:text-[4.5rem] font-normal tracking-[-0.025em] leading-[1.02] text-ink-black text-balance">
               Crafted to move.
             </h1>
@@ -209,7 +210,7 @@ function HomeClientInner({ initialProducts }: HomeClientProps) {
           </div>
 
           {/* Right Full-Bleed Calm Silk Cross-Fade Studio Hero */}
-          <div className="lg:col-span-7 relative min-h-[380px] sm:min-h-[480px] lg:min-h-0 bg-bone overflow-hidden">
+          <div className="md:col-span-7 relative min-h-[380px] sm:min-h-[440px] md:min-h-0 bg-bone overflow-hidden">
             {HERO_SLIDES.map((slide) => {
               const isActive = slide.key === heroAudience;
               return (
@@ -239,46 +240,8 @@ function HomeClientInner({ initialProducts }: HomeClientProps) {
         </div>
       </section>
 
-      {/* ── MOBILE COMPACT 2×2 CATEGORY INDEX (Stops endless image scrolling!) ── */}
-      <section className="lg:hidden bg-bone border-b border-ink-black/10 px-4 py-10 space-y-6">
-        <div className="flex items-baseline justify-between gap-4">
-          <h2 className="font-editorial text-2xl font-normal text-ink-black">
-            Shop by category
-          </h2>
-          <Link href="/shop" className="text-xs font-medium text-muted-taupe border-b border-ink-black/25 pb-0.5">
-            All {totalStyles} styles
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3.5">
-          {LOOKBOOK_CATEGORIES.map((cat) => (
-            <Link
-              key={cat.key}
-              href={cat.href}
-              className="group block space-y-2"
-            >
-              <div className="relative aspect-[4/5] w-full bg-warm-white overflow-hidden">
-                <Image
-                  src={cat.primaryImage}
-                  alt={cat.primaryAlt}
-                  fill
-                  unoptimized
-                  sizes="50vw"
-                  className="object-cover object-center"
-                />
-              </div>
-              <div className="flex items-baseline justify-between gap-2 px-0.5">
-                <span className="font-editorial text-xl text-ink-black leading-none">
-                  {cat.label}
-                </span>
-                <span className="text-[11px] text-muted-taupe">
-                  {cat.sizes}
-                </span>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
+      {/* ── UNIFIED HORIZONTAL SHOWROOM SHELF (Phone & Tablet native swipe) ── */}
+      <MobileHorizontalShowroom items={LOOKBOOK_CATEGORIES} />
 
       {/* ── TIER 3: SCROLL-DRIVEN HORIZONTAL SHOWROOM SHELF (Desktop lg:) ── */}
       <HorizontalShowroomShelf items={LOOKBOOK_CATEGORIES} />

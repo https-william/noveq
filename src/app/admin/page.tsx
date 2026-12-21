@@ -42,6 +42,8 @@ import { AdminAuthGate } from '@/components/Admin/AdminAuthGate';
 import { AdminSyncHealthPanel } from '@/components/Admin/AdminSyncHealthPanel';
 import { AdminOrdersTab } from '@/components/Admin/AdminOrdersTab';
 import { AdminProductsTab } from '@/components/Admin/AdminProductsTab';
+import { AdminOrdersDesk } from '@/components/Admin/AdminOrdersDesk';
+import { AdminCatalogDesk } from '@/components/Admin/AdminCatalogDesk';
 import { AdminMetricsTab } from '@/components/Admin/AdminMetricsTab';
 import { AdminClientsTab } from '@/components/Admin/AdminClientsTab';
 import { AdminSubscribersTab } from '@/components/Admin/AdminSubscribersTab';
@@ -1433,232 +1435,213 @@ export default function AdminDashboardPage() {
           />
         )}
 
-        {/* Single-Layer Flat Precision KPI Grid (Zero Double-Bezel Toy Chrome) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-          {/* Tile 1: Gross Sales */}
-          <div className="p-5 bg-white border border-[var(--hairline)] rounded-[12px] shadow-[0_1px_2px_rgba(17,17,16,0.04)] space-y-2">
-            <div className="flex items-center justify-between text-xs text-[var(--ink-muted)] font-medium">
-              <span>Gross Sales</span>
-              <TrendingUp className="w-3.5 h-3.5 text-emerald-700" />
-            </div>
-            <div className="text-2xl font-semibold font-mono tracking-tight tabular-nums text-[var(--ink-primary)]">
-              ₦{metrics.totalRevenue.toLocaleString()}
-            </div>
-            <p className="text-xs text-[var(--ink-muted)] tabular-nums">
-              {totalPairsSold} pairs sold (Avg ₦{avgOrderValue.toLocaleString()})
-            </p>
-          </div>
-
-          {/* Tile 2: Orders & Fulfillment */}
-          <div className="p-5 bg-white border border-[var(--hairline)] rounded-[12px] shadow-[0_1px_2px_rgba(17,17,16,0.04)] space-y-2">
-            <div className="flex items-center justify-between text-xs text-[var(--ink-muted)] font-medium">
-              <span>Fulfillment Queue</span>
-              <ShoppingBag className="w-3.5 h-3.5 text-[var(--ink-secondary)]" />
-            </div>
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="text-2xl font-semibold font-mono tracking-tight tabular-nums text-[var(--ink-primary)]">
-                {orders.length}
-              </span>
-              <span
-                className={`text-xs font-medium ${
-                  activeInProgress === 0
-                    ? 'text-[var(--severity-low)]'
-                    : 'text-[var(--severity-medium)]'
-                }`}
-              >
-                {activeInProgress === 0
-                  ? 'All clear'
-                  : `${activeInProgress} active`}
-              </span>
-            </div>
-            <p className="text-xs text-[var(--ink-muted)] tabular-nums">
-              {statusCounts.delivered} delivered, {statusCounts.paid} awaiting studio
-            </p>
-          </div>
-
-          {/* Tile 3: Catalog Availability */}
-          <div className="p-5 bg-white border border-[var(--hairline)] rounded-[12px] shadow-[0_1px_2px_rgba(17,17,16,0.04)] space-y-2">
-            <div className="flex items-center justify-between text-xs text-[var(--ink-muted)] font-medium">
-              <span>Catalog</span>
-              <Package className="w-3.5 h-3.5 text-[var(--ink-muted)]" />
-            </div>
-            <div className="text-2xl font-semibold font-mono tracking-tight tabular-nums text-[var(--ink-primary)]">
-              {openStylesCount}{' '}
-              <span className="text-sm font-normal text-[var(--ink-muted)]">
-                / {products.length} open
-              </span>
-            </div>
-            <div className="flex items-center justify-between text-xs text-[var(--ink-muted)]">
-              <span className="tabular-nums">
-                {restockingStylesCount} restocking
-              </span>
-              <button
-                type="button"
-                onClick={() => setActiveTab('products')}
-                className="text-[var(--ink-primary)] hover:opacity-70 font-medium underline underline-offset-2 cursor-pointer"
-              >
-                Manage
-              </button>
-            </div>
-          </div>
-
-          {/* Tile 4: Sync & Audience */}
-          <div className="p-5 bg-white border border-[var(--hairline)] rounded-[12px] shadow-[0_1px_2px_rgba(17,17,16,0.04)] flex flex-col justify-between space-y-2">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-[var(--ink-muted)]">
-                Audience
-              </span>
-              <button
-                type="button"
-                onClick={() => {
-                  setIsSyncPanelOpen((prev) => !prev);
-                  if (!syncReport) fetchSyncDiagnostics();
-                }}
-                className={`text-xs font-medium underline underline-offset-2 cursor-pointer ${
-                  syncOverall === 'healthy'
-                    ? 'text-[var(--severity-low)]'
-                    : 'text-[var(--severity-medium)]'
-                }`}
-              >
-                {syncOverall === 'healthy' ? 'Synced' : 'Inspect'}
-              </button>
-            </div>
-
-            <div className="flex items-baseline justify-between gap-2">
-              <div className="font-mono text-2xl font-semibold tabular-nums text-[var(--ink-primary)]">
-                {subscribers.length}
+        {/* 2 Real Glanceable Top Signals (Action-First Command Desk) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+          {/* Signal 1: Today's Queue */}
+          <div className="lg:col-span-5 p-5 bg-white border border-[var(--hairline)] rounded-[12px] shadow-[0_1px_2px_rgba(17,17,16,0.04)] flex items-center justify-between gap-4">
+            <div className="space-y-1">
+              <div className="text-xs font-medium text-[var(--ink-muted)]">
+                Today&apos;s Queue
               </div>
-              <span className="text-xs text-[var(--ink-faint)] tabular-nums">
-                {formatRelativeSyncTime(lastSyncedAt)}
-              </span>
+              <div className="flex items-baseline gap-2.5">
+                <span className="text-2xl font-semibold font-mono tabular-nums text-[var(--ink-primary)]">
+                  {activeInProgress}
+                </span>
+                <span
+                  className={`text-xs font-medium ${
+                    activeInProgress === 0
+                      ? 'text-[var(--severity-low)]'
+                      : 'text-[var(--severity-medium)]'
+                  }`}
+                >
+                  {activeInProgress === 0
+                    ? 'All clear'
+                    : 'need action'}
+                </span>
+              </div>
+              <p className="text-xs text-[var(--ink-muted)] tabular-nums">
+                {statusCounts.delivered} delivered, {statusCounts.paid} new paid
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={openOfflineModal}
+              className="studio-btn studio-btn--primary shrink-0"
+            >
+              <PlusCircle className="w-3.5 h-3.5" />
+              <span>Log Sale</span>
+            </button>
+          </div>
+
+          {/* Signal 2: Revenue & Live Category Mix */}
+          <div className="lg:col-span-7 p-5 bg-white border border-[var(--hairline)] rounded-[12px] shadow-[0_1px_2px_rgba(17,17,16,0.04)] space-y-3">
+            <div className="flex items-baseline justify-between gap-4">
+              <div className="space-y-0.5">
+                <div className="text-xs font-medium text-[var(--ink-muted)]">
+                  Gross Revenue
+                </div>
+                <div className="text-2xl font-semibold font-mono tabular-nums text-[var(--ink-primary)]">
+                  ₦{metrics.totalRevenue.toLocaleString()}
+                </div>
+              </div>
+              <div className="text-right text-xs text-[var(--ink-muted)] tabular-nums">
+                <div>{totalPairsSold} pairs sold</div>
+                <div>{openStylesCount}/{products.length} styles open</div>
+              </div>
             </div>
 
-            <div className="flex items-center gap-3 text-xs text-[var(--ink-muted)] pt-0.5">
-              <button
-                type="button"
-                onClick={() => {
-                  setSubscriberSegment('restock');
-                  setActiveTab('subscribers');
-                }}
-                className="hover:text-[var(--ink-primary)] cursor-pointer tabular-nums"
-              >
-                <span className="font-mono font-medium text-[var(--ink-primary)]">
-                  {restockCount}
-                </span>{' '}
-                restock
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setSubscriberSegment('nov27');
-                  setActiveTab('subscribers');
-                }}
-                className="hover:text-[var(--ink-primary)] cursor-pointer tabular-nums"
-              >
-                <span className="font-mono font-medium text-[var(--ink-primary)]">
-                  {nov27Count}
-                </span>{' '}
-                campaign
-              </button>
-            </div>
+            {(() => {
+              const catTotals: Record<string, number> = { flats: 0, platforms: 0, men: 0, couples: 0 };
+              for (const o of orders) {
+                if (o.status === 'cancelled') continue;
+                for (const item of o.items) {
+                  const p = products.find((pr) => pr.slug === item.product.slug);
+                  const k = p?.category || item.product.category || 'flats';
+                  catTotals[k] = (catTotals[k] || 0) + item.product.price * item.quantity;
+                }
+              }
+              const sum = Object.values(catTotals).reduce((a, b) => a + b, 0) || 1;
+              const bars = [
+                { key: 'flats', label: 'Flats', val: catTotals.flats, color: 'bg-[#111110]' },
+                { key: 'platforms', label: 'Platforms', val: catTotals.platforms, color: 'bg-[#8F522B]' },
+                { key: 'men', label: 'Men', val: catTotals.men, color: 'bg-[#524B45]' },
+                { key: 'couples', label: 'Couples', val: catTotals.couples, color: 'bg-[#5A2028]' },
+              ];
+              return (
+                <div className="space-y-1.5">
+                  <div className="h-2 w-full bg-[#EEF0F3] rounded-full overflow-hidden flex">
+                    {bars.map((b) =>
+                      b.val > 0 ? (
+                        <div
+                          key={b.key}
+                          className={`h-full ${b.color}`}
+                          style={{ width: `${Math.max(4, (b.val / sum) * 100)}%` }}
+                        />
+                      ) : null
+                    )}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[var(--ink-muted)]">
+                    {bars.map((b) => (
+                      <span key={b.key} className="inline-flex items-center gap-1.5 tabular-nums">
+                        <span className={`w-2 h-2 rounded-full ${b.color}`} />
+                        <span>{b.label}</span>
+                        <span className="font-mono text-[var(--ink-primary)]">
+                          ₦{b.val.toLocaleString()}
+                        </span>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
           </div>
         </div>
 
-        {/* Clean Underline Section Navigation */}
+        {/* 3 Clean Top-Level Workspaces */}
         <nav
-          aria-label="Studio sections"
-          className="flex items-center gap-6 border-b border-[var(--hairline)] scroll-fade-x"
+          aria-label="Studio workspaces"
+          className="flex items-center justify-between gap-4 border-b border-[var(--hairline)]"
         >
-          {[
-            {
-              id: 'orders' as const,
-              label: `Orders (${orders.length})`,
-              icon: ShoppingBag,
-            },
-            {
-              id: 'products' as const,
-              label: `Catalog (${products.length})`,
-              icon: Layers,
-            },
-            {
-              id: 'dashboard' as const,
-              label: 'Insights & Sizes',
-              icon: TrendingUp,
-            },
-            {
-              id: 'subscribers' as const,
-              label: `Waitlists (${subscribers.length})`,
-              icon: Mail,
-            },
-            {
-              id: 'customers' as const,
-              label: `Clients (${uniqueCustomers.length})`,
-              icon: Users,
-            },
-            {
-              id: 'sheets' as const,
-              label: 'Sheets & Books',
-              icon: FileSpreadsheet,
-            },
-            {
-              id: 'bot' as const,
-              label: 'Bot Studio',
-              icon: Bot,
-            },
-          ].map((tab) => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={`press-tactile inline-flex items-center gap-1.5 pb-3 pt-1 text-xs font-medium border-b-2 transition-[color,border-color] duration-[140ms] ease-[cubic-bezier(0.23,1,0.32,1)] whitespace-nowrap min-h-[40px] cursor-pointer -mb-px ${
-                  isActive
-                    ? 'text-[var(--ink-primary)] border-[var(--ink-primary)]'
-                    : 'text-[var(--ink-muted)] border-transparent hover:text-[var(--ink-primary)]'
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5" />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
+          <div className="flex items-center gap-6">
+            {[
+              { id: 'orders' as const, label: `Orders (${orders.length})`, icon: ShoppingBag, isActive: activeTab === 'orders' },
+              { id: 'products' as const, label: `Catalog (${products.length})`, icon: Layers, isActive: activeTab === 'products' },
+              {
+                id: 'dashboard' as const,
+                label: 'Audience & Tools',
+                icon: TrendingUp,
+                isActive: !['orders', 'products'].includes(activeTab),
+              },
+            ].map((tab) => {
+              const Icon = tab.icon;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`press-tactile inline-flex items-center gap-1.5 pb-3 pt-1 text-xs font-medium border-b-2 transition-[color,border-color] duration-[140ms] whitespace-nowrap min-h-[40px] cursor-pointer -mb-px ${
+                    tab.isActive
+                      ? 'text-[var(--ink-primary)] border-[var(--ink-primary)]'
+                      : 'text-[var(--ink-muted)] border-transparent hover:text-[var(--ink-primary)]'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </nav>
 
-        {/* Active Tab Views */}
+        {/* Sub-nav when inside Audience & Tools */}
+        {!['orders', 'products'].includes(activeTab) && (
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+            {[
+              { id: 'dashboard' as const, label: 'Insights & Sizes', icon: TrendingUp },
+              { id: 'subscribers' as const, label: `Waitlists (${subscribers.length})`, icon: Mail },
+              { id: 'customers' as const, label: `Clients (${uniqueCustomers.length})`, icon: Users },
+              { id: 'sheets' as const, label: 'Sheets & Books', icon: FileSpreadsheet },
+              { id: 'bot' as const, label: 'Bot Studio', icon: Bot },
+            ].map((sub) => {
+              const Icon = sub.icon;
+              const isActive = activeTab === sub.id;
+              return (
+                <button
+                  key={sub.id}
+                  type="button"
+                  onClick={() => setActiveTab(sub.id)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[7px] text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${
+                    isActive
+                      ? 'bg-[#111110] text-white'
+                      : 'bg-white border border-[var(--hairline)] text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                  <span>{sub.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Active Workspace Views */}
         {activeTab === 'orders' && (
-          <AdminOrdersTab
+          <AdminOrdersDesk
             orders={orders}
-            filteredOrders={filteredOrders}
-            statusCounts={statusCounts}
             loading={loading}
-            filterStatus={filterStatus}
-            searchQuery={searchQuery}
-            expandedOrderId={expandedOrderId}
             savingStatusId={savingStatusId}
-            statusSaveFeedback={statusSaveFeedback}
             copiedId={copiedId}
-            onFilterStatusChange={setFilterStatus}
-            onSearchQueryChange={setSearchQuery}
-            onToggleExpandOrder={setExpandedOrderId}
             onInstantStatusChange={handleInstantStatusChange}
             onCopy={copyToClipboard}
-            onOpenOrderModal={setSelectedOrderModal}
-            onRequestDeleteOrder={setOrderToDelete}
+            onOpenLogSale={openOfflineModal}
           />
         )}
 
         {activeTab === 'products' && (
-          <AdminProductsTab
+          <AdminCatalogDesk
             products={products}
-            productsLoading={productsLoading}
+            loading={productsLoading}
             onOpenAddModal={() => setIsAddProductOpen(true)}
+            onOpenEditModal={setEditingProduct}
             onToggleVisibility={handleToggleProductVisibility}
             onToggleRestocking={handleToggleProductRestocking}
-            onOpenQuickStock={setQuickStockProduct}
-            onOpenEditModal={setEditingProduct}
-            onRequestDeleteProduct={setProductToDelete}
+            onInlineSavePriceStock={async (slug, price, stock) => {
+              const res = await fetch('/api/admin/products', {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ slug, action: 'update-price-stock', price, stock }),
+              });
+              const data = await res.json();
+              if (data?.success && data.product) {
+                setProducts((prev) =>
+                  prev.map((p) => (p.slug === slug ? data.product : p))
+                );
+                pushToast('success', 'Saved price & stock', data.product.name);
+              } else {
+                pushToast('error', 'Save failed', data?.error || 'Could not update product.');
+              }
+            }}
+            onRequestDelete={setProductToDelete}
           />
         )}
 
