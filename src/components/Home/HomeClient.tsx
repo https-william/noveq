@@ -26,8 +26,8 @@ const LOOKBOOK_CATEGORIES = [
     summary: 'Soft Nigerian leather flats shaped for effortless everyday walking.',
     primaryImage: '/images/catalog/flats/flat-colourblock-green-cream.jpg',
     primaryAlt: 'NOVEQ colourblock leather flat slides',
-    secondaryImage: '/images/catalog/flats/flat-brown-bow-sample.jpg',
-    secondaryAlt: 'NOVEQ espresso bow thong flat slide',
+    secondaryImage: '/images/catalog/flats/bow-thong-suede-chair.jpg',
+    secondaryAlt: 'NOVEQ espresso bow thong flat sandals on brown suede chair',
     href: '/shop?category=flats',
   },
   {
@@ -38,8 +38,8 @@ const LOOKBOOK_CATEGORIES = [
     summary: 'Rich leather straps over a cushioned 30mm sole.',
     primaryImage: '/images/catalog/platforms/platform-espresso-thong.jpg',
     primaryAlt: 'NOVEQ dark espresso leather thong platform slides',
-    secondaryImage: '/images/catalog/platforms/platform-cognac-wide-band.jpg',
-    secondaryAlt: 'NOVEQ cognac wide-band platform slides',
+    secondaryImage: '/images/catalog/platforms/platform-espresso-corduroy-editorial.jpg',
+    secondaryAlt: 'NOVEQ editorial look wearing dark espresso leather thong platform slides',
     href: '/shop?category=platforms',
   },
   {
@@ -72,10 +72,20 @@ const HERO_SLIDES = [
   {
     key: 'women',
     label: 'Women',
-    src: '/images/catalog/flats/flat-colourblock-green-cream.jpg',
-    alt: 'NOVEQ colourblock women leather flat slides on seamless studio paper',
+    src: '/images/catalog/flats/bow-thong-suede-chair.jpg',
+    alt: 'NOVEQ espresso bow thong flat leather sandals styled on a brown suede and chrome chair',
     ctaLabel: 'Shop flats',
     ctaHref: '/shop?category=flats',
+    positionClass: 'object-center',
+  },
+  {
+    key: 'platforms',
+    label: 'Platforms',
+    src: '/images/catalog/platforms/platform-espresso-corduroy-editorial.jpg',
+    alt: 'Editorial portrait wearing NOVEQ dark espresso leather thong platform slides in golden window light',
+    ctaLabel: 'Shop platforms',
+    ctaHref: '/shop?category=platforms',
+    positionClass: 'object-top',
   },
   {
     key: 'men',
@@ -84,6 +94,7 @@ const HERO_SLIDES = [
     alt: 'NOVEQ black H-strap men leather slides with ivory cushioned footbeds',
     ctaLabel: "Shop men's",
     ctaHref: '/shop?category=men',
+    positionClass: 'object-center',
   },
   {
     key: 'couples',
@@ -92,6 +103,7 @@ const HERO_SLIDES = [
     alt: 'NOVEQ staggered burgundy collection showing a matched women pair in foreground, matched men pair behind, and a quiet corner of the matte black box',
     ctaLabel: 'Shop couples',
     ctaHref: '/shop?category=couples',
+    positionClass: 'object-center',
   },
 ] as const;
 
@@ -105,18 +117,18 @@ const QUICK_SIZES: Record<string, string[]> = {
 function HomeClientInner({ initialProducts }: HomeClientProps) {
   const router = useRouter();
   const totalStyles = initialProducts?.length || 11;
-  const [heroAudience, setHeroAudience] = useState<'women' | 'men' | 'couples'>('couples');
+  const [heroAudience, setHeroAudience] = useState<'women' | 'platforms' | 'men' | 'couples'>('women');
   const [heroPaused, setHeroPaused] = useState(false);
   const [quickPickOpen, setQuickPickOpen] = useState(false);
   const [pickCategory, setPickCategory] = useState<'flats' | 'platforms' | 'men' | 'couples'>('flats');
   const [pickSize, setPickSize] = useState<string>('');
-  const activeHero = HERO_SLIDES.find((s) => s.key === heroAudience) || HERO_SLIDES[2];
+  const activeHero = HERO_SLIDES.find((s) => s.key === heroAudience) || HERO_SLIDES[0];
 
   useEffect(() => {
     if (heroPaused || typeof window === 'undefined') return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    const order: Array<'couples' | 'women' | 'men'> = ['couples', 'women', 'men'];
+    const order: Array<'women' | 'platforms' | 'men' | 'couples'> = ['women', 'platforms', 'men', 'couples'];
     const timer = window.setInterval(() => {
       if (document.hidden) return;
       setHeroAudience((prev) => order[(order.indexOf(prev) + 1) % order.length]);
@@ -224,11 +236,11 @@ function HomeClientInner({ initialProducts }: HomeClientProps) {
                     src={slide.src}
                     alt={slide.alt}
                     fill
-                    priority={slide.key === 'couples'}
+                    priority={slide.key === 'women'}
                     quality={90}
                     unoptimized
                     sizes="(max-width: 1024px) 100vw, 58vw"
-                    className={`object-cover object-center transition-transform duration-[950ms] ease-[cubic-bezier(0.23,1,0.32,1)] ${
+                    className={`object-cover ${slide.positionClass} transition-transform duration-[950ms] ease-[cubic-bezier(0.23,1,0.32,1)] ${
                       isActive ? 'scale-100' : 'scale-[1.025]'
                     }`}
                   />

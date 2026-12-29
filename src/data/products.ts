@@ -60,9 +60,19 @@ export const DROP_001_PRODUCTS: Product[] = [
     shipping_notes: STANDARD_SHIPPING,
     images: [
       {
+        src: '/images/catalog/flats/bow-thong-suede-chair.jpg',
+        alt: 'NOVEQ The Bow Thong Flat in Espresso and Ivory styled on a brown suede chair',
+        viewType: 'hero',
+      },
+      {
         src: '/images/catalog/flats/flat-brown-bow-sample.jpg',
         alt: 'NOVEQ The Bow Thong Flat in Espresso and Ivory on warm gallery paper',
-        viewType: 'hero',
+        viewType: 'detail',
+      },
+      {
+        src: '/images/catalog/box/noveq-box-ochre-ledge.jpg',
+        alt: 'Closed matte-black NOVEQ rigid presentation box in afternoon sunlight',
+        viewType: 'packaging',
       },
     ],
     sizes: buildWorldwideSizeList(true),
@@ -512,6 +522,16 @@ export const DROP_001_PRODUCTS: Product[] = [
         src: '/images/catalog/platforms/platform-espresso-thong.jpg',
         alt: 'NOVEQ The Twist Thong Platform in espresso leather',
         viewType: 'detail',
+      },
+      {
+        src: '/images/catalog/platforms/platform-espresso-corduroy-editorial.jpg',
+        alt: 'Editorial look wearing NOVEQ dark espresso leather thong platform slides',
+        viewType: 'foot',
+      },
+      {
+        src: '/images/catalog/box/noveq-box-ochre-ledge.jpg',
+        alt: 'Closed matte-black NOVEQ rigid presentation box on limestone ledge',
+        viewType: 'packaging',
       },
     ],
     sizes: buildWorldwideSizeList(true),
