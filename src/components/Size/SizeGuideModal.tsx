@@ -62,8 +62,8 @@ export default function SizeGuideModal({
           <div className="flex items-center gap-2.5">
             <Ruler className="w-5 h-5 text-cocoa" aria-hidden="true" />
             <div>
-              <span className="text-[10px] uppercase tracking-widest text-muted-taupe font-bold block">
-                Worldwide Women&apos;s Standard
+              <span className="text-[11px] text-muted-taupe font-medium block">
+                Worldwide sizing standard
               </span>
               <h2 className="font-editorial text-xl sm:text-2xl font-normal text-ink-black">
                 Size &amp; Measurement Guide
@@ -85,9 +85,9 @@ export default function SizeGuideModal({
         <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6">
           {/* Fit Notes & Sizing Decision Placeholder */}
           <div className="p-4 bg-bone border border-cocoa/25 rounded-xl space-y-2 text-xs">
-            <div className="flex items-center gap-1.5 text-cocoa font-bold uppercase tracking-wider text-[11px]">
+            <div className="flex items-center gap-1.5 text-cocoa font-medium text-xs">
               <Footprints className="w-4 h-4" />
-              <span>How NOVEQ Pams Fit</span>
+              <span>How NOVEQ slippers fit</span>
             </div>
             <p className="leading-relaxed text-ink-black/85">
               Every Drop 001 pair is made to order in Lagos across EU 34 to EU 44 (UK 1.5–10.0 / US 4.0–12.0) using soft natural leather that gently relaxes to match your foot width after 2–3 wears.
@@ -102,8 +102,8 @@ export default function SizeGuideModal({
 
           {/* Size Conversion Table (Dynamically Highlights Active Product Sizes) */}
           <div>
-            <h3 className="text-xs uppercase tracking-[0.16em] font-bold text-ink-black mb-3">
-              International Size Conversion (EU · UK · US · Foot Length)
+            <h3 className="text-xs font-semibold text-ink-black mb-3">
+              International size conversion (EU, UK, US, foot length)
             </h3>
             <div className="border border-cocoa/20 rounded-xl overflow-x-auto">
               <table className="w-full text-xs text-left">
@@ -152,8 +152,8 @@ export default function SizeGuideModal({
 
           {/* How to Measure Foot Length */}
           <div className="space-y-3 pt-2">
-            <h3 className="text-xs uppercase tracking-[0.16em] font-bold text-ink-black">
-              How to Measure Your Foot
+            <h3 className="text-xs font-semibold text-ink-black">
+              How to measure your foot
             </h3>
             <ol className="list-decimal list-inside space-y-2 text-xs text-ink-black/80 leading-relaxed">
               <li>

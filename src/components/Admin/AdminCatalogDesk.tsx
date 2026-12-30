@@ -74,9 +74,9 @@ export function AdminCatalogDesk({
   };
 
   return (
-    <div className="bg-white border border-[var(--hairline)] rounded-[12px] overflow-hidden shadow-[0_1px_2px_rgba(17,17,16,0.04)]">
+    <div className="bg-[var(--surface-elevated)] border border-[var(--hairline)] rounded-[12px] overflow-hidden shadow-[var(--shadow-card)]">
       {/* Toolbar */}
-      <div className="px-4 sm:px-5 py-3.5 border-b border-[var(--hairline)] flex flex-wrap items-center justify-between gap-3 bg-[#FAFBFC]">
+      <div className="px-4 sm:px-5 py-3.5 border-b border-[var(--hairline)] flex flex-wrap items-center justify-between gap-3 bg-[var(--surface-toolbar)]">
         <div className="flex items-center gap-1.5 overflow-x-auto">
           {[
             { id: 'all', label: `All (${products.length})` },
@@ -91,8 +91,8 @@ export function AdminCatalogDesk({
               onClick={() => setCatFilter(c.id)}
               className={`px-3 py-1.5 rounded-[7px] text-xs font-medium cursor-pointer transition-colors whitespace-nowrap ${
                 catFilter === c.id
-                  ? 'bg-[#111110] text-white'
-                  : 'text-[var(--ink-muted)] hover:bg-black/5 hover:text-[var(--ink-primary)]'
+                  ? 'bg-[var(--ink-primary)] text-[var(--surface-elevated)]'
+                  : 'text-[var(--ink-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]'
               }`}
             >
               {c.label}
@@ -128,10 +128,12 @@ export function AdminCatalogDesk({
                   type="button"
                   onClick={() => setSelectedSlug(p.slug)}
                   className={`w-full text-left px-4 py-3 flex items-center gap-3 cursor-pointer transition-colors ${
-                    isSelected ? 'bg-[#EEF0F3]/80' : 'hover:bg-[#F7F8FA]'
+                    isSelected
+                      ? 'bg-[var(--surface-canvas)]'
+                      : 'hover:bg-[var(--surface-raised)]'
                   }`}
                 >
-                  <div className="relative w-11 h-14 bg-[#F7F6F3] border border-[var(--hairline)] rounded-[6px] overflow-hidden shrink-0">
+                  <div className="relative w-11 h-14 bg-[var(--bone)] rounded-[6px] overflow-hidden shrink-0">
                     <Image
                       src={thumb}
                       alt={p.name}
@@ -165,7 +167,7 @@ export function AdminCatalogDesk({
         </div>
 
         {/* Right Live Inline Editor */}
-        <div className="lg:col-span-7 p-5 sm:p-6 bg-white">
+        <div className="lg:col-span-7 p-5 sm:p-6 bg-[var(--surface-elevated)]">
           {!selected ? (
             <div className="h-full flex items-center justify-center text-xs text-[var(--ink-muted)]">
               Select a style to edit price, stock, or availability.
@@ -173,7 +175,7 @@ export function AdminCatalogDesk({
           ) : (
             <div className="space-y-6">
               <div className="flex items-start gap-4 border-b border-[var(--hairline)] pb-5">
-                <div className="relative w-20 h-24 bg-[#F7F6F3] border border-[var(--hairline)] rounded-[8px] overflow-hidden shrink-0">
+                <div className="relative w-20 h-24 bg-[var(--bone)] rounded-[8px] overflow-hidden shrink-0">
                   <Image
                     src={selected.images[0]?.src || '/images/catalog/flats/flat-colourblock-green-cream.jpg'}
                     alt={selected.name}
@@ -214,7 +216,7 @@ export function AdminCatalogDesk({
                     step={500}
                     value={editPrice}
                     onChange={(e) => setEditPrice(Number(e.target.value))}
-                    className="w-full px-3 py-2 bg-[#F7F8FA] border border-[var(--hairline-strong)] rounded-[8px] text-sm font-mono text-[var(--ink-primary)] focus:outline-none focus:border-[#111110]"
+                    className="w-full px-3 py-2 bg-[var(--surface-raised)] border border-[var(--hairline-strong)] rounded-[8px] text-sm font-mono text-[var(--ink-primary)] focus:outline-none focus:border-[var(--ink-primary)]"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -227,33 +229,46 @@ export function AdminCatalogDesk({
                     min={0}
                     value={editStock}
                     onChange={(e) => setEditStock(Number(e.target.value))}
-                    className="w-full px-3 py-2 bg-[#F7F8FA] border border-[var(--hairline-strong)] rounded-[8px] text-sm font-mono text-[var(--ink-primary)] focus:outline-none focus:border-[#111110]"
+                    className="w-full px-3 py-2 bg-[var(--surface-raised)] border border-[var(--hairline-strong)] rounded-[8px] text-sm font-mono text-[var(--ink-primary)] focus:outline-none focus:border-[var(--ink-primary)]"
                   />
                 </div>
               </div>
 
-              <button
-                type="button"
-                disabled={saving}
-                onClick={handleSaveInline}
-                className="studio-btn studio-btn--primary px-5"
-              >
-                {savedFlag ? (
-                  <>
-                    <Check className="w-3.5 h-3.5" />
-                    <span>Saved to cloud</span>
-                  </>
-                ) : (
-                  <span>{saving ? 'Saving...' : 'Save price & stock'}</span>
-                )}
-              </button>
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  disabled={
+                    saving ||
+                    (Number(editPrice) === selected.price &&
+                      Number(editStock) === selected.stock)
+                  }
+                  onClick={handleSaveInline}
+                  className="studio-btn studio-btn--primary px-5 disabled:opacity-45"
+                >
+                  {savedFlag ? (
+                    <>
+                      <Check className="w-3.5 h-3.5" />
+                      <span>Saved to cloud</span>
+                    </>
+                  ) : (
+                    <span>{saving ? 'Saving...' : 'Save price & stock'}</span>
+                  )}
+                </button>
+                {(Number(editPrice) !== selected.price ||
+                  Number(editStock) !== selected.stock) &&
+                  !saving && (
+                    <span className="text-xs text-amber-800 font-medium">
+                      Unsaved changes
+                    </span>
+                  )}
+              </div>
 
               {/* One-Click Toggles */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[var(--hairline)]">
                 <button
                   type="button"
                   onClick={() => onToggleRestocking(selected.slug, selected.restocking)}
-                  className="p-3.5 bg-[#F7F8FA] border border-[var(--hairline)] rounded-[10px] flex items-center justify-between text-left cursor-pointer hover:border-[var(--ink-primary)] transition-colors"
+                  className="p-3.5 bg-[var(--surface-raised)] rounded-[10px] flex items-center justify-between text-left cursor-pointer hover:bg-[var(--surface-hover)] transition-colors"
                 >
                   <div>
                     <div className="text-xs font-medium text-[var(--ink-primary)]">Availability</div>
@@ -275,7 +290,7 @@ export function AdminCatalogDesk({
                 <button
                   type="button"
                   onClick={() => onToggleVisibility(selected.slug, selected.hidden)}
-                  className="p-3.5 bg-[#F7F8FA] border border-[var(--hairline)] rounded-[10px] flex items-center justify-between text-left cursor-pointer hover:border-[var(--ink-primary)] transition-colors"
+                  className="p-3.5 bg-[var(--surface-raised)] rounded-[10px] flex items-center justify-between text-left cursor-pointer hover:bg-[var(--surface-hover)] transition-colors"
                 >
                   <div>
                     <div className="text-xs font-medium text-[var(--ink-primary)]">Visibility</div>

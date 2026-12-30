@@ -1,49 +1,56 @@
 # NOVEQ Design System (`DESIGN.md`)
 
-Single authoritative visual and token contract for the NOVEQ storefront (`src/`). Reconciles `src/config/tokens.ts` and `src/app/globals.css`.
+Single source of truth for **NOVEQ** — handcrafted Nigerian leather slippers for women, men, and couples (`noveq.com.ng`).
 
-## 1. Colour Palette (Warm Editorial Bone & Espresso)
+## 1. Dual-Surface Architecture
 
-| Token | Value | Role |
-| :--- | :--- | :--- |
-| `--noveq-black` / `--ink-black` | `#111111` | Primary ink on light surfaces, dark footer ground, solid primary CTAs |
-| `--noveq-charcoal` | `#1c1c1c` | Secondary dark surface, dark hairline dividers |
-| `--noveq-ivory` | `#f4f3ef` | Primary mark and copy on dark surfaces |
-| `--noveq-sand` | `#cecbbe` | Muted metadata and subtle borders on dark surfaces |
-| `--noveq-brass` | `#b89b72` | Restrained champagne brass accent |
-| `--espresso` | `#2A1B15` | Hover/active state for primary dark buttons, secondary warm ink |
-| `--cocoa` | `#5B4033` | Eyebrow labels, hairlines (`<= 14%` opacity on light), light focus ring |
-| `--bone` | `#F4F1EA` | Primary light page canvas |
-| `--warm-white` | `#FAF8F4` | Tonal alternating section surface (subtle lift over `--bone`) |
-| `--muted-taupe` | `#544942` | Secondary copy on light surfaces (WCAG AA compliant) |
-| `--muted-taupe-on-dark` | `#D0C6BD` | Secondary copy on dark surfaces |
-| `--oxblood` | `#5A2028` | Rare editorial/validation accent only |
+| Surface | Polarity & Theme | Primary Typography | Purpose |
+| --- | --- | --- | --- |
+| **Storefront (`/`, `/shop`, `/story`, `/bag`, `/checkout`)** | Warm gallery paper (`#F7F6F3`), matte box black (`#111110`), sharp `0px` edges | `Instrument Serif` / `Newsreader` display + `Inter` body + `tabular-nums` on prices | Calm editorial lookbook; product photography leads, zero clutter |
+| **Operations Desk (`/admin`)** | Architectural stone daylight (`.studio-theme`: `#EEF0F3` canvas, `#FFFFFF` cards, `12px` panels, `9px` buttons, `1px` hairlines) | `Inter` UI + monospace `tabular-nums` on prices, order IDs, stock, and counts | Fast, calm, single-layer operational precision (Operate mode) |
 
-**Forbidden:** Raw Tailwind zinc/gray borders (`border-zinc-900`), uncalibrated hexes (`#F4F0E8`, `#0A0A0A`), pure white `#FFFFFF` page bleach, or dark opaque island cards (`bg-espresso` / `bg-[#111111]`) floating inside light `--bone` pages.
+## 2. Core Tokens (`src/app/globals.css`)
 
-## 2. Typography (Single Editorial Voice)
+### Brand & Leather Palette
+- `--bone` / `--surface-canvas` (storefront): `#F7F6F3`
+- `--ink-black` / `--ink-primary`: `#111110`
+- `--ink-secondary`: `#2A1B15` (espresso)
+- `--ink-muted`: `#524B45` (**8.4:1** on `#FFFFFF`, **7.3:1** on `#EEF0F3`)
+- `--ink-faint`: `#655E57` (**6.5:1** on `#FFFFFF`, **5.6:1** on `#EEF0F3`)
+- `--cat-flats`: `#111110`
+- `--cat-platforms`: `#8F522B` (cognac)
+- `--cat-men`: `#524B45`
+- `--cat-couples`: `#5A2028` (burgundy)
 
-- **Display / Headings / Wordmark:** `font-editorial` (`Newsreader`, weight `400`, normal/italic) — **one single serif voice** across hero, section headings, product titles, and proof blocks. (Do **not** mix `font-rayleigh` into storefront sections.)
-- **UI Labels / Eyebrows / CTAs:** `font-sans` (`Inter`), uppercase, `10px–11px`, `tracking-[0.18em]` to `tracking-[0.22em]`, `font-medium`.
-- **Body Copy:** `font-sans` (`Inter`), `15px–16px`, `leading-[1.65]`, max readable width `max-w-xl`.
-- **Prices & Counts:** `tabular-nums` on every `₦` price, stock count, and cart badge.
-- **Forbidden:** `font-mono` in consumer-facing storytelling or product cards.
+### Admin Stone Tokens (`.studio-theme`)
+- `--surface-canvas`: `#EEF0F3`
+- `--surface-elevated`: `#FFFFFF`
+- `--surface-raised`: `#F7F8FA`
+- `--surface-toolbar`: `#FAFBFC`
+- `--hairline`: `rgba(17, 17, 16, 0.14)`
+- `--hairline-strong`: `rgba(17, 17, 16, 0.24)`
 
-## 3. Architectural Geometry & Elevation
+### Semantic Severity Ramp
+- Neutral: `#544942`
+- Low / Healthy: `#166534`
+- Medium / Attention: `#9A5B13`
+- High: `#B45309`
+- Critical / Error: `#7F1D1D`
 
-- **Border Radius:** Sharp `0px` (`rounded-none`) to subtle `2px` (`rounded-[2px]`) on cards, buttons, image stages, variation bars, and editorial frames. Avoid bubbly `rounded-full` pill CTAs and `rounded-2xl` outer card trays. (Circular `rounded-full` is reserved strictly for tiny `8–16px` colour swatches/dots.)
-- **Elevation:** Flat. Zero `shadow-apple-*` / outer drop shadows on cards or media frames. Separation comes from **`1px` hairline dividers** (`border-cocoa/14`, `border-r`, `border-b`) and alternating `--bone` / `--warm-white` bands.
+### Named z-index Ladder
+`--z-nav: 30` < `--z-dropdown: 40` < `--z-modal: 50` < `--z-toast: 60`
 
-## 4. Layout & Rhythm
+## 3. Anti-Slop & Craft Rules
+1. **Uppercase `NOVEQ`** everywhere (wordmark, packaging, email headers, metadata).
+2. **No `transition-all`** — animate explicit GPU properties (`transform`, `opacity`, `background-color`, `color`, `border-color`).
+3. **No eyebrows or middot strings** in UI copy; use sentence-case labels and plain-English descriptions.
+4. **No nested bordered boxes** inside `/admin` split panes — separate inner groups with `--surface-raised` tone and spacing.
+5. **One primary action per viewport** — avoid duplicating `Log Sale` or checkout buttons on the same screen.
+6. **Zero external logo `<img>` tags in email** — use pure HTML/CSS serif `NOVEQ` wordmark (`renderEmailWordmarkHtml()`).
+7. **Mobile-native floor**: `viewport-fit=cover`, `100svh` on hero, `16px` minimum input text on coarse pointers, `-webkit-tap-highlight-color: transparent`, `touch-action: manipulation`.
 
-- **Header:** Single-row `<= 68px` (`h-16`) bar. On `/` hero above the fold (`y <= 60px`), overlays transparently with `0px` opaque slab and ivory ink. Transitions cleanly to solid `--bone` with dark `--ink-black` ink and hairline bottom rule on scroll or on interior routes (`/shop`, `/shop/[slug]`, `/story`, `/journal`, `/care`, `/contact`, `/policies`). Maximum 6 controls total.
-- **Hero:** `~80–84svh` (`720–760px` on `1440×900`) so the next band peeks above the fold. Headline + concise sentence (zero orphan last word) + single hairline-underlined uppercase text CTA.
-- **Product Grids:** Column count **matches live product count** (`2` products = `grid-cols-1 md:grid-cols-2`, never a 3-col grid with a blank slot). Full-width hairline-divided cells, harmonized ground tone, `>= 40%` breathing room where studio shots allow.
-- **Storytelling:** Edge-to-edge 50/50 photo/text splits or macro craft bands. Zero nested double-bordered text boxes.
-- **PDP:** Asymmetric `~60/40` split. Unframed stacked photos on left (no double-padded outer tray); crisp title, material line, price, description, rectangular shade/size selectors, single `0px` solid `#111111` primary CTA (`>= 48px`), quiet delivery line, tonal advisor bar on right.
-
-## 5. Accessibility, Motion & Truthfulness
-
-- **Focus Rings:** Light backgrounds use default dark `--cocoa` outline (`:focus-visible`). Use `.focus-dark` (ivory outline) **exclusively** inside dark `#111111` / hero photo overlays.
-- **Transitions:** Explicit properties only (e.g. `transition-[color,background-color,border-color,opacity,transform]`). **Zero `transition-all`.**
-- **Copy Truth:** Zero em-dashes in UI copy. Never hardcode stale style counts (`2 of 4`), seasonal banners past cutoff, or unverified inclusions. Real brand assets (matte black embossed box, repeating tissue, woven black footbed label, gold heart hardware) are verified from studio photography.
+## 4. Product Pricing Standard
+- Flats: **₦22,000** (`EU 34–44`)
+- Platforms: **₦25,000** (`EU 34–44`)
+- Men: **₦27,000** (`EU 40–46`)
+- Couples Sets: **₦45,000** (dual `Her size` + `His size` selector)

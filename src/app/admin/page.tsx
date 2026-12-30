@@ -40,8 +40,6 @@ import {
 } from '@/components/Admin/adminUtils';
 import { AdminAuthGate } from '@/components/Admin/AdminAuthGate';
 import { AdminSyncHealthPanel } from '@/components/Admin/AdminSyncHealthPanel';
-import { AdminOrdersTab } from '@/components/Admin/AdminOrdersTab';
-import { AdminProductsTab } from '@/components/Admin/AdminProductsTab';
 import { AdminOrdersDesk } from '@/components/Admin/AdminOrdersDesk';
 import { AdminCatalogDesk } from '@/components/Admin/AdminCatalogDesk';
 import { AdminMetricsTab } from '@/components/Admin/AdminMetricsTab';
@@ -288,7 +286,7 @@ export default function AdminDashboardPage() {
           setLoadError(null);
           setLastSyncedAt(new Date().toISOString());
         } else {
-          setLoadError(errors.join(' · '));
+          setLoadError(errors.join('; '));
         }
       } catch (err) {
         const message =
@@ -1208,22 +1206,7 @@ export default function AdminDashboardPage() {
   const syncOverall = syncReport?.overall ?? (loadError ? 'degraded' : 'healthy');
 
   return (
-    <div
-      style={
-        {
-          '--surface-canvas': '#EEF0F3',
-          '--surface-elevated': '#FFFFFF',
-          '--surface-raised': '#F7F8FA',
-          '--surface-sunken': '#F3F4F6',
-          '--surface-hover': 'rgba(17, 17, 16, 0.055)',
-          '--surface-active': 'rgba(17, 17, 16, 0.09)',
-          '--surface-glass': 'rgba(238, 240, 243, 0.88)',
-          '--hairline': 'rgba(17, 17, 16, 0.14)',
-          '--hairline-strong': 'rgba(17, 17, 16, 0.24)',
-        } as React.CSSProperties
-      }
-      className="min-h-screen bg-[var(--surface-canvas)] text-[var(--ink-primary)]"
-    >
+    <div className="studio-theme min-h-screen bg-[var(--surface-canvas)] text-[var(--ink-primary)]">
       {/* Sculpted Toast Stack */}
       {toasts.length > 0 && (
         <div
@@ -1329,15 +1312,6 @@ export default function AdminDashboardPage() {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={openOfflineModal}
-              className="studio-btn studio-btn--primary"
-            >
-              <PlusCircle className="w-3.5 h-3.5" />
-              <span>Log Sale</span>
-            </button>
-
-            <button
-              type="button"
               onClick={handleReconcileSync}
               disabled={loading || isReconciling}
               title="Sync cloud orders, catalog, waitlists, and storefront"
@@ -1389,15 +1363,15 @@ export default function AdminDashboardPage() {
         {/* Studio Page Title */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
-            <h1 className="font-editorial text-3xl sm:text-4xl font-normal tracking-tight text-[var(--ink-primary)] text-balance">
-              Store &amp; Order Command
+            <h1 className="text-2xl sm:text-[1.75rem] font-semibold tracking-[-0.025em] text-[var(--ink-primary)] text-balance">
+              Operations
             </h1>
             <p className="text-xs text-[var(--ink-muted)] mt-1 text-pretty">
-              Authoritative cloud operations for NOVEQ orders, Flats / Platforms / Men / Couples inventory, waitlists, Google Sheets, and Telegram.
+              Live orders, Flats, Platforms, Men, and Couples inventory, waitlists, and sync.
             </p>
           </div>
-          <div className="text-[11px] font-mono text-[var(--ink-muted)] tabular-nums">
-            {orders.length} orders · {products.length} styles · {subscribers.length} contacts
+          <div className="text-xs font-mono text-[var(--ink-muted)] tabular-nums">
+            {orders.length} orders, {products.length} styles, {subscribers.length} contacts
           </div>
         </div>
 
@@ -1405,7 +1379,7 @@ export default function AdminDashboardPage() {
         {loadError && (
           <div
             role="alert"
-            className="p-4 rounded-2xl bg-amber-50/90 border border-amber-200/90 text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+            className="p-4 rounded-[10px] bg-amber-50/90 border border-amber-200/90 text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
           >
             <div className="flex items-start gap-2.5">
               <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
@@ -1438,7 +1412,7 @@ export default function AdminDashboardPage() {
         {/* 2 Real Glanceable Top Signals (Action-First Command Desk) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
           {/* Signal 1: Today's Queue */}
-          <div className="lg:col-span-5 p-5 bg-white border border-[var(--hairline)] rounded-[12px] shadow-[0_1px_2px_rgba(17,17,16,0.04)] flex items-center justify-between gap-4">
+          <div className="lg:col-span-5 p-5 bg-[var(--surface-elevated)] border border-[var(--hairline)] rounded-[12px] shadow-[var(--shadow-card)] flex items-center justify-between gap-4">
             <div className="space-y-1">
               <div className="text-xs font-medium text-[var(--ink-muted)]">
                 Today&apos;s Queue
@@ -1474,7 +1448,7 @@ export default function AdminDashboardPage() {
           </div>
 
           {/* Signal 2: Revenue & Live Category Mix */}
-          <div className="lg:col-span-7 p-5 bg-white border border-[var(--hairline)] rounded-[12px] shadow-[0_1px_2px_rgba(17,17,16,0.04)] space-y-3">
+          <div className="lg:col-span-7 p-5 bg-[var(--surface-elevated)] border border-[var(--hairline)] rounded-[12px] shadow-[var(--shadow-card)] space-y-3">
             <div className="flex items-baseline justify-between gap-4">
               <div className="space-y-0.5">
                 <div className="text-xs font-medium text-[var(--ink-muted)]">
@@ -1502,14 +1476,14 @@ export default function AdminDashboardPage() {
               }
               const sum = Object.values(catTotals).reduce((a, b) => a + b, 0) || 1;
               const bars = [
-                { key: 'flats', label: 'Flats', val: catTotals.flats, color: 'bg-[#111110]' },
-                { key: 'platforms', label: 'Platforms', val: catTotals.platforms, color: 'bg-[#8F522B]' },
-                { key: 'men', label: 'Men', val: catTotals.men, color: 'bg-[#524B45]' },
-                { key: 'couples', label: 'Couples', val: catTotals.couples, color: 'bg-[#5A2028]' },
+                { key: 'flats', label: 'Flats', val: catTotals.flats, color: 'bg-[var(--cat-flats)]' },
+                { key: 'platforms', label: 'Platforms', val: catTotals.platforms, color: 'bg-[var(--cat-platforms)]' },
+                { key: 'men', label: 'Men', val: catTotals.men, color: 'bg-[var(--cat-men)]' },
+                { key: 'couples', label: 'Couples', val: catTotals.couples, color: 'bg-[var(--cat-couples)]' },
               ];
               return (
                 <div className="space-y-1.5">
-                  <div className="h-2 w-full bg-[#EEF0F3] rounded-full overflow-hidden flex">
+                  <div className="h-2 w-full bg-[var(--surface-canvas)] rounded-full overflow-hidden flex">
                     {bars.map((b) =>
                       b.val > 0 ? (
                         <div
@@ -1592,8 +1566,8 @@ export default function AdminDashboardPage() {
                   onClick={() => setActiveTab(sub.id)}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[7px] text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${
                     isActive
-                      ? 'bg-[#111110] text-white'
-                      : 'bg-white border border-[var(--hairline)] text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
+                      ? 'bg-[var(--ink-primary)] text-[var(--surface-elevated)]'
+                      : 'bg-[var(--surface-elevated)] border border-[var(--hairline)] text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
@@ -1614,6 +1588,7 @@ export default function AdminDashboardPage() {
             onInstantStatusChange={handleInstantStatusChange}
             onCopy={copyToClipboard}
             onOpenLogSale={openOfflineModal}
+            onRequestDelete={setOrderToDelete}
           />
         )}
 

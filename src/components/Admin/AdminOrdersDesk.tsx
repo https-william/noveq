@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useRef } from 'react';
+import Link from 'next/link';
 import {
   Search,
   Check,
@@ -12,6 +13,9 @@ import {
   Mail,
   PlusCircle,
   Package,
+  ExternalLink,
+  Trash2,
+  ArrowUp,
 } from 'lucide-react';
 import { Order } from '@/types/commerce';
 
@@ -23,6 +27,7 @@ interface AdminOrdersDeskProps {
   onInstantStatusChange: (orderId: string, newStatus: Order['status']) => void;
   onCopy: (text: string, id: string) => void;
   onOpenLogSale: () => void;
+  onRequestDelete?: (order: Order) => void;
 }
 
 const STATUS_OPTIONS: Array<{ value: Order['status']; label: string }> = [
@@ -74,10 +79,13 @@ export function AdminOrdersDesk({
   onInstantStatusChange,
   onCopy,
   onOpenLogSale,
+  onRequestDelete,
 }: AdminOrdersDeskProps) {
   const [query, setQuery] = useState('');
   const [segment, setSegment] = useState<'action' | 'all' | 'delivered' | 'cancelled'>('all');
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const inspectorRef = useRef<HTMLDivElement>(null);
 
   const actionCount = useMemo(
     () => orders.filter((o) => ACTIVE_STATUSES.has(o.status)).length,
@@ -109,6 +117,28 @@ export function AdminOrdersDesk({
   const selectedOrder =
     filtered.find((o) => o.id === selectedId) || filtered[0] || null;
 
+  const handleSelectOrder = (orderId: string) => {
+    setSelectedId(orderId);
+    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+      window.requestAnimationFrame(() => {
+        inspectorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+  };
+
+  const handleListKeyDown = (e: React.KeyboardEvent) => {
+    if (filtered.length === 0) return;
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault();
+    const currentIndex = filtered.findIndex((o) => o.id === selectedOrder?.id);
+    const nextIndex =
+      e.key === 'ArrowDown'
+        ? Math.min(filtered.length - 1, currentIndex + 1)
+        : Math.max(0, currentIndex - 1);
+    const next = filtered[nextIndex];
+    if (next) setSelectedId(next.id);
+  };
+
   const buildWaybill = (o: Order) => {
     const items = o.items
       .map((i) => `${i.quantity}x ${i.product.name} (${i.selectedSize}${i.selectedColour ? `, ${i.selectedColour}` : ''})`)
@@ -124,9 +154,9 @@ export function AdminOrdersDesk({
   };
 
   return (
-    <div className="bg-white border border-[var(--hairline)] rounded-[12px] overflow-hidden shadow-[0_1px_2px_rgba(17,17,16,0.04)]">
+    <div className="bg-[var(--surface-elevated)] border border-[var(--hairline)] rounded-[12px] overflow-hidden shadow-[var(--shadow-card)]">
       {/* Toolbar */}
-      <div className="px-4 sm:px-5 py-3.5 border-b border-[var(--hairline)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#FAFBFC]">
+      <div className="px-4 sm:px-5 py-3.5 border-b border-[var(--hairline)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[var(--surface-toolbar)]">
         <div className="flex items-center gap-1.5 overflow-x-auto">
           {[
             { id: 'action' as const, label: `Needs Action (${actionCount})` },
@@ -146,8 +176,8 @@ export function AdminOrdersDesk({
               onClick={() => setSegment(s.id)}
               className={`px-3 py-1.5 rounded-[7px] text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${
                 segment === s.id
-                  ? 'bg-[#111110] text-white'
-                  : 'text-[var(--ink-muted)] hover:bg-black/5 hover:text-[var(--ink-primary)]'
+                  ? 'bg-[var(--ink-primary)] text-[var(--surface-elevated)]'
+                  : 'text-[var(--ink-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]'
               }`}
             >
               {s.label}
@@ -161,8 +191,11 @@ export function AdminOrdersDesk({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') setQuery('');
+            }}
             placeholder="Search name, order ID, city..."
-            className="w-full pl-8 pr-3 py-1.5 bg-white border border-[var(--hairline)] rounded-[8px] text-xs text-[var(--ink-primary)] focus:outline-none focus:border-[#111110]"
+            className="w-full pl-8 pr-3 py-1.5 bg-[var(--surface-elevated)] border border-[var(--hairline)] rounded-[8px] text-xs text-[var(--ink-primary)] focus:outline-none focus:border-[var(--ink-primary)]"
           />
         </div>
       </div>
@@ -170,7 +203,13 @@ export function AdminOrdersDesk({
       {/* Split-Pane Body */}
       <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[460px]">
         {/* Left List */}
-        <div className="lg:col-span-5 lg:border-r border-[var(--hairline)] divide-y divide-[var(--hairline)] max-h-[540px] overflow-y-auto">
+        <div
+          ref={listRef}
+          onKeyDown={handleListKeyDown}
+          tabIndex={0}
+          aria-label="Orders list (use arrow keys to navigate)"
+          className="lg:col-span-5 lg:border-r border-[var(--hairline)] divide-y divide-[var(--hairline)] max-h-[540px] overflow-y-auto focus:outline-none"
+        >
           {loading ? (
             <div className="p-6 text-xs text-[var(--ink-muted)]">Loading orders...</div>
           ) : filtered.length === 0 ? (
@@ -203,9 +242,11 @@ export function AdminOrdersDesk({
                 <button
                   key={order.id}
                   type="button"
-                  onClick={() => setSelectedId(order.id)}
+                  onClick={() => handleSelectOrder(order.id)}
                   className={`w-full text-left px-4 py-3.5 flex items-center justify-between gap-3 cursor-pointer transition-colors ${
-                    isSelected ? 'bg-[#EEF0F3]/80' : 'hover:bg-[#F7F8FA]'
+                    isSelected
+                      ? 'bg-[var(--surface-canvas)]'
+                      : 'hover:bg-[var(--surface-raised)]'
                   }`}
                 >
                   <div className="min-w-0 space-y-0.5">
@@ -241,13 +282,27 @@ export function AdminOrdersDesk({
         </div>
 
         {/* Right Live Inspector */}
-        <div className="lg:col-span-7 p-5 sm:p-6 bg-white">
+        <div
+          ref={inspectorRef}
+          className="lg:col-span-7 p-5 sm:p-6 bg-[var(--surface-elevated)] border-t lg:border-t-0 border-[var(--hairline)] scroll-mt-20"
+        >
           {!selectedOrder ? (
             <div className="h-full flex items-center justify-center text-xs text-[var(--ink-muted)]">
               Select an order on the left to inspect details and update status.
             </div>
           ) : (
             <div className="space-y-6">
+              {/* Mobile jump-back control */}
+              <button
+                type="button"
+                onClick={() =>
+                  listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                }
+                className="lg:hidden inline-flex items-center gap-1.5 text-xs font-medium text-[var(--ink-muted)] hover:text-[var(--ink-primary)] cursor-pointer"
+              >
+                <ArrowUp className="w-3.5 h-3.5" />
+                <span>Back to orders list</span>
+              </button>
               {/* Top Header */}
               <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--hairline)] pb-4">
                 <div className="space-y-1">
@@ -301,7 +356,7 @@ export function AdminOrdersDesk({
                           getNextStatus(selectedOrder.status)!
                         )
                       }
-                      className="px-2.5 py-1 bg-[#111110] text-white text-[11px] font-medium rounded-[6px] hover:bg-[#2A1B15] cursor-pointer transition-colors disabled:opacity-60"
+                      className="px-2.5 py-1 bg-[var(--ink-primary)] text-[var(--surface-elevated)] text-[11px] font-medium rounded-[6px] hover:bg-[var(--ink-secondary)] cursor-pointer transition-colors disabled:opacity-60"
                     >
                       Mark as {getStatusLabel(getNextStatus(selectedOrder.status)!)}
                     </button>
@@ -315,12 +370,13 @@ export function AdminOrdersDesk({
                       <button
                         key={opt.value}
                         type="button"
+                        aria-pressed={active}
                         disabled={savingStatusId === selectedOrder.id}
                         onClick={() => onInstantStatusChange(selectedOrder.id, opt.value)}
                         className={`px-3 py-1.5 text-xs font-medium rounded-[7px] border cursor-pointer transition-colors disabled:opacity-60 ${
                           active
-                            ? 'bg-[#111110] text-white border-[#111110]'
-                            : 'bg-white text-[var(--ink-muted)] border-[var(--hairline)] hover:border-[var(--ink-primary)] hover:text-[var(--ink-primary)]'
+                            ? 'bg-[var(--ink-primary)] text-[var(--surface-elevated)] border-[var(--ink-primary)]'
+                            : 'bg-[var(--surface-elevated)] text-[var(--ink-muted)] border-[var(--hairline)] hover:border-[var(--ink-primary)] hover:text-[var(--ink-primary)]'
                         }`}
                       >
                         {opt.label}
@@ -330,12 +386,12 @@ export function AdminOrdersDesk({
                 </div>
               </div>
 
-              {/* Items Ordered */}
+              {/* Items Ordered (surface-tinted, zero nested box borders) */}
               <div className="space-y-2">
                 <span className="text-xs font-medium text-[var(--ink-muted)] block">
                   Items
                 </span>
-                <div className="border border-[var(--hairline)] rounded-[10px] divide-y divide-[var(--hairline)]">
+                <div className="bg-[var(--surface-raised)] rounded-[10px] divide-y divide-[var(--hairline)]">
                   {selectedOrder.items.map((item, idx) => (
                     <div
                       key={`${item.product.slug}-${idx}`}
@@ -358,28 +414,36 @@ export function AdminOrdersDesk({
                 </div>
               </div>
 
-              {/* Buyer Contact & Delivery */}
+              {/* Buyer Contact & Delivery (surface-tinted, zero nested box borders) */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div className="p-3.5 bg-[#F7F8FA] border border-[var(--hairline)] rounded-[10px] space-y-1.5">
+                <div className="p-3.5 bg-[var(--surface-raised)] rounded-[10px] space-y-1.5">
                   <div className="font-medium text-[var(--ink-primary)] flex items-center gap-1.5">
                     <MapPin className="w-3.5 h-3.5 text-[var(--ink-muted)]" />
                     Delivery address
                   </div>
-                  <p className="text-[var(--ink-muted)] leading-relaxed">
+                  <p className="text-[var(--ink-muted)] leading-relaxed [overflow-wrap:anywhere]">
                     {selectedOrder.customer.address}, {selectedOrder.customer.city},{' '}
                     {selectedOrder.customer.state}
                   </p>
                 </div>
 
-                <div className="p-3.5 bg-[#F7F8FA] border border-[var(--hairline)] rounded-[10px] space-y-1.5">
+                <div className="p-3.5 bg-[var(--surface-raised)] rounded-[10px] space-y-1.5">
                   <div className="font-medium text-[var(--ink-primary)]">Contact</div>
-                  <div className="text-[var(--ink-muted)] flex items-center gap-1.5 font-mono">
+                  <button
+                    type="button"
+                    onClick={() => onCopy(selectedOrder.customer.phone, `phone-${selectedOrder.id}`)}
+                    className="text-[var(--ink-muted)] hover:text-[var(--ink-primary)] flex items-center gap-1.5 font-mono cursor-pointer transition-colors"
+                    title="Copy phone number"
+                  >
                     <Phone className="w-3.5 h-3.5 shrink-0" />
-                    {selectedOrder.customer.phone}
-                  </div>
-                  <div className="text-[var(--ink-muted)] flex items-center gap-1.5 truncate">
+                    <span>{selectedOrder.customer.phone}</span>
+                    {copiedId === `phone-${selectedOrder.id}` && (
+                      <Check className="w-3 h-3 text-emerald-700" />
+                    )}
+                  </button>
+                  <div className="text-[var(--ink-muted)] flex items-center gap-1.5 min-w-0">
                     <Mail className="w-3.5 h-3.5 shrink-0" />
-                    <span className="truncate">{selectedOrder.customer.email}</span>
+                    <span className="[overflow-wrap:anywhere]">{selectedOrder.customer.email}</span>
                   </div>
                 </div>
               </div>
@@ -411,9 +475,30 @@ export function AdminOrdersDesk({
                   <span>Message buyer</span>
                 </a>
 
-                <div className="ml-auto hidden sm:flex items-center gap-1.5 text-[11px] text-[var(--ink-muted)]">
+                <Link
+                  href={`/order-confirmation/${selectedOrder.id}/receipt`}
+                  target="_blank"
+                  className="studio-btn studio-btn--action"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span>Receipt</span>
+                </Link>
+
+                {onRequestDelete && (
+                  <button
+                    type="button"
+                    onClick={() => onRequestDelete(selectedOrder)}
+                    className="studio-btn studio-btn--danger sm:ml-auto"
+                    title="Remove order record"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Remove</span>
+                  </button>
+                )}
+
+                <div className="w-full sm:w-auto flex items-center gap-1.5 text-[11px] text-[var(--ink-muted)] pt-1 sm:pt-0">
                   <Truck className="w-3.5 h-3.5" />
-                  <span>Delivery ₦{(selectedOrder.deliveryFee || 0).toLocaleString()}</span>
+                  <span className="tabular-nums">Delivery ₦{(selectedOrder.deliveryFee || 0).toLocaleString()}</span>
                 </div>
               </div>
             </div>

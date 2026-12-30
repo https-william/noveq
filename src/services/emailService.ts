@@ -278,7 +278,7 @@ export function generateFounderCheekyEmailHtml(): string {
         <li style="margin-bottom: 6px;">The Lagos workshop is actively turning out clean pairs.</li>
       </ul>
 
-      <div style="background-color: #FAF8F5; border-left: 3px solid #7C3F1D; padding: 16px 18px; margin: 20px 0; border-radius: 0 4px 4px 0;">
+      <div style="background-color: #FAF8F5; border: 1px solid #E5DFD5; padding: 16px 18px; margin: 20px 0; border-radius: 6px;">
         <strong style="color: #1A1615; font-size: 13px; display: block; margin-bottom: 8px;">
           Your Official CEO Responsibilities for Today:
         </strong>

@@ -149,9 +149,9 @@ export default async function OrderConfirmationPage({ params }: Props) {
 
         {/* Items Summary */}
         <div className="space-y-4">
-          <h2 className="text-xs uppercase tracking-[0.18em] font-bold text-ink-black flex items-center gap-2">
+          <h2 className="text-xs font-semibold text-ink-black flex items-center gap-2">
             <Package className="w-4 h-4 text-cocoa" />
-            <span>Items Reserved ({order.items.reduce((acc, i) => acc + i.quantity, 0)})</span>
+            <span>Items reserved ({order.items.reduce((acc, i) => acc + i.quantity, 0)})</span>
           </h2>
 
           <div className="border border-cocoa/20 rounded-xl divide-y divide-cocoa/15 bg-bone/30 overflow-hidden">
@@ -280,8 +280,8 @@ export default async function OrderConfirmationPage({ params }: Props) {
         {/* Support Contact Routes (WhatsApp & Email) */}
         <div className="pt-6 border-t border-cocoa/20 space-y-4">
           <div className="text-center space-y-1">
-            <h2 className="text-xs uppercase tracking-[0.18em] font-bold text-ink-black">
-              Questions or Delivery Updates?
+            <h2 className="text-xs font-semibold text-ink-black">
+              Questions or delivery updates?
             </h2>
             <p className="text-xs text-muted-taupe">
               Our support team is available directly to track dispatch or answer care questions.
@@ -324,14 +324,14 @@ export default async function OrderConfirmationPage({ params }: Props) {
           <Link
             href={`/order-confirmation/${order.id}/receipt`}
             target="_blank"
-            className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-espresso hover:bg-ink-black text-warm-white text-xs uppercase tracking-[0.16em] font-bold rounded-full transition-[background-color,color,border-color,transform,opacity] duration-200 min-h-[40px] shadow-apple-sm active:scale-[0.98]"
+            className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-espresso hover:bg-ink-black text-warm-white text-xs font-medium rounded-none transition-[background-color,color,border-color,transform,opacity] duration-200 min-h-[40px] active:scale-[0.98]"
           >
             <Download className="w-3.5 h-3.5" />
-            <span>Download Receipt</span>
+            <span>Download receipt</span>
           </Link>
 
-          <span className="text-muted-taupe uppercase tracking-[0.2em] text-[11px] font-medium">
-            noveq / crafted to move.
+          <span className="text-muted-taupe text-xs font-medium">
+            NOVEQ, Crafted to move.
           </span>
         </div>
 

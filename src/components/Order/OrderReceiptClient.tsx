@@ -30,7 +30,7 @@ export default function OrderReceiptClient({ order }: OrderReceiptClientProps) {
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-2 px-6 py-2.5 bg-ink-black hover:bg-espresso text-warm-white text-xs uppercase tracking-[0.14em] font-bold rounded-full transition-[background-color,color,border-color,transform,opacity] duration-200 cursor-pointer shadow-apple-sm active:scale-[0.98]"
+            className="inline-flex items-center gap-2 px-6 py-2.5 bg-ink-black hover:bg-espresso text-warm-white text-xs font-medium rounded-none transition-[background-color,color,border-color,transform,opacity] duration-200 cursor-pointer active:scale-[0.98]"
           >
             <Printer className="w-4 h-4" />
             Save as PDF
@@ -44,19 +44,19 @@ export default function OrderReceiptClient({ order }: OrderReceiptClientProps) {
         {/* Drop 001 Order Receipt Header */}
         <div className="flex justify-between items-start border-b-2 border-[#141414] pb-5 mb-5 gap-4">
           <div>
-            <p className="font-bold tracking-[0.3em] uppercase text-xl">n o v e q</p>
-            <p className="text-[10px] text-cocoa uppercase tracking-[0.2em] font-semibold mt-1">
-              Drop 001 · Order Receipt
+            <p className="font-editorial tracking-[0.28em] uppercase text-xl text-ink-black">NOVEQ</p>
+            <p className="text-[11px] text-cocoa font-medium mt-1">
+              Order receipt
             </p>
-            <div className="mt-2.5 inline-block border border-ink-black/30 px-2.5 py-1 text-[9px] uppercase tracking-[0.18em] text-ink-black">
-              Lagos Atelier · Checked by Hand
+            <div className="mt-2.5 inline-block border border-ink-black/25 px-2.5 py-1 text-[10px] text-ink-black">
+              Lagos studio, checked by hand
             </div>
           </div>
           <div className="text-right">
-            <p className="text-[10px] text-muted-taupe uppercase tracking-wider">Order Reference</p>
-            <p className="font-mono text-sm font-bold">{order.id}</p>
-            <p className="text-[10px] text-muted-taupe mt-0.5">{formattedDate}</p>
-            <span className="inline-block mt-1 text-[9px] font-bold text-emerald-800 uppercase tracking-wider">● Payment Confirmed</span>
+            <p className="text-[11px] text-muted-taupe">Order reference</p>
+            <p className="font-mono text-sm font-semibold">{order.id}</p>
+            <p className="text-[11px] text-muted-taupe mt-0.5">{formattedDate}</p>
+            <span className="inline-block mt-1 text-[10px] font-medium text-emerald-800">Payment confirmed</span>
           </div>
         </div>
 
@@ -71,13 +71,13 @@ export default function OrderReceiptClient({ order }: OrderReceiptClientProps) {
         {/* Customer */}
         <div className="grid grid-cols-2 gap-6 mb-5 text-xs">
           <div>
-            <p className="text-[9px] uppercase tracking-[0.18em] text-cocoa font-bold mb-1">Billed To</p>
+            <p className="text-[11px] text-cocoa font-medium mb-1">Billed to</p>
             <p className="font-semibold">{order.customer.fullName}</p>
             <p className="text-muted-taupe">{order.customer.phone}</p>
             <p className="text-muted-taupe">{order.customer.email}</p>
           </div>
           <div>
-            <p className="text-[9px] uppercase tracking-[0.18em] text-cocoa font-bold mb-1">Deliver To</p>
+            <p className="text-[11px] text-cocoa font-medium mb-1">Deliver to</p>
             <p className="font-medium leading-snug">{order.customer.address}</p>
             <p className="font-semibold">{order.customer.city}, {order.customer.state}</p>
           </div>
@@ -86,11 +86,11 @@ export default function OrderReceiptClient({ order }: OrderReceiptClientProps) {
         {/* Items */}
         <table className="w-full text-xs mb-5">
           <thead>
-            <tr className="border-b border-cocoa/30 text-[9px] uppercase tracking-[0.15em] text-cocoa font-bold">
-              <th className="py-1.5 text-left font-bold">Item</th>
-              <th className="py-1.5 text-left font-bold">Colour / Size</th>
-              <th className="py-1.5 text-center font-bold">Qty</th>
-              <th className="py-1.5 text-right font-bold">Amount</th>
+            <tr className="border-b border-cocoa/30 text-[11px] text-cocoa font-medium">
+              <th className="py-1.5 text-left font-medium">Item</th>
+              <th className="py-1.5 text-left font-medium">Colour / Size</th>
+              <th className="py-1.5 text-center font-medium">Qty</th>
+              <th className="py-1.5 text-right font-medium">Amount</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-cocoa/10">
@@ -138,14 +138,14 @@ export default function OrderReceiptClient({ order }: OrderReceiptClientProps) {
 
         {/* Quick Care Note */}
         <div className="border-t border-cocoa/20 pt-3 mb-4 text-[10px] text-muted-taupe leading-relaxed">
-          <span className="uppercase tracking-[0.16em] font-bold text-ink-black mr-2">Quick Care:</span>
-          Wipe gently with a dry cloth after wear · Nourish monthly with clear leather cream · Air-dry wet leather in shade and store flat in a cool, dry place.
+          <span className="font-medium text-ink-black mr-2">Quick care:</span>
+          Wipe gently with a dry cloth after wear, nourish monthly with clear leather cream, and air-dry wet leather in shade.
         </div>
 
         {/* Footer */}
-        <div className="border-t border-cocoa/20 pt-4 flex justify-between items-center text-[9px] text-muted-taupe font-mono">
-          <span>support@noveq.com.ng · +234 810 000 0000</span>
-          <span className="uppercase tracking-[0.15em] text-ink-black font-bold">noveq / crafted to move.</span>
+        <div className="border-t border-cocoa/20 pt-4 flex justify-between items-center text-[10px] text-muted-taupe font-mono">
+          <span>noveqthebrand@gmail.com</span>
+          <span className="text-ink-black font-medium">NOVEQ, Crafted to move.</span>
         </div>
       </div>
     </div>
