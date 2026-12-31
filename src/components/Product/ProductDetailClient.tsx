@@ -91,7 +91,7 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
   useEffect(() => {
     trackEvent('view_item', {
       item_id: product.slug,
-      item_name: `NOVEQ ${product.name} Women's Leather Pam`,
+      item_name: `NOVEQ ${product.name}`,
       price: product.price,
       currency: product.currency,
       item_category: product.collection,
@@ -133,7 +133,7 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
     setSizeError(null);
     trackEvent('select_size', {
       item_id: product.slug,
-      item_name: `NOVEQ ${product.name} Women's Leather Pam`,
+      item_name: `NOVEQ ${product.name}`,
       size,
       colour: selectedColour,
     });
@@ -260,8 +260,6 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
     `Hello NOVEQ studio, I have a question about ${product.name} (${selectedColour}).`
   )}`;
 
-  const galleryTiles = validImages.filter((_, idx) => idx !== activeImageIndex);
-
   return (
     <div className="bg-bone text-ink-black">
       <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 pt-6 sm:pt-8 pb-28 sm:pb-20">
@@ -288,13 +286,13 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
 
         {/* Asymmetric 60/40 Unframed Gallery + Purchase Column */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
-          {/* ── LEFT ~58%: UNFRAMED 0PX STACKED PHOTOGRAPHY ── */}
-          <div className="lg:col-span-7 space-y-4">
-            {/* Primary Hero Stage — guaranteed aspect ratio matching 4:5 studio plates */}
+          {/* ── LEFT ~58%: FOCUSED HERO PHOTO + QUIET THUMBNAIL STRIP ── */}
+          <div className="lg:col-span-7 space-y-3">
+            {/* Primary Hero Stage — full-bleed calm focus on the slipper */}
             <div
               onTouchStart={handleTouchStart}
               onTouchEnd={handleTouchEnd}
-              className="relative w-full aspect-[4/5] max-h-[640px] bg-bone overflow-hidden rounded-none select-none"
+              className="relative w-full aspect-[4/5] max-h-[620px] bg-bone overflow-hidden rounded-none select-none"
             >
               {activeImage && (
                 <Image
@@ -306,7 +304,13 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
                   loading="eager"
                   unoptimized={activeImage.src.startsWith('data:') || activeImage.src.includes('/images/catalog/')}
                   sizes="(max-width: 1024px) 100vw, 58vw"
-                  className="object-contain object-center"
+                  className={
+                    activeImage.src.includes('the-bow-')
+                      ? 'object-contain object-center p-6'
+                      : activeImage.src.includes('corduroy-editorial')
+                      ? 'object-cover object-bottom'
+                      : 'object-cover object-center'
+                  }
                 />
               )}
 
@@ -332,31 +336,40 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
               )}
             </div>
 
-            {/* Secondary Stacked Unframed Angles (only real distinct product images, zero duplicate boxes) */}
-            {galleryTiles.length > 0 && (
-              <div className="grid grid-cols-2 gap-4">
-                {galleryTiles.slice(0, 4).map((img) => {
-                  const origIdx = validImages.findIndex((v) => v.src === img.src);
-                  const isStudio = img.src.includes('/images/catalog/') || img.src.includes('the-bow-');
+            {/* Quiet Restrained Thumbnail Strip (64×80px — never competes with the Buy column) */}
+            {validImages.length > 1 && (
+              <div
+                role="tablist"
+                aria-label="Product gallery views"
+                className="flex items-center gap-2.5 overflow-x-auto pt-1"
+              >
+                {validImages.map((img, idx) => {
+                  const isActive = idx === activeImageIndex;
                   return (
                     <button
                       key={img.src}
                       type="button"
-                      onClick={() => setActiveImageIndex(origIdx)}
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => setActiveImageIndex(idx)}
                       aria-label={`Show ${img.viewType} view`}
-                      className="group relative w-full aspect-[4/5] bg-bone overflow-hidden rounded-none cursor-pointer text-left"
+                      className={`relative w-16 h-20 shrink-0 bg-bone overflow-hidden rounded-none cursor-pointer transition-opacity duration-[160ms] border-b-2 ${
+                        isActive
+                          ? 'opacity-100 border-ink-black'
+                          : 'opacity-55 border-transparent hover:opacity-90'
+                      }`}
                     >
                       <Image
                         src={img.src}
                         alt={img.alt}
                         fill
                         unoptimized={img.src.includes('/images/catalog/')}
-                        sizes="(max-width: 1024px) 50vw, 28vw"
-                        className={`transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)]:group-hover:scale-[1.03] ${
-                          isStudio
-                            ? 'object-cover object-center'
+                        sizes="64px"
+                        className={
+                          img.src.includes('corduroy-editorial')
+                            ? 'object-cover object-bottom'
                             : 'object-cover object-center'
-                        }`}
+                        }
                       />
                     </button>
                   );

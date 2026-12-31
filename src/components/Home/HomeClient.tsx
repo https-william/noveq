@@ -12,6 +12,7 @@ import {
   MobileHorizontalShowroom,
   StickyMagazineStack,
 } from '@/components/Home/LookbookScrollMotion';
+import { NoveqEditorialTriptych } from '@/components/Home/NoveqEditorialTriptych';
 
 interface HomeClientProps {
   initialProducts?: Product[];
@@ -81,26 +82,26 @@ const HERO_SLIDES = [
   {
     key: 'platforms',
     label: 'Platforms',
-    src: '/images/catalog/platforms/platform-espresso-corduroy-editorial.jpg',
-    alt: 'Editorial portrait wearing NOVEQ dark espresso leather thong platform slides in golden window light',
+    src: '/images/catalog/platforms/hero-platforms-trouser-crop.jpg',
+    alt: 'Wide-leg espresso trousers paired with NOVEQ dark espresso leather platform thong sandals and matte-black box in warm daylight',
     ctaLabel: 'Shop platforms',
     ctaHref: '/shop?category=platforms',
-    positionClass: 'object-top',
+    positionClass: 'object-bottom',
   },
   {
     key: 'men',
     label: 'Men',
-    src: '/images/catalog/men/men-black-suede-h.jpg',
-    alt: 'NOVEQ black H-strap men leather slides with ivory cushioned footbeds',
+    src: '/images/catalog/men/men-stool-hero.jpg',
+    alt: 'Dark-skin Nigerian man seated on a matte blackened-oak stool in white linen trousers wearing NOVEQ black leather H-cutout slides with ivory footbeds',
     ctaLabel: "Shop men's",
     ctaHref: '/shop?category=men',
-    positionClass: 'object-center',
+    positionClass: 'object-bottom',
   },
   {
     key: 'couples',
     label: 'Couples',
-    src: '/images/catalog/couples/hero-burgundy-staged.jpg',
-    alt: 'NOVEQ staggered burgundy collection showing a matched women pair in foreground, matched men pair behind, and a quiet corner of the matte black box',
+    src: '/images/catalog/couples/couples-burgundy-pov.jpg',
+    alt: 'Overhead toe-to-toe editorial portrait of a Nigerian couple wearing matching NOVEQ burgundy leather slides on stone paving tiles',
     ctaLabel: 'Shop couples',
     ctaHref: '/shop?category=couples',
     positionClass: 'object-center',
@@ -259,6 +260,9 @@ function HomeClientInner({ initialProducts }: HomeClientProps) {
 
       {/* ── TIER 2: STICKY MAGAZINE CARD STACK (Desktop lg:) ── */}
       <StickyMagazineStack items={LOOKBOOK_CATEGORIES} />
+
+      {/* ── PURE-CODE 3-PANEL EDITORIAL STRIP (zero play button, zero AI quota) ── */}
+      <NoveqEditorialTriptych />
 
       {/* ── QUIET CLOSING BAND (Focused on craft & delivery, not cardboard boxes) ── */}
       <section className="relative z-10 bg-ink-black text-bone">

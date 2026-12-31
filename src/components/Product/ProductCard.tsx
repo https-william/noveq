@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Product } from '@/types/commerce';
@@ -9,14 +9,30 @@ import { useBlackFriday } from '@/hooks/useBlackFriday';
 interface ProductCardProps {
   product: Product;
   priority?: boolean;
+  /** Colour selected on /shop Leather Swatch Rail to preview matching shade live. */
+  preferredColour?: string;
 }
 
-export default function ProductCard({ product, priority = false }: ProductCardProps) {
+export default function ProductCard({
+  product,
+  priority = false,
+  preferredColour,
+}: ProductCardProps) {
   const { mounted, isLive, isPreview, getUnitPrice } = useBlackFriday();
   const colours = product.colours ?? [];
   const hasMultipleColours = colours.length > 1;
 
   const [selectedColourIndex, setSelectedColourIndex] = useState(0);
+
+  useEffect(() => {
+    if (!preferredColour || colours.length === 0) return;
+    const matchIdx = colours.findIndex(
+      (c) => c.name.toLowerCase() === preferredColour.toLowerCase()
+    );
+    if (matchIdx >= 0) {
+      setSelectedColourIndex(matchIdx);
+    }
+  }, [preferredColour, colours]);
   const activeColour = hasMultipleColours ? colours[selectedColourIndex] ?? colours[0] : null;
 
   const fallbackImage = product.images[0] || {
@@ -92,9 +108,7 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
             unoptimized={activeImageSrc.startsWith('data:') || isBrandedCatalogPlate}
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             className={`object-center transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)]:group-hover/photo:scale-[1.025] ${
-              isBrandedCatalogPlate || isFlatlayCutout
-                ? 'object-contain'
-                : 'object-cover'
+              isFlatlayCutout ? 'object-contain' : 'object-cover'
             } ${isRestocking ? 'opacity-85' : ''}`}
           />
         </div>

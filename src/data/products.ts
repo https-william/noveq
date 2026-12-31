@@ -24,8 +24,11 @@ const STANDARD_CARE =
   'Wipe clean with a soft dry cloth after wear. Store flat in a cool, dry place away from direct sunlight.';
 
 /**
- * NOVEQ Full Catalog — All Genders (Flats ₦22k · Platforms ₦25k · Men ₦27k · Couples ₦45k)
- * Every pair carries our stitched black woven uppercase NOVEQ footbed label.
+ * NOVEQ Full Catalog — Clean Studio Photography Only (Zero hands, feet, competitor boxes, or nylon).
+ * Every distinct silhouette stands as its own product. Only genuine identical-silhouette leather
+ * shadeways share a colour swatch rail (e.g., The Weave Slide Pam).
+ *
+ * Flats ₦22k · Platforms ₦25k · Men ₦27k · Couples ₦45k
  */
 export const DROP_001_PRODUCTS: Product[] = [
   // ── FLATS (₦22,000) ──
@@ -41,9 +44,9 @@ export const DROP_001_PRODUCTS: Product[] = [
     colourHex: '#3B2219',
     colours: [
       {
-        name: 'Espresso & Ivory',
+        name: 'Espresso',
         hex: '#3B2219',
-        imageSrc: '/images/catalog/flats/flat-brown-bow-sample.jpg',
+        imageSrc: '/images/catalog/flats/bow-thong-suede-chair.jpg',
       },
     ],
     stock: 15,
@@ -93,21 +96,6 @@ export const DROP_001_PRODUCTS: Product[] = [
         hex: '#9C6B43',
         imageSrc: '/images/catalog/flats/flat-tan-espresso-h-sample.jpg',
       },
-      {
-        name: 'Ivory & Espresso',
-        hex: '#EFE9DF',
-        imageSrc: '/images/catalog/flats/flat-ivory-espresso-h.jpg',
-      },
-      {
-        name: 'Off White',
-        hex: '#E8E3D9',
-        imageSrc: '/images/catalog/flats/flat-offwhite-h-cutout.jpg',
-      },
-      {
-        name: 'Navy Black',
-        hex: '#192130',
-        imageSrc: '/images/catalog/flats/flat-navy-double-h.jpg',
-      },
     ],
     stock: 20,
     material:
@@ -128,19 +116,9 @@ export const DROP_001_PRODUCTS: Product[] = [
         viewType: 'hero',
       },
       {
-        src: '/images/catalog/flats/flat-ivory-espresso-h.jpg',
-        alt: 'NOVEQ The H-Strap Flat in Ivory and Espresso',
-        viewType: 'detail',
-      },
-      {
-        src: '/images/catalog/flats/flat-offwhite-h-cutout.jpg',
-        alt: 'NOVEQ The H-Strap Flat in Off White',
-        viewType: 'detail',
-      },
-      {
-        src: '/images/catalog/flats/flat-navy-double-h.jpg',
-        alt: 'NOVEQ The H-Strap Flat in Navy Black',
-        viewType: 'foot',
+        src: '/images/catalog/box/noveq-box-hero.jpg',
+        alt: 'NOVEQ matte black presentation box',
+        viewType: 'packaging',
       },
     ],
     sizes: buildWorldwideSizeList(true),
@@ -153,7 +131,7 @@ export const DROP_001_PRODUCTS: Product[] = [
     gender: 'women',
     price: 22000,
     currency: 'NGN',
-    colour: 'Forest, Cream & Espresso',
+    colour: 'Forest & Cream',
     colourHex: '#2F553D',
     colours: [
       {
@@ -188,7 +166,98 @@ export const DROP_001_PRODUCTS: Product[] = [
     sizes: buildWorldwideSizeList(true),
   },
   {
-    name: 'The Weave Slide Pam',
+    name: 'The Cognac Knot Flat',
+    slug: 'the-cognac-knot-flat',
+    collection: 'NOVEQ Collection',
+    category: 'flats',
+    gender: 'women',
+    price: 22000,
+    currency: 'NGN',
+    colour: 'Cognac',
+    colourHex: '#8C4D2B',
+    colours: [
+      {
+        name: 'Cognac',
+        hex: '#8C4D2B',
+        imageSrc: '/images/catalog/flats/flat-cognac-knot-slide.jpg',
+      },
+    ],
+    stock: 15,
+    material:
+      'Interlocking warm cognac Nigerian leather straps with contrast perimeter stitching and stitched uppercase NOVEQ woven heel label.',
+    care: STANDARD_CARE,
+    dimensions_weight: 'Weight: ~340g per pair. Low flat sole.',
+    description:
+      'Multi-band cognac leather slide cinched cleanly across the center instep with smooth padded sole support.',
+    design_note: 'Stitched natural-grain straps soften effortlessly to the foot.',
+    charm_option: { supported: false },
+    publish_status: 'published',
+    fit_notes: 'True to size across EU 34 to EU 44.',
+    shipping_notes: STANDARD_SHIPPING,
+    images: [
+      {
+        src: '/images/catalog/flats/flat-cognac-knot-slide.jpg',
+        alt: 'NOVEQ The Cognac Knot Flat leather slide on warm gallery paper',
+        viewType: 'hero',
+      },
+      {
+        src: '/images/catalog/flats/flat-cognac-knot-seated-editorial.jpg',
+        alt: 'Seated editorial look wearing NOVEQ The Cognac Knot Flat in warm daylight',
+        viewType: 'foot',
+      },
+      {
+        src: '/images/catalog/box/noveq-box-ochre-ledge.jpg',
+        alt: 'Closed matte-black NOVEQ rigid presentation box',
+        viewType: 'packaging',
+      },
+    ],
+    sizes: buildWorldwideSizeList(true),
+  },
+  {
+    name: 'The Burgundy Cross Flat',
+    slug: 'the-burgundy-cross-flat',
+    collection: 'NOVEQ Collection',
+    category: 'flats',
+    gender: 'women',
+    price: 22000,
+    currency: 'NGN',
+    colour: 'Burgundy',
+    colourHex: '#5A2028',
+    colours: [
+      {
+        name: 'Burgundy',
+        hex: '#5A2028',
+        imageSrc: '/images/catalog/flats/flat-burgundy-cross-editorial.jpg',
+      },
+    ],
+    stock: 15,
+    material:
+      'Deep matte burgundy pebbled Nigerian leather wide criss-cross straps with stitched uppercase NOVEQ woven black heel label.',
+    care: STANDARD_CARE,
+    dimensions_weight: 'Weight: ~330g per pair. Low flat sole.',
+    description:
+      'Wide sculptural criss-cross leather straps in deep burgundy finished with our signature woven heel label.',
+    design_note: 'Cross-band geometry holds the forefoot securely with zero pinching.',
+    charm_option: { supported: false },
+    publish_status: 'published',
+    fit_notes: 'True to size across EU 34 to EU 44.',
+    shipping_notes: STANDARD_SHIPPING,
+    images: [
+      {
+        src: '/images/catalog/flats/flat-burgundy-cross-editorial.jpg',
+        alt: 'NOVEQ The Burgundy Cross Flat leather slides held against pleated ivory knit',
+        viewType: 'hero',
+      },
+      {
+        src: '/images/catalog/box/noveq-box-ochre-ledge.jpg',
+        alt: 'Closed matte-black NOVEQ rigid presentation box',
+        viewType: 'packaging',
+      },
+    ],
+    sizes: buildWorldwideSizeList(true),
+  },
+  {
+    name: 'The Weave Slide',
     slug: 'the-weave-slide-pam',
     collection: 'NOVEQ Collection',
     category: 'flats',
@@ -219,7 +288,7 @@ export const DROP_001_PRODUCTS: Product[] = [
         imageSrc: '/images/products/the-weave-army-green.jpg',
       },
       {
-        name: 'Dark Brown',
+        name: 'Espresso',
         hex: '#3B2219',
         imageSrc: '/images/products/the-weave-dark-brown.jpg',
       },
@@ -239,94 +308,27 @@ export const DROP_001_PRODUCTS: Product[] = [
     images: [
       {
         src: '/images/products/the-weave-black.jpg',
-        alt: 'NOVEQ The Weave Slide Pam in Black leather',
+        alt: 'NOVEQ The Weave Slide in Black leather',
         viewType: 'hero',
       },
       {
         src: '/images/products/the-weave-burgundy.jpg',
-        alt: 'NOVEQ The Weave Slide Pam in Burgundy leather',
+        alt: 'NOVEQ The Weave Slide in Burgundy leather',
         viewType: 'detail',
       },
       {
         src: '/images/products/the-weave-dark-brown.jpg',
-        alt: 'NOVEQ The Weave Slide Pam in Dark Brown leather',
+        alt: 'NOVEQ The Weave Slide in Espresso leather',
         viewType: 'detail',
       },
       {
         src: '/images/products/the-weave-army-green.jpg',
-        alt: 'NOVEQ The Weave Slide Pam in Army Green leather',
+        alt: 'NOVEQ The Weave Slide in Army Green leather',
         viewType: 'detail',
       },
       {
         src: '/images/products/the-weave-off-white.jpg',
-        alt: 'NOVEQ The Weave Slide Pam in Off White leather',
-        viewType: 'detail',
-      },
-    ],
-    sizes: buildWorldwideSizeList(true),
-  },
-  {
-    name: 'The Burgundy Cutout Flat',
-    slug: 'the-burgundy-cutout-flat',
-    collection: 'NOVEQ Collection',
-    category: 'flats',
-    gender: 'women',
-    price: 22000,
-    currency: 'NGN',
-    colour: 'Burgundy',
-    colourHex: '#5A2028',
-    colours: [
-      {
-        name: 'Burgundy',
-        hex: '#5A2028',
-        imageSrc: '/images/catalog/flats/flat-burgundy-cutout.jpg',
-      },
-      {
-        name: 'Olive Suede',
-        hex: '#55604A',
-        imageSrc: '/images/catalog/flats/flat-olive-suede-cross-1.jpg',
-      },
-      {
-        name: 'Cognac Knot',
-        hex: '#8C4D2B',
-        imageSrc: '/images/catalog/flats/flat-cognac-knot-slide.jpg',
-      },
-      {
-        name: 'Espresso Scallop',
-        hex: '#3E271E',
-        imageSrc: '/images/catalog/flats/flat-brown-scallop-toering.jpg',
-      },
-    ],
-    stock: 16,
-    material:
-      'Rich burgundy Nigerian leather with wide slit upper, smooth cushioned insole, and stitched uppercase NOVEQ woven heel label.',
-    care: STANDARD_CARE,
-    description:
-      'Wide sculptural leather band with a crisp center cutout, paired beside our seasonal olive suede and cognac flat editions.',
-    design_note: 'Cut low across the instep for effortless slip-on poise.',
-    charm_option: { supported: false },
-    publish_status: 'published',
-    fit_notes: 'True to size across EU 34 to EU 44.',
-    shipping_notes: STANDARD_SHIPPING,
-    images: [
-      {
-        src: '/images/catalog/flats/flat-burgundy-cutout.jpg',
-        alt: 'NOVEQ The Burgundy Cutout Flat slide',
-        viewType: 'hero',
-      },
-      {
-        src: '/images/catalog/flats/flat-olive-suede-cross-1.jpg',
-        alt: 'NOVEQ Olive Suede Criss-Cross Flat slide',
-        viewType: 'foot',
-      },
-      {
-        src: '/images/catalog/flats/flat-cognac-knot-slide.jpg',
-        alt: 'NOVEQ Cognac Knot Flat slide',
-        viewType: 'detail',
-      },
-      {
-        src: '/images/catalog/flats/flat-brown-scallop-toering.jpg',
-        alt: 'NOVEQ Espresso Scallop Toe-Ring Flat slide',
+        alt: 'NOVEQ The Weave Slide in Off White leather',
         viewType: 'detail',
       },
     ],
@@ -342,18 +344,13 @@ export const DROP_001_PRODUCTS: Product[] = [
     gender: 'men',
     price: 27000,
     currency: 'NGN',
-    colour: 'Black & Slate Grey',
+    colour: 'Slate & Black',
     colourHex: '#59636E',
     colours: [
       {
-        name: 'Black & Slate Grey',
+        name: 'Slate & Black',
         hex: '#59636E',
         imageSrc: '/images/catalog/men/men-black-grey-strap.jpg',
-      },
-      {
-        name: 'Taupe Suede',
-        hex: '#8C8175',
-        imageSrc: '/images/catalog/men/men-taupe-suede-band.jpg',
       },
     ],
     stock: 15,
@@ -370,14 +367,19 @@ export const DROP_001_PRODUCTS: Product[] = [
     shipping_notes: STANDARD_SHIPPING,
     images: [
       {
-        src: '/images/catalog/men/men-black-grey-strap.jpg',
-        alt: 'NOVEQ The Slate Men’s Slide in black suede and slate grey leather',
+        src: '/images/catalog/men/men-slate-travertine-editorial.jpg',
+        alt: 'NOVEQ The Slate Men’s Slide in sunlit travertine and warm plaster studio light',
         viewType: 'hero',
       },
       {
-        src: '/images/catalog/men/men-taupe-suede-band.jpg',
-        alt: 'NOVEQ Men’s Slide in taupe suede',
+        src: '/images/catalog/men/men-black-grey-strap.jpg',
+        alt: 'NOVEQ The Slate Men’s Slide in black suede and slate grey leather',
         viewType: 'detail',
+      },
+      {
+        src: '/images/catalog/men/men-kaftan-slate-editorial.jpg',
+        alt: 'Editorial walking stride wearing NOVEQ Slate Men’s Slides with cream kaftan on travertine stone',
+        viewType: 'foot',
       },
       {
         src: '/images/catalog/box/noveq-box-hero.jpg',
@@ -395,26 +397,21 @@ export const DROP_001_PRODUCTS: Product[] = [
     gender: 'men',
     price: 27000,
     currency: 'NGN',
-    colour: 'Taupe Suede',
-    colourHex: '#8C8175',
+    colour: 'Black',
+    colourHex: '#141414',
     colours: [
       {
-        name: 'Taupe Suede',
-        hex: '#8C8175',
-        imageSrc: '/images/catalog/men/men-taupe-suede-h.jpg',
-      },
-      {
-        name: 'Black Suede',
-        hex: '#161616',
+        name: 'Black',
+        hex: '#141414',
         imageSrc: '/images/catalog/men/men-black-suede-h.jpg',
       },
     ],
     stock: 15,
     material:
-      'Brushed suede H-cutout upper over a soft ivory leather footbed with stitched uppercase NOVEQ woven heel label.',
+      'Black leather H-cutout upper over a soft ivory leather footbed with stitched uppercase NOVEQ woven heel label.',
     care: STANDARD_CARE,
     description:
-      'Understated H-cutout men’s slide pairing warm brushed suede against a bright ivory cushioned insole.',
+      'Understated H-cutout men’s slide pairing matte black leather against a bright ivory cushioned insole.',
     design_note: 'Tailored profile designed to transition effortlessly from native kaftans to resort linen.',
     charm_option: { supported: false },
     publish_status: 'published',
@@ -422,14 +419,19 @@ export const DROP_001_PRODUCTS: Product[] = [
     shipping_notes: STANDARD_SHIPPING,
     images: [
       {
-        src: '/images/catalog/men/men-taupe-suede-h.jpg',
-        alt: 'NOVEQ The Heritage H Men’s Slide in taupe suede',
+        src: '/images/catalog/men/men-black-suede-h.jpg',
+        alt: 'NOVEQ The Heritage H Men’s Slide in black leather with ivory footbed',
         viewType: 'hero',
       },
       {
-        src: '/images/catalog/men/men-black-suede-h.jpg',
-        alt: 'NOVEQ The Heritage H Men’s Slide in black suede',
-        viewType: 'detail',
+        src: '/images/catalog/men/men-stool-hero.jpg',
+        alt: 'Dark-skin Nigerian man seated on blackened-oak stool wearing NOVEQ black leather H-cutout slides',
+        viewType: 'foot',
+      },
+      {
+        src: '/images/catalog/box/noveq-box-ochre-ledge.jpg',
+        alt: 'Closed matte-black NOVEQ rigid presentation box',
+        viewType: 'packaging',
       },
     ],
     sizes: buildMensSizeList(true),
@@ -444,11 +446,11 @@ export const DROP_001_PRODUCTS: Product[] = [
     gender: 'women',
     price: 25000,
     currency: 'NGN',
-    colour: 'Cognac & Black',
+    colour: 'Cognac',
     colourHex: '#9C5B2E',
     colours: [
       {
-        name: 'Cognac & Black',
+        name: 'Cognac',
         hex: '#9C5B2E',
         imageSrc: '/images/catalog/platforms/platform-cognac-wide-band.jpg',
       },
@@ -480,21 +482,16 @@ export const DROP_001_PRODUCTS: Product[] = [
     sizes: buildWorldwideSizeList(true),
   },
   {
-    name: 'The Twist Thong Platform',
+    name: 'The Espresso Thong Platform',
     slug: 'the-twist-thong-platform',
     collection: 'NOVEQ Platforms',
     category: 'platforms',
     gender: 'women',
     price: 25000,
     currency: 'NGN',
-    colour: 'Rust Cognac',
-    colourHex: '#A65332',
+    colour: 'Espresso',
+    colourHex: '#3B2219',
     colours: [
-      {
-        name: 'Rust Cognac',
-        hex: '#A65332',
-        imageSrc: '/images/catalog/platforms/platform-rust-twist-thong.jpg',
-      },
       {
         name: 'Espresso',
         hex: '#3B2219',
@@ -503,10 +500,10 @@ export const DROP_001_PRODUCTS: Product[] = [
     ],
     stock: 14,
     material:
-      'Supple Nigerian leather knotted thong strap mounted on a contoured cushioned platform sole with stitched uppercase NOVEQ woven heel label.',
+      'Supple dark espresso Nigerian leather thong strap mounted on a contoured cushioned platform sole with stitched uppercase NOVEQ woven heel label.',
     care: STANDARD_CARE,
     description:
-      'Elevated thong platform finished in warm rust cognac and deep espresso with soft rounded toe-post ergonomics.',
+      'Elevated thong platform finished in deep espresso with soft rounded toe-post ergonomics.',
     design_note: 'Padded curved base supports the arch cleanly across taller soles.',
     charm_option: { supported: false },
     publish_status: 'published',
@@ -514,14 +511,9 @@ export const DROP_001_PRODUCTS: Product[] = [
     shipping_notes: STANDARD_SHIPPING,
     images: [
       {
-        src: '/images/catalog/platforms/platform-rust-twist-thong.jpg',
-        alt: 'NOVEQ The Twist Thong Platform in rust cognac leather',
-        viewType: 'hero',
-      },
-      {
         src: '/images/catalog/platforms/platform-espresso-thong.jpg',
-        alt: 'NOVEQ The Twist Thong Platform in espresso leather',
-        viewType: 'detail',
+        alt: 'NOVEQ The Espresso Thong Platform slide',
+        viewType: 'hero',
       },
       {
         src: '/images/catalog/platforms/platform-espresso-corduroy-editorial.jpg',
@@ -564,7 +556,7 @@ export const DROP_001_PRODUCTS: Product[] = [
     design_note: 'Matched hide lots so both pairs share the exact same oxblood undertone.',
     charm_option: { supported: false },
     publish_status: 'published',
-    fit_notes: 'Specify both sizes in order notes if pairing two different sizes.',
+    fit_notes: 'Choose both Her size (EU 34–44) and His size (EU 40–46) on this page.',
     shipping_notes: STANDARD_SHIPPING,
     images: [
       {
@@ -577,72 +569,52 @@ export const DROP_001_PRODUCTS: Product[] = [
         alt: 'NOVEQ The Burgundy Couples Set showing all four matching leather slides',
         viewType: 'detail',
       },
+      {
+        src: '/images/catalog/couples/couples-burgundy-pov.jpg',
+        alt: 'Overhead toe-to-toe editorial portrait of a Nigerian couple wearing matching NOVEQ burgundy leather slides',
+        viewType: 'foot',
+      },
     ],
     sizes: buildWorldwideSizeList(true),
   },
   {
-    name: 'The Criss-Cross Couples Set',
-    slug: 'the-criss-cross-couples-set',
+    name: 'The Resort H Couples Set',
+    slug: 'the-resort-h-couples-set',
     collection: 'NOVEQ Couples',
     category: 'couples',
     gender: 'couples',
     price: 45000,
     currency: 'NGN',
-    colour: 'Olive Suede',
-    colourHex: '#55604A',
+    colour: 'Ivory & Black',
+    colourHex: '#EFE9DF',
     colours: [
       {
-        name: 'Olive Suede',
-        hex: '#55604A',
-        imageSrc: '/images/catalog/couples/couples-olive-suede-cross.jpg',
-      },
-      {
-        name: 'Charcoal Grey',
-        hex: '#4F5256',
-        imageSrc: '/images/catalog/couples/couples-charcoal-suede-cross.jpg',
-      },
-      {
-        name: 'Black',
-        hex: '#141414',
-        imageSrc: '/images/catalog/couples/couples-black-cross.jpg',
-      },
-      {
-        name: 'Cognac',
-        hex: '#8F522B',
-        imageSrc: '/images/catalog/couples/couples-cognac-wide-cross.jpg',
+        name: 'Ivory & Black',
+        hex: '#EFE9DF',
+        imageSrc: '/images/catalog/couples/couples-resort-beach-editorial.jpg',
       },
     ],
     stock: 10,
     material:
-      'Two matching handcrafted criss-cross pairs (him & her) in soft brushed suede or smooth Nigerian leather with stitched uppercase NOVEQ woven heel labels.',
+      'Matched women’s ivory H-cutout flat pair and men’s black grained leather H-cutout pair with cushioned ivory footbeds and stitched uppercase NOVEQ heel labels.',
     care: STANDARD_CARE,
     description:
-      'Coordinated criss-cross slides cut in matching tones for two. Comfortable enough for travel days, quiet enough to pair with anything.',
-    design_note: 'Sold strictly as a matching two-pair set.',
+      'High-contrast resort duo for two: crisp matte ivory for her paired beside grained black leather for him.',
+    design_note: 'Choose both Her size (EU 34–44) and His size (EU 40–46) on this page.',
     charm_option: { supported: false },
     publish_status: 'published',
-    fit_notes: 'Share both EU sizes at checkout notes.',
+    fit_notes: 'True to size across EU 34–44 (Her) and EU 40–46 (His).',
     shipping_notes: STANDARD_SHIPPING,
     images: [
       {
-        src: '/images/catalog/couples/couples-olive-suede-cross.jpg',
-        alt: 'NOVEQ Criss-Cross Couples Set in olive suede',
+        src: '/images/catalog/couples/couples-resort-beach-editorial.jpg',
+        alt: 'Nigerian couple relaxing at sunset wearing NOVEQ ivory and black H-cutout couples slides',
         viewType: 'hero',
       },
       {
-        src: '/images/catalog/couples/couples-charcoal-suede-cross.jpg',
-        alt: 'NOVEQ Criss-Cross Couples Set in charcoal grey suede',
-        viewType: 'foot',
-      },
-      {
-        src: '/images/catalog/couples/couples-black-cross.jpg',
-        alt: 'NOVEQ Criss-Cross Couples Set in black',
-        viewType: 'foot',
-      },
-      {
-        src: '/images/catalog/couples/couples-cognac-wide-cross.jpg',
-        alt: 'NOVEQ Criss-Cross Couples Set in cognac leather',
-        viewType: 'detail',
+        src: '/images/catalog/box/noveq-box-ochre-ledge.jpg',
+        alt: 'Closed matte-black NOVEQ rigid presentation box',
+        viewType: 'packaging',
       },
     ],
     sizes: buildWorldwideSizeList(true),

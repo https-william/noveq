@@ -82,10 +82,10 @@ export const metadata: Metadata = {
     description: SITE_SETTINGS.seo.defaultDescription,
     images: [
       {
-        url: `${SITE_SETTINGS.seo.baseUrl}/images/hero/landing-hero-photoshoot.jpg`,
-        width: 1152,
-        height: 2048,
-        alt: 'NOVEQ - Handcrafted Leather Slippers for Women, Men & Couples',
+        url: `${SITE_SETTINGS.seo.baseUrl}/images/catalog/couples/hero-burgundy-staged.jpg`,
+        width: 1200,
+        height: 900,
+        alt: 'NOVEQ — Handcrafted Nigerian Leather Slippers for Women, Men & Couples',
       },
     ],
   },
@@ -93,7 +93,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: SITE_SETTINGS.seo.defaultTitle,
     description: SITE_SETTINGS.seo.defaultDescription,
-    images: [`${SITE_SETTINGS.seo.baseUrl}/images/hero/landing-hero-photoshoot.jpg`],
+    images: [`${SITE_SETTINGS.seo.baseUrl}/images/catalog/couples/hero-burgundy-staged.jpg`],
   },
   robots: {
     index: true,
@@ -138,7 +138,15 @@ export default function RootLayout({
           width: 512,
           height: 512,
         },
-        image: `${SITE_SETTINGS.seo.baseUrl}/images/hero/landing-hero-photoshoot.jpg`,
+        image: `${SITE_SETTINGS.seo.baseUrl}/images/catalog/couples/hero-burgundy-staged.jpg`,
+        contactPoint: {
+          '@type': 'ContactPoint',
+          telephone: SITE_SETTINGS.supportContact.displayPhone,
+          email: SITE_SETTINGS.supportContact.email,
+          contactType: 'customer service',
+          areaServed: 'NG',
+          availableLanguage: 'English',
+        },
         description:
           'NOVEQ is a contemporary Nigerian footwear brand in Lagos, Nigeria, specializing in handcrafted leather slippers, flats, platforms, men’s slides, and matching couples sets.',
         disambiguatingDescription:
@@ -186,6 +194,14 @@ export default function RootLayout({
           'Handcrafted leather slippers for women, men, and couples from Lagos, Nigeria.',
         publisher: {
           '@id': `${SITE_SETTINGS.seo.baseUrl}/#organization`,
+        },
+        potentialAction: {
+          '@type': 'SearchAction',
+          target: {
+            '@type': 'EntryPoint',
+            urlTemplate: `${SITE_SETTINGS.seo.baseUrl}/shop?q={search_term_string}`,
+          },
+          'query-input': 'required name=search_term_string',
         },
       },
     ],

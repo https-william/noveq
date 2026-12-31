@@ -53,13 +53,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
-  // Dynamic product routes (Drop 001)
+  // Dynamic product routes with Google Images sitemap hints
   const storefrontProducts = await getStorefrontProductsAsync(false);
   const productRoutes: MetadataRoute.Sitemap = storefrontProducts.map((product) => ({
     url: `${baseUrl}/shop/${product.slug}`,
     lastModified: currentDate,
     changeFrequency: 'weekly',
     priority: 0.85,
+    images: product.images
+      .filter((img) => img.src && img.src.startsWith('/'))
+      .slice(0, 3)
+      .map((img) => `${baseUrl}${img.src}`),
   }));
 
   // Dynamic journal article routes

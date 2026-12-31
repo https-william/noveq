@@ -132,7 +132,7 @@ export default function StoryPage() {
                     fill
                     unoptimized
                     sizes="(max-width: 640px) 100vw, 33vw"
-                    className="object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)]:group-hover:scale-[1.03]"
+                    className="object-cover object-bottom transition-transform duration-700 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)]:group-hover:scale-[1.03]"
                   />
                 </div>
                 <span className="font-editorial text-xl text-ink-black block">Platforms</span>

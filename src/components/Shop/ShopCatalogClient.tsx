@@ -49,7 +49,9 @@ function ShopCatalogInner({
   const [selectedSize, setSelectedSize] = useState<string>(
     searchParams?.get('size') || 'all'
   );
-  const [selectedColour, setSelectedColour] = useState<string>('all');
+  const [selectedColour, setSelectedColour] = useState<string>(
+    searchParams?.get('colour') || 'all'
+  );
   const [onlyAvailable, setOnlyAvailable] = useState<boolean>(false);
 
   const sizes = useMemo(() => {
@@ -62,17 +64,32 @@ function ShopCatalogInner({
     });
   }, [products]);
 
-  const colours = useMemo(() => {
-    const set = new Set<string>();
+  const shadeSwatches = useMemo(() => {
+    const map = new Map<string, { name: string; hex: string; count: number }>();
     products.forEach((p) => {
-      if (p.colours?.length) {
-        p.colours.forEach((c) => set.add(c.name));
-      } else {
-        set.add(p.colour);
-      }
+      const seenForProduct = new Set<string>();
+      const entries = p.colours?.length
+        ? p.colours.map((c) => ({ name: c.name, hex: c.hex }))
+        : [{ name: p.colour, hex: p.colourHex || '#141414' }];
+
+      entries.forEach((entry) => {
+        if (seenForProduct.has(entry.name)) return;
+        seenForProduct.add(entry.name);
+        const existing = map.get(entry.name);
+        if (existing) {
+          existing.count += 1;
+        } else {
+          map.set(entry.name, { name: entry.name, hex: entry.hex, count: 1 });
+        }
+      });
     });
-    return Array.from(set);
+    return Array.from(map.values()).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
   }, [products]);
+
+  const activeSwatchHex =
+    selectedColour !== 'all'
+      ? shadeSwatches.find((s) => s.name === selectedColour)?.hex || null
+      : null;
 
   const filteredProducts = useMemo(() => {
     const qLower = urlQuery.toLowerCase();
@@ -186,89 +203,135 @@ function ShopCatalogInner({
         </div>
       </div>
 
-      {/* Sharp 0px Filter Bar (VCA-style restrained hairline strip) */}
-      <div className="border-b border-cocoa/14 bg-bone">
-        <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 py-3 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-[10px] uppercase tracking-[0.2em]">
-            <span className="inline-flex items-center gap-2 text-muted-taupe font-medium">
-              <SlidersHorizontal className="w-3.5 h-3.5 stroke-[1.5]" aria-hidden="true" />
-              <span>Filter</span>
-            </span>
+      {/* Leather Shade Wall & Quiet Controls (Creative Matrix Tier 2 + 3) */}
+      <div
+        className="border-b border-cocoa/14 transition-[background-color] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]"
+        style={{
+          backgroundColor: activeSwatchHex ? `${activeSwatchHex}0F` : undefined,
+        }}
+      >
+        <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 py-4 space-y-3">
+          {/* Interactive Leather Swatch Rail */}
+          <div
+            role="radiogroup"
+            aria-label="Filter collection by leather shade"
+            className="scroll-fade-x flex items-center gap-2 overflow-x-auto pb-1 pr-6"
+          >
+            <button
+              type="button"
+              role="radio"
+              aria-checked={selectedColour === 'all'}
+              onClick={() => setSelectedColour('all')}
+              className={`shrink-0 px-3.5 py-1.5 text-xs rounded-full border transition-[background-color,color,border-color] duration-[160ms] cursor-pointer whitespace-nowrap min-h-[34px] ${
+                selectedColour === 'all'
+                  ? 'bg-ink-black text-bone border-ink-black font-medium'
+                  : 'bg-transparent text-muted-taupe border-cocoa/25 hover:border-ink-black hover:text-ink-black'
+              }`}
+            >
+              All shades
+            </button>
 
-            <div>
-              <label htmlFor="filter-size" className="sr-only">
-                Filter by size
-              </label>
-              <select
-                id="filter-size"
-                value={selectedSize}
-                onChange={(e) => setSelectedSize(e.target.value)}
-                className="py-1.5 pr-6 pl-2 bg-transparent border-b border-cocoa/30 text-ink-black text-[11px] uppercase tracking-[0.16em] rounded-none focus:outline-none focus:border-ink-black transition-colors cursor-pointer"
-              >
-                <option value="all">All Sizes</option>
-                {sizes.map((sz) => (
-                  <option key={sz} value={sz}>
-                    {sz}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label htmlFor="filter-colour" className="sr-only">
-                Filter by colour
-              </label>
-              <select
-                id="filter-colour"
-                value={selectedColour}
-                onChange={(e) => setSelectedColour(e.target.value)}
-                className="py-1.5 pr-6 pl-2 bg-transparent border-b border-cocoa/30 text-ink-black text-[11px] uppercase tracking-[0.16em] rounded-none focus:outline-none focus:border-ink-black transition-colors cursor-pointer"
-              >
-                <option value="all">All Colours</option>
-                {colours.map((col) => (
-                  <option key={col} value={col}>
-                    {col}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <label className="inline-flex items-center gap-2 cursor-pointer select-none py-1.5 text-ink-black/85 hover:text-ink-black transition-colors">
-              <input
-                type="checkbox"
-                checked={onlyAvailable}
-                onChange={(e) => setOnlyAvailable(e.target.checked)}
-                className="w-3.5 h-3.5 accent-espresso rounded-none"
-              />
-              <span>In Stock</span>
-            </label>
-
-            {urlQuery && (
-              <button
-                type="button"
-                onClick={() => router.replace('/shop', { scroll: false })}
-                className="inline-flex items-center gap-1.5 px-3 py-1 bg-warm-white border border-cocoa/25 text-ink-black text-[10px] uppercase tracking-[0.16em] cursor-pointer"
-              >
-                <span>&ldquo;{urlQuery}&rdquo;</span>
-                <X className="w-3 h-3" aria-hidden="true" />
-              </button>
-            )}
-
-            {hasActiveFilters && (
-              <button
-                type="button"
-                onClick={resetFilters}
-                className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.18em] text-cocoa hover:text-ink-black border-b border-cocoa/40 pb-0.5 cursor-pointer"
-              >
-                <RotateCcw className="w-3 h-3" aria-hidden="true" />
-                <span>Reset</span>
-              </button>
-            )}
+            {shadeSwatches.map((swatch) => {
+              const isSelected = selectedColour === swatch.name;
+              return (
+                <button
+                  key={swatch.name}
+                  type="button"
+                  role="radio"
+                  aria-checked={isSelected}
+                  onClick={() =>
+                    setSelectedColour(isSelected ? 'all' : swatch.name)
+                  }
+                  className={`shrink-0 inline-flex items-center gap-2 px-3 py-1.5 text-xs rounded-full border transition-[background-color,color,border-color,transform] duration-[160ms] cursor-pointer whitespace-nowrap min-h-[34px] active:scale-[0.97] ${
+                    isSelected
+                      ? 'bg-ink-black text-bone border-ink-black font-medium'
+                      : 'bg-warm-white/80 text-ink-black border-cocoa/20 hover:border-ink-black'
+                  }`}
+                >
+                  <span
+                    className={`w-3.5 h-3.5 rounded-full shrink-0 border ${
+                      isSelected ? 'border-bone/70' : 'border-ink-black/20'
+                    }`}
+                    style={{ backgroundColor: swatch.hex }}
+                    aria-hidden="true"
+                  />
+                  <span>{swatch.name}</span>
+                  <span
+                    className={`text-[11px] tabular-nums ${
+                      isSelected ? 'text-bone/75' : 'text-muted-taupe'
+                    }`}
+                  >
+                    {swatch.count}
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
-          <span className="text-[10px] uppercase tracking-[0.2em] text-muted-taupe">
-            Handcrafted in Lagos · All Genders · EU 34 to EU 46
-          </span>
+          {/* Secondary Compact Controls */}
+          <div className="flex flex-wrap items-center justify-between gap-4 pt-1 border-t border-cocoa/10 text-xs">
+            <div className="flex flex-wrap items-center gap-4 sm:gap-5">
+              <span className="inline-flex items-center gap-1.5 text-muted-taupe">
+                <SlidersHorizontal className="w-3.5 h-3.5 stroke-[1.5]" aria-hidden="true" />
+                <span>Refine</span>
+              </span>
+
+              <div>
+                <label htmlFor="filter-size" className="sr-only">
+                  Filter by size
+                </label>
+                <select
+                  id="filter-size"
+                  value={selectedSize}
+                  onChange={(e) => setSelectedSize(e.target.value)}
+                  className="py-1.5 pr-6 pl-2 bg-transparent border-b border-cocoa/30 text-ink-black text-xs rounded-none focus:outline-none focus:border-ink-black transition-colors cursor-pointer"
+                >
+                  <option value="all">All sizes</option>
+                  {sizes.map((sz) => (
+                    <option key={sz} value={sz}>
+                      {sz}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <label className="inline-flex items-center gap-2 cursor-pointer select-none py-1.5 text-ink-black/85 hover:text-ink-black transition-colors">
+                <input
+                  type="checkbox"
+                  checked={onlyAvailable}
+                  onChange={(e) => setOnlyAvailable(e.target.checked)}
+                  className="w-3.5 h-3.5 accent-espresso rounded-none"
+                />
+                <span>In stock</span>
+              </label>
+
+              {urlQuery && (
+                <button
+                  type="button"
+                  onClick={() => router.replace('/shop', { scroll: false })}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 bg-warm-white border border-cocoa/25 text-ink-black text-xs cursor-pointer"
+                >
+                  <span>&ldquo;{urlQuery}&rdquo;</span>
+                  <X className="w-3 h-3" aria-hidden="true" />
+                </button>
+              )}
+
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="inline-flex items-center gap-1.5 text-xs text-cocoa hover:text-ink-black border-b border-cocoa/40 pb-0.5 cursor-pointer"
+                >
+                  <RotateCcw className="w-3 h-3" aria-hidden="true" />
+                  <span>Reset</span>
+                </button>
+              )}
+            </div>
+
+            <span className="text-xs text-muted-taupe tabular-nums">
+              Handcrafted in Lagos, EU 34 to EU 46
+            </span>
+          </div>
         </div>
       </div>
 
@@ -302,7 +365,11 @@ function ShopCatalogInner({
           >
             {filteredProducts.map((product, idx) => (
               <div key={product.slug} className="px-6 sm:px-8 lg:px-10 pt-8 pb-8 border-b border-cocoa/14">
-                <ProductCard product={product} priority={idx < 3} />
+                <ProductCard
+                  product={product}
+                  priority={idx < 3}
+                  preferredColour={selectedColour !== 'all' ? selectedColour : undefined}
+                />
               </div>
             ))}
           </div>
